@@ -1,0 +1,14 @@
+overwrite: true
+schema:
+  - ${API_ENDPOINT}:
+      headers:
+        source: "codegen"
+documents: null
+generates:
+  src/generated/zesty.types.ts:
+    plugins:
+      - "typescript"
+    config:
+      namingConvention:
+        typeNames: "change-case-all#pascalCase"
+        enumValues: "keep"
