@@ -8,7 +8,6 @@ export default defineConfig({
   resolve: {
     alias: {
       basics: path.resolve(__dirname, 'src/basics'),
-      // можна додати ще інші: components, utils, etc.
     },
   },
 });
