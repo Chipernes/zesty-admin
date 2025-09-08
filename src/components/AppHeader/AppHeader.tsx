@@ -13,8 +13,8 @@ import Typography from '@mui/material/Typography';
 import * as React from 'react';
 import { useState } from 'react';
 
-const pages = ['Service', 'Kitchen', 'Administration'];
-const settings = ['Logout'];
+const pages = ['Обслуговування', 'Кухня', 'Адміністрування'];
+const settings = ['Вийти'];
 
 const AppHeader = () => {
   const [anchorElNav, setAnchorElNav] = useState<null | HTMLElement>(null);
@@ -33,7 +33,7 @@ const AppHeader = () => {
   return (
     <AppBar
       position="static"
-      sx={ { backgroundColor: '#1f2937', boxShadow: '0 2px 8px rgba(0,0,0,0.3)' } }
+      sx={ { backgroundColor: '#111827', boxShadow: '0 2px 8px rgba(0,0,0,0.3)' } }
     >
       <Container maxWidth="xl">
         <Toolbar disableGutters className="px-4">
@@ -110,7 +110,7 @@ const AppHeader = () => {
           <Box sx={ { flexGrow: 0 } }>
             <Tooltip title="Service">
               <IconButton onClick={ handleOpenUserMenu } sx={ { p: 0 } }>
-                <Avatar alt="Service" src="/static/images/avatar/service.jpg" />
+                <Avatar alt="Обслуговування" src="/static/images/avatar/service.jpg" />
               </IconButton>
             </Tooltip>
             <Menu

@@ -8,9 +8,9 @@ import client from './services/graphql/client';
 const App = () => {
   return (
     <ApolloProvider client={ client }>
-      <Box className="flex flex-col min-h-screen bg-orange-100">
+      <Box className="flex flex-col min-h-screen">
         <AppHeader/>
-        <Box className="flex flex-col grow w-[1200px] m-auto my-5 rounded-2xl bg-white">
+        <Box className="flex flex-col grow">
           <Routes />
         </Box>
         <AppFooter/>
