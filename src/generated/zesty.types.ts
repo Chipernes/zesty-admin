@@ -12,9 +12,606 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  DateTime: { input: any; output: any; }
 };
+
+export type CreateDishIngredientInput = {
+  dish: Scalars['String']['input'];
+  ingredient: Scalars['String']['input'];
+  quantity: Scalars['Float']['input'];
+};
+
+export type CreateDishInput = {
+  description: Scalars['String']['input'];
+  menu: Scalars['String']['input'];
+  photo: Scalars['String']['input'];
+  price: Scalars['Float']['input'];
+  status: DishStatus;
+  title: Scalars['String']['input'];
+};
+
+export type CreateIngredientInput = {
+  created?: InputMaybe<Scalars['DateTime']['input']>;
+  isAllergic: Scalars['Boolean']['input'];
+  photo?: InputMaybe<Scalars['String']['input']>;
+  stock: Scalars['Float']['input'];
+  title: Scalars['String']['input'];
+  unit: IngredientUnit;
+  updated?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type CreateMenuInput = {
+  title: Scalars['String']['input'];
+  type: Scalars['String']['input'];
+};
+
+export type CreateOrderDishInput = {
+  dish: Scalars['String']['input'];
+  order: Scalars['String']['input'];
+  paymentMethod?: OrderPaymentMethod;
+  price?: InputMaybe<Scalars['Float']['input']>;
+  quantity?: Scalars['Float']['input'];
+  staff: Scalars['String']['input'];
+  status?: OrderDishStatus;
+};
+
+export type CreateOrderInput = {
+  paymentMethod?: OrderPaymentMethod;
+  staff: Scalars['String']['input'];
+  status?: OrderStatus;
+  table: Scalars['String']['input'];
+  totalPrice?: Scalars['Float']['input'];
+};
+
+export type CreateReceiptInput = {
+  issued: Scalars['DateTime']['input'];
+  orderId: Scalars['String']['input'];
+  paid: Scalars['DateTime']['input'];
+  paymentMethod: ReceiptPaymentMethod;
+  staff: Scalars['String']['input'];
+  status: ReceiptStatus;
+  table: Scalars['String']['input'];
+  total: Scalars['Float']['input'];
+};
+
+export type CreateStaffInput = {
+  address: Scalars['String']['input'];
+  firstName: Scalars['String']['input'];
+  gender: Gender;
+  lastName: Scalars['String']['input'];
+  phoneNumber: Scalars['String']['input'];
+  photo?: InputMaybe<Scalars['String']['input']>;
+  position: StaffPosition;
+  status: StaffStatus;
+};
+
+export type CreateTableInput = {
+  assignedWaiterId?: InputMaybe<Scalars['String']['input']>;
+  capacity: Scalars['Int']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  number: Scalars['Int']['input'];
+  section: TableSection;
+  status: TableStatus;
+};
+
+export type Dish = {
+  __typename?: 'Dish';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  description: Scalars['String']['output'];
+  menu: Menu;
+  photo: Scalars['String']['output'];
+  price: Scalars['Float']['output'];
+  status: DishStatus;
+  title: Scalars['String']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type DishIngredient = {
+  __typename?: 'DishIngredient';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  dish: Dish;
+  ingredient: Ingredient;
+  quantity: Scalars['Float']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum DishStatus {
+  ARCHIVED = 'ARCHIVED',
+  AVAILABLE = 'AVAILABLE',
+  COMING_SOON = 'COMING_SOON',
+  HIDDEN = 'HIDDEN',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
+  SEASONAL = 'SEASONAL',
+  SPECIAL = 'SPECIAL'
+}
+
+export enum Gender {
+  FEMALE = 'FEMALE',
+  MALE = 'MALE'
+}
+
+export type Ingredient = {
+  __typename?: 'Ingredient';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  isAllergic: Scalars['Boolean']['output'];
+  photo?: Maybe<Scalars['String']['output']>;
+  stock: Scalars['Float']['output'];
+  title: Scalars['String']['output'];
+  unit: IngredientUnit;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum IngredientUnit {
+  GRAM = 'GRAM',
+  KILOGRAM = 'KILOGRAM',
+  LITER = 'LITER',
+  MILLILITER = 'MILLILITER',
+  PIECE = 'PIECE'
+}
+
+export type Menu = {
+  __typename?: 'Menu';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  title: Scalars['String']['output'];
+  type: Scalars['String']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  createDish: Dish;
+  createDishIngredient: DishIngredient;
+  createIngredient: Ingredient;
+  createMenu: Menu;
+  createOrder: Order;
+  createOrderDish: OrderDish;
+  createReceipt: Receipt;
+  createStaff: Staff;
+  createTable: Table;
+  removeDish: Dish;
+  removeDishIngredient: DishIngredient;
+  removeIngredient: Ingredient;
+  removeMenu: Menu;
+  removeOrder: Order;
+  removeOrderDish: OrderDish;
+  removeReceipt: Receipt;
+  removeStaff: Staff;
+  removeTable: Table;
+  updateDish: Dish;
+  updateDishIngredient: DishIngredient;
+  updateIngredient: Ingredient;
+  updateMenu: Menu;
+  updateOrder: Order;
+  updateOrderDish: OrderDish;
+  updateReceipt: Receipt;
+  updateStaff: Staff;
+  updateTable: Table;
+};
+
+
+export type MutationCreateDishArgs = {
+  createDishInput: CreateDishInput;
+};
+
+
+export type MutationCreateDishIngredientArgs = {
+  createDishIngredientInput: CreateDishIngredientInput;
+};
+
+
+export type MutationCreateIngredientArgs = {
+  createIngredientInput: CreateIngredientInput;
+};
+
+
+export type MutationCreateMenuArgs = {
+  createMenuInput: CreateMenuInput;
+};
+
+
+export type MutationCreateOrderArgs = {
+  createOrderInput: CreateOrderInput;
+};
+
+
+export type MutationCreateOrderDishArgs = {
+  createOrderDishInput: CreateOrderDishInput;
+};
+
+
+export type MutationCreateReceiptArgs = {
+  createReceiptInput: CreateReceiptInput;
+};
+
+
+export type MutationCreateStaffArgs = {
+  createStaffInput: CreateStaffInput;
+};
+
+
+export type MutationCreateTableArgs = {
+  createTableInput: CreateTableInput;
+};
+
+
+export type MutationRemoveDishArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveDishIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveMenuArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveOrderArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveOrderDishArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveReceiptArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveStaffArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveTableArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateDishArgs = {
+  id: Scalars['String']['input'];
+  updateDishInput: UpdateDishInput;
+};
+
+
+export type MutationUpdateDishIngredientArgs = {
+  id: Scalars['String']['input'];
+  updateDishIngredientInput: UpdateDishIngredientInput;
+};
+
+
+export type MutationUpdateIngredientArgs = {
+  id: Scalars['String']['input'];
+  updateIngredientInput: UpdateIngredientInput;
+};
+
+
+export type MutationUpdateMenuArgs = {
+  id: Scalars['String']['input'];
+  updateMenuInput: UpdateMenuInput;
+};
+
+
+export type MutationUpdateOrderArgs = {
+  id: Scalars['String']['input'];
+  updateOrderInput: UpdateOrderInput;
+};
+
+
+export type MutationUpdateOrderDishArgs = {
+  id: Scalars['String']['input'];
+  updateOrderDishInput: UpdateOrderDishInput;
+};
+
+
+export type MutationUpdateReceiptArgs = {
+  id: Scalars['String']['input'];
+  updateReceiptInput: UpdateReceiptInput;
+};
+
+
+export type MutationUpdateStaffArgs = {
+  id: Scalars['String']['input'];
+  updateStaffInput: UpdateStaffInput;
+};
+
+
+export type MutationUpdateTableArgs = {
+  id: Scalars['String']['input'];
+  updateTableInput: UpdateTableInput;
+};
+
+export type Order = {
+  __typename?: 'Order';
+  _id: Scalars['String']['output'];
+  completed: Scalars['DateTime']['output'];
+  created: Scalars['DateTime']['output'];
+  paymentMethod: OrderPaymentMethod;
+  staff: Staff;
+  status: OrderStatus;
+  table: Table;
+  totalPrice: Scalars['Float']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type OrderDish = {
+  __typename?: 'OrderDish';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  dish: Dish;
+  order: Order;
+  paymentMethod: OrderPaymentMethod;
+  prepared: Scalars['DateTime']['output'];
+  price: Scalars['Float']['output'];
+  quantity: Scalars['Float']['output'];
+  staff: Staff;
+  status: OrderDishStatus;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum OrderDishStatus {
+  CANCELLED = 'CANCELLED',
+  COOKING = 'COOKING',
+  PENDING = 'PENDING',
+  READY = 'READY',
+  SERVED = 'SERVED'
+}
+
+export enum OrderPaymentMethod {
+  CARD = 'CARD',
+  CASH = 'CASH',
+  MIXED = 'MIXED'
+}
+
+export enum OrderStatus {
+  CANCELLED = 'CANCELLED',
+  COMPLETED = 'COMPLETED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  OPEN = 'OPEN'
+}
 
 export type Query = {
   __typename?: 'Query';
-  hello: Scalars['String']['output'];
+  findAllDishIngredients: Array<DishIngredient>;
+  findAllDishes: Array<Dish>;
+  findAllIngredients: Array<Ingredient>;
+  findAllMenus: Array<Menu>;
+  findAllOrderDishes: Array<OrderDish>;
+  findAllOrders: Array<Order>;
+  findAllReceipts: Array<Receipt>;
+  findAllStaff: Array<Staff>;
+  findAllTables: Array<Table>;
+  findOneDish: Dish;
+  findOneDishIngredient: DishIngredient;
+  findOneIngredient: Ingredient;
+  findOneMenu: Menu;
+  findOneOrder: Order;
+  findOneOrderDish: OrderDish;
+  findOneReceipt: Receipt;
+  findOneStaff: Staff;
+  findOneTable: Table;
+};
+
+
+export type QueryFindOneDishArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneDishIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneMenuArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneOrderArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneOrderDishArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneReceiptArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneStaffArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneTableArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type Receipt = {
+  __typename?: 'Receipt';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  issued: Scalars['DateTime']['output'];
+  orderId: Scalars['String']['output'];
+  paid: Scalars['DateTime']['output'];
+  paymentMethod: ReceiptPaymentMethod;
+  staff: Staff;
+  status: ReceiptStatus;
+  table: Table;
+  total: Scalars['Float']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum ReceiptPaymentMethod {
+  CARD = 'CARD',
+  CASH = 'CASH',
+  ONLINE = 'ONLINE'
+}
+
+export enum ReceiptStatus {
+  CANCELLED = 'CANCELLED',
+  PAID = 'PAID',
+  REFUNDED = 'REFUNDED',
+  UNPAID = 'UNPAID'
+}
+
+export type Staff = {
+  __typename?: 'Staff';
+  _id: Scalars['String']['output'];
+  address: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  firstName: Scalars['String']['output'];
+  gender: Gender;
+  hired: Scalars['DateTime']['output'];
+  lastName: Scalars['String']['output'];
+  phoneNumber: Scalars['String']['output'];
+  photo?: Maybe<Scalars['String']['output']>;
+  position: StaffPosition;
+  status: StaffStatus;
+  terminated?: Maybe<Scalars['DateTime']['output']>;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum StaffPosition {
+  ADMIN = 'ADMIN',
+  COOK = 'COOK',
+  WAITER = 'WAITER'
+}
+
+export enum StaffStatus {
+  ACTIVE = 'ACTIVE',
+  OUT_OF_OFFICE = 'OUT_OF_OFFICE',
+  SUSPENDED = 'SUSPENDED',
+  TERMINATED = 'TERMINATED'
+}
+
+export type Table = {
+  __typename?: 'Table';
+  _id: Scalars['String']['output'];
+  assignedWaiterId: Scalars['String']['output'];
+  capacity: Scalars['Float']['output'];
+  created: Scalars['DateTime']['output'];
+  name: Scalars['String']['output'];
+  number: Scalars['Float']['output'];
+  section: TableSection;
+  status: TableStatus;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum TableSection {
+  BAR = 'BAR',
+  MAIN_HALL = 'MAIN_HALL',
+  TERRACE = 'TERRACE',
+  VIP = 'VIP'
+}
+
+export enum TableStatus {
+  AVAILABLE = 'AVAILABLE',
+  OCCUPIED = 'OCCUPIED',
+  OUT_OF_SERVICE = 'OUT_OF_SERVICE',
+  RESERVED = 'RESERVED'
+}
+
+export type UpdateDishIngredientInput = {
+  dish?: InputMaybe<Scalars['String']['input']>;
+  ingredient?: InputMaybe<Scalars['String']['input']>;
+  quantity?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type UpdateDishInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  menu?: InputMaybe<Scalars['String']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Float']['input']>;
+  status?: InputMaybe<DishStatus>;
+  title?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateIngredientInput = {
+  created?: InputMaybe<Scalars['DateTime']['input']>;
+  isAllergic?: InputMaybe<Scalars['Boolean']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  stock?: InputMaybe<Scalars['Float']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  unit?: InputMaybe<IngredientUnit>;
+  updated?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type UpdateMenuInput = {
+  title?: InputMaybe<Scalars['String']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateOrderDishInput = {
+  dish?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Scalars['String']['input']>;
+  paymentMethod?: InputMaybe<OrderPaymentMethod>;
+  price?: InputMaybe<Scalars['Float']['input']>;
+  quantity?: InputMaybe<Scalars['Float']['input']>;
+  staff?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<OrderDishStatus>;
+};
+
+export type UpdateOrderInput = {
+  paymentMethod?: InputMaybe<OrderPaymentMethod>;
+  staff?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<OrderStatus>;
+  table?: InputMaybe<Scalars['String']['input']>;
+  totalPrice?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type UpdateReceiptInput = {
+  issued?: InputMaybe<Scalars['DateTime']['input']>;
+  orderId?: InputMaybe<Scalars['String']['input']>;
+  paid?: InputMaybe<Scalars['DateTime']['input']>;
+  paymentMethod?: InputMaybe<ReceiptPaymentMethod>;
+  staff?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<ReceiptStatus>;
+  table?: InputMaybe<Scalars['String']['input']>;
+  total?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type UpdateStaffInput = {
+  address?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  gender?: InputMaybe<Gender>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  position?: InputMaybe<StaffPosition>;
+  status?: InputMaybe<StaffStatus>;
+};
+
+export type UpdateTableInput = {
+  assignedWaiterId?: InputMaybe<Scalars['String']['input']>;
+  capacity?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  number?: InputMaybe<Scalars['Int']['input']>;
+  section?: InputMaybe<TableSection>;
+  status?: InputMaybe<TableStatus>;
 };
