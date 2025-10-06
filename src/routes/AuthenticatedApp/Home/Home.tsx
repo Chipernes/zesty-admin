@@ -1,5 +1,6 @@
 import { Box, Card, CardContent, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import useGetAllMenus from '../../../basics/graphql/queries/getAllMenus.ts';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -10,6 +11,12 @@ const Home = () => {
     else if (role === 'kitchen') navigate('/kitchen');
     else navigate('/administration');
   };
+
+  const { data: allMenus, loading, error } = useGetAllMenus();
+
+  console.log(allMenus);
+  console.log(loading);
+  console.log(error);
 
   return (
     <Box className="flex items-center justify-center flex-1 bg-gray-500">
