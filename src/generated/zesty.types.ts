@@ -15,6 +15,13 @@ export type Scalars = {
   DateTime: { input: any; output: any; }
 };
 
+export type AuthResponse = {
+  __typename?: 'AuthResponse';
+  accessToken: Scalars['String']['output'];
+  role: UserRole;
+  userId: Scalars['String']['output'];
+};
+
 export type CreateDishIngredientInput = {
   dish: Scalars['String']['input'];
   ingredient: Scalars['String']['input'];
@@ -92,6 +99,13 @@ export type CreateTableInput = {
   number: Scalars['Int']['input'];
   section: TableSection;
   status: TableStatus;
+};
+
+export type CreateUserInput = {
+  email: Scalars['String']['input'];
+  login: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+  role: UserRole;
 };
 
 export type Dish = {
@@ -172,6 +186,8 @@ export type Mutation = {
   createReceipt: Receipt;
   createStaff: Staff;
   createTable: Table;
+  createUser: User;
+  refresh: RefreshResponse;
   removeDish: Dish;
   removeDishIngredient: DishIngredient;
   removeIngredient: Ingredient;
@@ -181,6 +197,9 @@ export type Mutation = {
   removeReceipt: Receipt;
   removeStaff: Staff;
   removeTable: Table;
+  removeUser: User;
+  signIn: AuthResponse;
+  signUp: User;
   updateDish: Dish;
   updateDishIngredient: DishIngredient;
   updateIngredient: Ingredient;
@@ -190,6 +209,7 @@ export type Mutation = {
   updateReceipt: Receipt;
   updateStaff: Staff;
   updateTable: Table;
+  updateUser: User;
 };
 
 
@@ -238,6 +258,11 @@ export type MutationCreateTableArgs = {
 };
 
 
+export type MutationCreateUserArgs = {
+  createUserInput: CreateUserInput;
+};
+
+
 export type MutationRemoveDishArgs = {
   id: Scalars['String']['input'];
 };
@@ -280,6 +305,21 @@ export type MutationRemoveStaffArgs = {
 
 export type MutationRemoveTableArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveUserArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationSignInArgs = {
+  signInInput: SignInInput;
+};
+
+
+export type MutationSignUpArgs = {
+  createUserInput: CreateUserInput;
 };
 
 
@@ -334,6 +374,11 @@ export type MutationUpdateStaffArgs = {
 export type MutationUpdateTableArgs = {
   id: Scalars['String']['input'];
   updateTableInput: UpdateTableInput;
+};
+
+
+export type MutationUpdateUserArgs = {
+  updateUserInput: UpdateUserInput;
 };
 
 export type Order = {
@@ -396,6 +441,7 @@ export type Query = {
   findAllReceipts: Array<Receipt>;
   findAllStaff: Array<Staff>;
   findAllTables: Array<Table>;
+  findAllUsers: Array<User>;
   findOneDish: Dish;
   findOneDishIngredient: DishIngredient;
   findOneIngredient: Ingredient;
@@ -405,6 +451,10 @@ export type Query = {
   findOneReceipt: Receipt;
   findOneStaff: Staff;
   findOneTable: Table;
+  findOneUser: User;
+  findUserByEmail: User;
+  findUserByLogin: User;
+  findUserByLoginOrEmail: User;
 };
 
 
@@ -452,6 +502,26 @@ export type QueryFindOneTableArgs = {
   id: Scalars['String']['input'];
 };
 
+
+export type QueryFindOneUserArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindUserByEmailArgs = {
+  email: Scalars['String']['input'];
+};
+
+
+export type QueryFindUserByLoginArgs = {
+  login: Scalars['String']['input'];
+};
+
+
+export type QueryFindUserByLoginOrEmailArgs = {
+  identifier: Scalars['String']['input'];
+};
+
 export type Receipt = {
   __typename?: 'Receipt';
   _id: Scalars['String']['output'];
@@ -479,6 +549,17 @@ export enum ReceiptStatus {
   REFUNDED = 'REFUNDED',
   UNPAID = 'UNPAID'
 }
+
+export type RefreshResponse = {
+  __typename?: 'RefreshResponse';
+  accessToken: Scalars['String']['output'];
+};
+
+export type SignInInput = {
+  email?: InputMaybe<Scalars['String']['input']>;
+  login?: InputMaybe<Scalars['String']['input']>;
+  password: Scalars['String']['input'];
+};
 
 export type Staff = {
   __typename?: 'Staff';
@@ -615,3 +696,28 @@ export type UpdateTableInput = {
   section?: InputMaybe<TableSection>;
   status?: InputMaybe<TableStatus>;
 };
+
+export type UpdateUserInput = {
+  email?: InputMaybe<Scalars['String']['input']>;
+  login?: InputMaybe<Scalars['String']['input']>;
+  password?: InputMaybe<Scalars['String']['input']>;
+  role?: InputMaybe<UserRole>;
+};
+
+export type User = {
+  __typename?: 'User';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  email: Scalars['String']['output'];
+  login: Scalars['String']['output'];
+  role: UserRole;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  ADMINISTRATION = 'ADMINISTRATION',
+  COOK = 'COOK',
+  GUEST = 'GUEST',
+  SERVICE = 'SERVICE'
+}

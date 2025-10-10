@@ -15,8 +15,6 @@ const Home = () => {
   const { data: allMenus, loading, error } = useGetAllMenus();
 
   console.log(allMenus);
-  console.log(loading);
-  console.log(error);
 
   return (
     <Box className="flex items-center justify-center flex-1 bg-gray-500">
