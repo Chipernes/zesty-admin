@@ -1,7 +1,10 @@
 import AuthenticatedApp from './AuthenticatedApp/AuthenticatedApp';
+import Login from './Login/Login.tsx';
 
 const Routes = () => {
-  return <AuthenticatedApp />;
+  const user = sessionStorage.getItem('user');
+
+  return user ? <AuthenticatedApp /> : <Login/>;
 };
 
 export default Routes;

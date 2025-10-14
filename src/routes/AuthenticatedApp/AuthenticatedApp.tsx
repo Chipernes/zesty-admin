@@ -1,8 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Home from './Home/Home';
-import Login from './Login/Login.tsx';
 import NotFound from './NotFound/NotFound';
-import { homeRoute, loginRoute } from 'basics/constants/routes.constants.ts';
+import { homeRoute } from 'basics/constants/routes.constants.ts';
 
 const AuthenticatedApp = () => {
   return (
@@ -10,7 +9,10 @@ const AuthenticatedApp = () => {
       <Routes>
         <Route path="*" element={ <NotFound /> } />
         <Route path={ homeRoute } element={ <Home /> } />
-        <Route path={ loginRoute } element={ <Login /> } />
+        <Route path={ '/test1' } element={ <Home /> } />
+        <Route path={ '/test2' } element={ <Home /> } />
+        <Route path={ '/test3' } element={ <Home /> } />
+        <Route path={ '/test4' } element={ <Home /> } />
       </Routes>
     </>
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { homeRoute } from '../../../basics/constants/routes.constants.ts';
-import { useSignInMutation } from '../../../basics/graphql/mutations/signIn.ts';
+import { homeRoute } from '../../basics/constants/routes.constants.ts';
+import { useSignInMutation } from '../../basics/graphql/mutations/signIn.ts';
 
 const useLogin = () => {
   const navigate = useNavigate();
