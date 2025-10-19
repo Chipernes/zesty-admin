@@ -9,6 +9,10 @@ const AuthenticatedApp = () => {
       <Routes>
         <Route path="*" element={ <NotFound /> } />
         <Route path={ homeRoute } element={ <Home /> } />
+        <Route path={ '/test1' } element={ <Home /> } />
+        <Route path={ '/test2' } element={ <Home /> } />
+        <Route path={ '/test3' } element={ <Home /> } />
+        <Route path={ '/test4' } element={ <Home /> } />
       </Routes>
     </>
   );
