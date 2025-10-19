@@ -11,12 +11,11 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import useLazyGetUserById from '../../basics/graphql/queries/getLazyUserById.ts';
+import { useCurrentUserState } from '../../contexts/user.tsx';
 import { logout } from '../../hooks/useLogout.ts';
 
-// Опис доступних сторінок
 const allPages = [
   { label: 'Обслуговування', path: '/service', role: 'SERVICE' },
   { label: 'Кухня', path: '/kitchen', role: 'COOK' },
@@ -26,67 +25,25 @@ const allPages = [
 const AppHeader = () => {
   const [anchorElNav, setAnchorElNav] = useState<null | HTMLElement>(null);
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
-  const [currentUserData, setCurrentUserData] = useState<any>(null);
-  const { queryGetUserById } = useLazyGetUserById();
   const navigate = useNavigate();
+  const { user } = useCurrentUserState();
 
-  // Хендлери меню
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElNav(event.currentTarget);
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElUser(event.currentTarget);
   const handleCloseNavMenu = () => setAnchorElNav(null);
   const handleCloseUserMenu = () => setAnchorElUser(null);
 
-  // Вихід користувача
   const handleLogout = () => {
     logout();
-    setCurrentUserData(null);
-    navigate('/login');
   };
 
-  // Завантаження користувача з sessionStorage
-  const fetchUser = async () => {
-    const userDataStr = sessionStorage.getItem('user');
-    if (!userDataStr) {
-      setCurrentUserData(null);
-      return;
-    }
-
-    try {
-      const { userId } = JSON.parse(userDataStr);
-      const { data } = await queryGetUserById({
-        variables: { id: userId },
-      });
-      if (data?.findOneUser) {
-        setCurrentUserData(data.findOneUser);
-      } else {
-        setCurrentUserData(null);
-      }
-    } catch (err) {
-      console.error('Помилка при завантаженні користувача:', err);
-      setCurrentUserData(null);
-    }
-  };
-
-  // Виконується при монтуванні + якщо зміниться sessionStorage (через login/logout)
-  useEffect(() => {
-    fetchUser();
-
-    const handleStorageChange = () => fetchUser();
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  // Фільтруємо сторінки за роллю
-  const getFilteredPages = () => {
-    if (!currentUserData?.role) return [];
-    const role = currentUserData.role.toUpperCase();
+  const filteredPages = useMemo(() => {
+    if (!user?.role) return [];
+    const role = user.role.toUpperCase();
 
     if (role === 'ADMINISTRATION') return allPages;
     return allPages.filter((page) => page.role === role);
-  };
-
-  const filteredPages = getFilteredPages();
+  }, [user]);
 
   return (
     <AppBar
@@ -100,7 +57,6 @@ const AppHeader = () => {
     >
       <Container maxWidth="xl">
         <Toolbar disableGutters className="px-4">
-          { /* Лого */ }
           <Typography
             variant="h6"
             noWrap
@@ -121,74 +77,79 @@ const AppHeader = () => {
             ZESTY
           </Typography>
 
-          { /* Меню для мобільних */ }
-          <Box sx={ { flexGrow: 1, display: { xs: 'flex', md: 'none' } } }>
-            <IconButton size="large" aria-label="menu" onClick={ handleOpenNavMenu } color="inherit">
-              <MenuIcon />
-            </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={ anchorElNav }
-              open={ Boolean(anchorElNav) }
-              onClose={ handleCloseNavMenu }
-              sx={ { display: { xs: 'block', md: 'none' } } }
-            >
-              {
-                filteredPages.map((page) => (
-                  <MenuItem
-                    key={ page.label }
-                    onClick={
-                      () => {
-                        navigate(page.path);
-                        handleCloseNavMenu();
-                      }
-                    }
-                  >
-                    <Typography textAlign="center" fontWeight={ 600 }>
-                      { page.label }
-                    </Typography>
-                  </MenuItem>
-                ))
-              }
-            </Menu>
-          </Box>
-
-          { /* Меню для десктопу */ }
-          <Box sx={ { flexGrow: 1, display: { xs: 'none', md: 'flex' }, gap: 2 } }>
-            {
-              filteredPages.map((page) => (
-                <Button
-                  key={ page.label }
-                  onClick={ () => navigate(page.path) }
-                  sx={
-                    {
-                      color: '#f9fafb',
-                      fontWeight: 600,
-                      px: 3,
-                      fontSize: '1rem',
-                      '&:hover': { backgroundColor: '#374151' },
-                    }
-                  }
-                >
-                  { page.label }
-                </Button>
-              ))
-            }
-          </Box>
-
-          { /* Інфо про користувача */ }
           {
-            currentUserData ? (
+            user && (
+              <Box sx={ { flexGrow: 1, display: { xs: 'flex', md: 'none' } } }>
+                <IconButton size="large" aria-label="menu" onClick={ handleOpenNavMenu } color="inherit">
+                  <MenuIcon />
+                </IconButton>
+                <Menu
+                  id="menu-appbar"
+                  anchorEl={ anchorElNav }
+                  open={ Boolean(anchorElNav) }
+                  onClose={ handleCloseNavMenu }
+                  sx={ { display: { xs: 'block', md: 'none' } } }
+                >
+                  {
+                    filteredPages.map((page) => (
+                      <MenuItem
+                        key={ page.label }
+                        onClick={
+                          () => {
+                            navigate(page.path);
+                            handleCloseNavMenu();
+                          }
+                        }
+                      >
+                        <Typography textAlign="center" fontWeight={ 600 }>
+                          { page.label }
+                        </Typography>
+                      </MenuItem>
+                    ))
+                  }
+                </Menu>
+              </Box>
+            )
+          }
+
+          {
+            user && (
+              <Box sx={ { flexGrow: 1, display: { xs: 'none', md: 'flex' }, gap: 2 } }>
+                {
+                  filteredPages.map((page) => (
+                    <Button
+                      key={ page.label }
+                      onClick={ () => navigate(page.path) }
+                      sx={
+                        {
+                          color: '#f9fafb',
+                          fontWeight: 600,
+                          px: 3,
+                          fontSize: '1rem',
+                          '&:hover': { backgroundColor: '#374151' },
+                        }
+                      }
+                    >
+                      { page.label }
+                    </Button>
+                  ))
+                }
+              </Box>
+            )
+          }
+
+          {
+            user ? (
               <>
                 <Box sx={ { color: '#f9fafb', fontWeight: 500, mr: 2 } }>
-                Вітаємо, { currentUserData.login }
+                Вітаємо, { user.login }
                 </Box>
                 <Box sx={ { flexGrow: 0 } }>
-                  <Tooltip title={ currentUserData.login || 'Профіль' }>
+                  <Tooltip title={ user.login || 'Профіль' }>
                     <IconButton onClick={ handleOpenUserMenu } sx={ { p: 0 } }>
                       <Avatar
-                        alt={ currentUserData.login || 'User' }
-                        src={ currentUserData.avatarUrl || '/static/images/avatar/default.jpg' }
+                        alt={ user.login || 'User' }
+                        src={ '/static/images/avatar/default.jpg' }
                       />
                     </IconButton>
                   </Tooltip>
@@ -200,7 +161,7 @@ const AppHeader = () => {
                   >
                     <MenuItem disabled>
                       <Typography textAlign="center" fontWeight={ 500 }>
-                        { currentUserData.role }
+                        { user.role }
                       </Typography>
                     </MenuItem>
                     <MenuItem onClick={ handleLogout }>

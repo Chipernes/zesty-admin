@@ -12,8 +12,9 @@ const Home = () => {
     else navigate('/administration');
   };
 
-  const { data: allMenus, loading, error } = useGetAllMenus();
+  const { data: allMenus/* , loading, error */ } = useGetAllMenus();
 
+  /* eslint-disable-next-line */
   console.log(allMenus);
 
   return (
