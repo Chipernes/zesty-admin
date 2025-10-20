@@ -13,20 +13,17 @@ import useLazyGetUserById from '../basics/graphql/queries/getLazyUserById.ts';
 import { AuthUserStateType } from '../basics/types/auth.types.ts';
 import { logout } from '../hooks/useLogout.ts';
 
-// Тип стану користувача
 type CurrentUserState = {
   currentUser?: AuthUserStateType | null;
   loading?: boolean;
 };
 
-// Тип контексту
 type CurrentUserContext = {
   currentUserData: CurrentUserState;
   setCurrentUserData: Dispatch<SetStateAction<CurrentUserState>>;
   refreshUser: () => Promise<void>;
 };
 
-// Початкове значення
 const initialState: CurrentUserContext = {
   currentUserData: {
     currentUser: undefined,
@@ -36,10 +33,8 @@ const initialState: CurrentUserContext = {
   refreshUser: async () => {},
 };
 
-// Створюємо контекст
 export const CurrentUserStateContext = createContext<CurrentUserContext>(initialState);
 
-// Провайдер
 export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) => {
   // const navigate = useNavigate();
   const location = useLocation();
@@ -50,7 +45,6 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
     loading: true,
   });
 
-  // 🚀 Головна функція: отримати користувача
   const refreshUser = async () => {
     const storedUser = sessionStorage.getItem('user');
 
@@ -77,12 +71,10 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
     }
   };
 
-  // ⚡ Викликаємо refreshUser при старті або зміні location (оновлення сторінки)
   useEffect(() => {
     refreshUser();
   }, [location.pathname]);
 
-  // 🧩 Слухаємо зміни sessionStorage (наприклад, logout у іншій вкладці)
   useEffect(() => {
     const handleStorageChange = () => {
       const user = sessionStorage.getItem('user');
@@ -107,7 +99,6 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
   );
 };
 
-// Хук для використання у компонентах
 export const useCurrentUserState = () => {
   const context = useContext(CurrentUserStateContext);
   if (!context) {
@@ -115,10 +106,12 @@ export const useCurrentUserState = () => {
   }
   const {
     currentUserData: { currentUser, loading },
+    refreshUser,
   } = context;
 
   return {
     user: currentUser,
     userLoading: !!loading,
+    refreshUser,
   };
 };

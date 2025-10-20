@@ -11,12 +11,18 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import * as React from 'react';
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrentUserState } from '../../contexts/user.tsx';
 import { logout } from '../../hooks/useLogout.ts';
 
-const allPages = [
+type PagesType = {
+  label: string;
+  path: string;
+  role: string;
+};
+
+const allPages: PagesType[] = [
   { label: 'Обслуговування', path: '/service', role: 'SERVICE' },
   { label: 'Кухня', path: '/kitchen', role: 'COOK' },
   { label: 'Адміністрування', path: '/administration', role: 'ADMINISTRATION' },
@@ -25,6 +31,7 @@ const allPages = [
 const AppHeader = () => {
   const [anchorElNav, setAnchorElNav] = useState<null | HTMLElement>(null);
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
+  const [filteredPages, setFilteredPages] = useState<PagesType[]>([]);
   const navigate = useNavigate();
   const { user } = useCurrentUserState();
 
@@ -37,12 +44,20 @@ const AppHeader = () => {
     logout();
   };
 
-  const filteredPages = useMemo(() => {
-    if (!user?.role) return [];
+  useEffect(() => {
+    if (!user?.role) {
+      setFilteredPages([]);
+      return;
+    }
+
     const role = user.role.toUpperCase();
 
-    if (role === 'ADMINISTRATION') return allPages;
-    return allPages.filter((page) => page.role === role);
+    if (role === 'ADMINISTRATION') {
+      setFilteredPages(allPages);
+      return;
+    }
+
+    setFilteredPages(allPages.filter((page) => page.role === role));
   }, [user]);
 
   return (
