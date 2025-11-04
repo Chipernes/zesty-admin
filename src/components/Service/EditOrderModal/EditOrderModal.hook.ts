@@ -1,11 +1,10 @@
-import { useMutation } from '@apollo/client';
 import { useState, useEffect } from 'react';
+import { useUpdateOrderMutation } from '../../../basics/graphql/mutations/orders/updateOrder.ts';
 import {
   Order,
   OrderStatus,
   OrderPaymentMethod,
 } from '../../../generated/zesty.types.ts';
-import { UPDATE_ORDER } from '../../../services/graphql/orders.graphql.ts';
 
 const useEditOrderModal = (order: Order, onSuccess: Function, onClose: Function) => {
   const [selectedTable, setSelectedTable] = useState('');
@@ -16,7 +15,7 @@ const useEditOrderModal = (order: Order, onSuccess: Function, onClose: Function)
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [error, setError] = useState('');
 
-  const [updateOrder, { loading: updateOrderLoading }] = useMutation(UPDATE_ORDER);
+  const [executeUpdateOrder, { loading: updateOrderLoading }] = useUpdateOrderMutation();
 
   useEffect(() => {
     if (order) {
@@ -46,22 +45,21 @@ const useEditOrderModal = (order: Order, onSuccess: Function, onClose: Function)
     }
 
     try {
-      await updateOrder({
-        variables: {
-          id: order._id,
-          updateOrderInput: {
-            table: selectedTable,
-            staff: selectedStaff,
-            status,
-            paymentMethod,
-          },
-        },
+      const updatedOrder = await executeUpdateOrder(order._id, {
+        table: selectedTable,
+        staff: selectedStaff,
+        status,
+        paymentMethod,
       });
 
-      setSnackbarMessage('Order updated successfully');
-      setSnackbarOpen(true);
-      handleClose();
-      onSuccess();
+      if (updatedOrder) {
+        setSnackbarMessage('Order updated successfully');
+        setSnackbarOpen(true);
+        handleClose();
+        onSuccess();
+      } else {
+        setError('Failed to update order. Please try again.');
+      }
     } catch (err) {
       setError('Failed to update order. Please try again.');
     }

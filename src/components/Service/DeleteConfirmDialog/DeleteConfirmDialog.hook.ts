@@ -1,28 +1,27 @@
-import { useMutation } from '@apollo/client';
 import { useState } from 'react';
-import { DELETE_ORDER } from '../../../services/graphql/orders.graphql.ts';
+import { useDeleteOrderMutation } from '../../../basics/graphql/mutations/orders/deleteOrder.ts';
 
 const useDeleteConfirmDialog = (orderId: string, onSuccess: Function, onClose: Function) => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [error, setError] = useState('');
 
-  const [deleteOrder, { loading: deleteOrderLoading }] = useMutation(DELETE_ORDER);
+  const [executeDeleteOrder, { loading: deleteOrderLoading }] = useDeleteOrderMutation();
 
   const handleDelete = async () => {
     setError('');
 
     try {
-      await deleteOrder({
-        variables: {
-          id: orderId,
-        },
-      });
+      const success = await executeDeleteOrder(orderId);
 
-      setSnackbarMessage('Order deleted successfully');
-      setSnackbarOpen(true);
-      onClose();
-      onSuccess();
+      if (success) {
+        setSnackbarMessage('Order deleted successfully');
+        setSnackbarOpen(true);
+        onClose();
+        onSuccess();
+      } else {
+        setError('Failed to delete order. Please try again.');
+      }
     } catch (err) {
       setError('Failed to delete order. Please try again.');
     }

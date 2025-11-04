@@ -1,5 +1,7 @@
-import { useMutation } from '@apollo/client';
 import { useState } from 'react';
+
+import { useCreateOrderMutation } from '../../../basics/graphql/mutations/orders/createOrder.ts';
+import { useCreateOrderDishMutation } from '../../../basics/graphql/mutations/orders/createOrderDish.ts';
 import {
   Dish,
   DishStatus,
@@ -7,7 +9,6 @@ import {
   OrderPaymentMethod,
   OrderStatus,
 } from '../../../generated/zesty.types.ts';
-import { CREATE_ORDER, CREATE_ORDER_DISH } from '../../../services/graphql/orders.graphql.ts';
 import { SelectedDish } from './CreateOrderModal.types.ts';
 
 const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Function) => {
@@ -20,8 +21,8 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [error, setError] = useState('');
 
-  const [createOrder, { loading: createOrderLoading }] = useMutation(CREATE_ORDER);
-  const [createOrderDish] = useMutation(CREATE_ORDER_DISH);
+  const [executeCreateOrder, { loading: createOrderLoading }] = useCreateOrderMutation();
+  const [executeCreateOrderDish] = useCreateOrderDishMutation();
 
   const availableDishes = dishes.filter(
     (dish) => dish.status === DishStatus.AVAILABLE,
@@ -109,36 +110,28 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
     }
 
     try {
-      const { data } = await createOrder({
-        variables: {
-          createOrderInput: {
-            table: selectedTable,
-            staff: selectedStaff,
-            status: OrderStatus.OPEN,
-            totalPrice: calculateTotalPrice(),
-            paymentMethod,
-          },
-        },
+      const createdOrder = await executeCreateOrder({
+        table: selectedTable,
+        staff: selectedStaff,
+        status: OrderStatus.OPEN,
+        totalPrice: calculateTotalPrice(),
+        paymentMethod,
       });
 
-      const createdOrderId = data?.createOrder?._id;
+      const createdOrderId = createdOrder?._id;
       if (!createdOrderId) {
         throw new Error('Failed to create order');
       }
 
       await Promise.all(
-        selectedDishes.map((selected) => createOrderDish({
-          variables: {
-            createOrderDishInput: {
-              order: createdOrderId,
-              dish: selected.dishId,
-              staff: selectedStaff,
-              quantity: selected.quantity,
-              price: selected.dish.price,
-              status: OrderDishStatus.PENDING,
-              paymentMethod,
-            },
-          },
+        selectedDishes.map((selected) => executeCreateOrderDish({
+          order: createdOrderId,
+          dish: selected.dishId,
+          staff: selectedStaff,
+          quantity: selected.quantity,
+          price: selected.dish.price,
+          status: OrderDishStatus.PENDING,
+          paymentMethod,
         })),
       );
 

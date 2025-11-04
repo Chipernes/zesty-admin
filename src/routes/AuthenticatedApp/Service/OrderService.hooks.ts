@@ -1,33 +1,14 @@
-import { useQuery } from '@apollo/client';
 import { useState, useMemo } from 'react';
-import { Order, OrderStatus, OrderDish, Dish, Table, Staff } from '../../../generated/zesty.types';
-import {
-  GET_ALL_ORDERS,
-  GET_ALL_ORDER_DISHES,
-  GET_ALL_DISHES,
-  GET_ALL_TABLES,
-  GET_ALL_STAFF,
-} from '../../../services/graphql/orders.graphql';
+import useGetAllDishes from '../../../basics/graphql/queries/dishes/getAllDishes';
+import useGetAllOrderDishes from '../../../basics/graphql/queries/orders/getAllOrderDishes';
+import useGetAllOrders from '../../../basics/graphql/queries/orders/getAllOrders';
+import useGetAllStaff from '../../../basics/graphql/queries/staff/getAllStaff';
+import useGetAllTables from '../../../basics/graphql/queries/tables/getAllTables';
+import { Order, OrderStatus } from '../../../generated/zesty.types';
 import { SortOrder } from './OrderService.types';
 
 type OrdersResponse = {
   findAllOrders: Order[];
-};
-
-type OrderDishesResponse = {
-  findAllOrderDishes: OrderDish[];
-};
-
-type DishesResponse = {
-  findAllDishes: Dish[];
-};
-
-type TablesResponse = {
-  findAllTables: Table[];
-};
-
-type StaffResponse = {
-  findAllStaff: Staff[];
 };
 
 const useOrderServiceData = () => {
@@ -36,31 +17,36 @@ const useOrderServiceData = () => {
     loading: ordersLoading,
     error: ordersError,
     refetch: refetchOrders,
-  } = useQuery<OrdersResponse>(GET_ALL_ORDERS, {
-    pollInterval: 30000, // Poll every 30 seconds
-  });
+  } = useGetAllOrders({ pollInterval: 30000 });
 
   const {
     data: orderDishesData,
     loading: orderDishesLoading,
     refetch: refetchOrderDishes,
-  } = useQuery<OrderDishesResponse>(GET_ALL_ORDER_DISHES);
+  } = useGetAllOrderDishes();
 
-  const { data: dishesData } = useQuery<DishesResponse>(GET_ALL_DISHES);
-  const { data: tablesData } = useQuery<TablesResponse>(GET_ALL_TABLES);
-  const { data: staffData } = useQuery<StaffResponse>(GET_ALL_STAFF);
+  const { data: dishesData } = useGetAllDishes();
+  const { data: tablesData } = useGetAllTables();
+  const { data: staffData } = useGetAllStaff();
+
+  // Convert data to match expected interface format
+  const ordersDataFormatted = ordersData ? { findAllOrders: ordersData } : undefined;
+  const orderDishesDataFormatted = orderDishesData ? { findAllOrderDishes: orderDishesData } : undefined;
+  const dishesDataFormatted = dishesData ? { findAllDishes: dishesData } : undefined;
+  const tablesDataFormatted = tablesData ? { findAllTables: tablesData } : undefined;
+  const staffDataFormatted = staffData ? { findAllStaff: staffData } : undefined;
 
   return {
-    ordersData,
+    ordersData: ordersDataFormatted,
     ordersLoading,
     ordersError,
     refetchOrders,
-    orderDishesData,
+    orderDishesData: orderDishesDataFormatted,
     orderDishesLoading,
     refetchOrderDishes,
-    dishesData,
-    tablesData,
-    staffData,
+    dishesData: dishesDataFormatted,
+    tablesData: tablesDataFormatted,
+    staffData: staffDataFormatted,
   };
 };
 
