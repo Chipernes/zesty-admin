@@ -189,6 +189,7 @@ const OrderService = () => {
             onClose={ handleCloseDetailsModal }
             order={ selectedOrder }
             orderDishes={ getOrderDishes(orderDishesData, selectedOrder._id) }
+            dishes={ dishesData?.findAllDishes || [] }
             onRefresh={ handleRefresh }
           />
         )

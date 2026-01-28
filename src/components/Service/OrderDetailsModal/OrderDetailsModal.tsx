@@ -1,4 +1,4 @@
-import { Close as CloseIcon } from '@mui/icons-material';
+import { Close as CloseIcon, Add as AddIcon } from '@mui/icons-material';
 import {
   Dialog,
   DialogTitle,
@@ -21,19 +21,33 @@ import {
   SelectChangeEvent,
   Alert,
   Snackbar,
+  TextField,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 import { OrderDishStatus } from '../../../generated/zesty.types.ts';
 import useOrderDetailsModal from './OrderDetailsModal.hook.ts';
 import { OrderDetailsModalProps } from './OrderDetailsModal.types.ts';
 import { getStatusColor, getDishStatusColor, formatDate } from './OrderDetailsModal.utils.ts';
 
-const OrderDetailsModal = ({ open, onClose, order, orderDishes, onRefresh }: OrderDetailsModalProps) => {
+const OrderDetailsModal = ({ open, onClose, order, orderDishes, dishes, onRefresh }: OrderDetailsModalProps) => {
   const {
     handleStatusChange,
+    handleAddDish,
+    handleCancelAddDish,
+    handleOpenAddDish,
     snackbarOpen,
     setSnackbarOpen,
     snackbarMessage,
-  } = useOrderDetailsModal(onRefresh);
+    error,
+    setError,
+    isAddingDish,
+    selectedDish,
+    setSelectedDish,
+    quantity,
+    setQuantity,
+    availableDishes,
+  } = useOrderDetailsModal(onRefresh, order, dishes);
 
   return (
     <>
@@ -111,9 +125,84 @@ const OrderDetailsModal = ({ open, onClose, order, orderDishes, onRefresh }: Ord
 
           { /* Order Dishes */ }
           <Box>
-            <Typography variant="h6" className="mb-3 font-semibold">
-              Dishes ({ orderDishes.length })
-            </Typography>
+            <Box className="flex justify-between items-center mb-3">
+              <Typography variant="h6" className="font-semibold">
+                Dishes ({ orderDishes.length })
+              </Typography>
+              {
+                !isAddingDish && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
+                  <Button
+                    variant="outlined"
+                    startIcon={ <AddIcon /> }
+                    onClick={ handleOpenAddDish }
+                    size="small"
+                  >
+                    Add Dish
+                  </Button>
+                )
+              }
+            </Box>
+
+            { /* Add Dish Form */ }
+            {
+              isAddingDish && (
+                <Box className="bg-gray-50 p-4 rounded-lg mb-4">
+                  <Typography variant="subtitle1" className="mb-3 font-semibold">
+                    Add New Dish
+                  </Typography>
+                  {
+                    error && (
+                      <Alert severity="error" className="mb-3" onClose={ () => setError('') }>
+                        { error }
+                      </Alert>
+                    )
+                  }
+                  <Box className="flex gap-3 items-end">
+                    <FormControl className="flex-grow">
+                      <InputLabel>Select Dish</InputLabel>
+                      <Select
+                        value={ selectedDish }
+                        label="Select Dish"
+                        onChange={ (e: SelectChangeEvent) => setSelectedDish(e.target.value) }
+                        size="small"
+                      >
+                        {
+                          availableDishes.map((dish) => (
+                            <MenuItem key={ dish._id } value={ dish._id }>
+                              { dish.title } - ${ dish.price.toFixed(2) }
+                            </MenuItem>
+                          ))
+                        }
+                      </Select>
+                    </FormControl>
+                    <TextField
+                      label="Quantity"
+                      type="number"
+                      value={ quantity }
+                      onChange={ (e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1)) }
+                      size="small"
+                      className="w-24"
+                      inputProps={ { min: 1 } }
+                    />
+                    <Button
+                      variant="contained"
+                      onClick={ handleAddDish }
+                      disabled={ !selectedDish }
+                    >
+                      Add
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      onClick={ handleCancelAddDish }
+                    >
+                      Cancel
+                    </Button>
+                  </Box>
+                </Box>
+              )
+            }
+
+            { /* Dishes Table */ }
             {
               orderDishes.length === 0 ? (
                 <Alert severity="info">No dishes have been added to this order yet.</Alert>
