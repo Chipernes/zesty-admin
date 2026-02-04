@@ -1,0 +1,42 @@
+import { ApolloError, gql, useQuery } from '@apollo/client';
+import { Dish } from '../../../../generated/zesty.types.ts';
+
+const GET_ALL_DISHES = gql`
+  query FindAllDishes {
+    findAllDishes {
+      _id
+      title
+      description
+      price
+      photo
+      status
+      menu {
+        _id
+      }
+    }
+  }
+`;
+
+type ResultType = {
+  findAllDishes: Dish[];
+};
+
+type UseGetAllDishes = () => {
+  loading: boolean;
+  error?: ApolloError;
+  data: Dish[];
+};
+
+const useGetAllDishes: UseGetAllDishes = () => {
+  const { data, loading, error } = useQuery<ResultType>(GET_ALL_DISHES, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  return {
+    data: data?.findAllDishes || [],
+    loading,
+    error,
+  };
+};
+
+export default useGetAllDishes;

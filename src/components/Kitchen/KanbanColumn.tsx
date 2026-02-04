@@ -1,0 +1,86 @@
+import { Box, Typography, Chip } from '@mui/material';
+import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
+import { KanbanColumn as KanbanColumnType } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.types.ts';
+import KitchenDishCard from './KitchenDishCard.tsx';
+
+type KanbanColumnProps = {
+  column: KanbanColumnType;
+  onAdvanceStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
+  onOpenAssignCook: (dish: OrderDish) => void;
+};
+
+const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColumnProps) => {
+  return (
+    <Box
+      sx={ {
+        backgroundColor: '#fff',
+        borderRadius: '12px',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '60vh',
+        maxHeight: 'calc(100vh - 220px)',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+      } }
+    >
+      {/* Column header */}
+      <Box
+        sx={ {
+          borderTop: `4px solid ${column.color}`,
+          borderRadius: '12px 12px 0 0',
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          borderBottom: '1px solid #e5e7eb',
+        } }
+      >
+        <Typography
+          variant="h6"
+          sx={ { fontWeight: 700 } }
+        >
+          { column.title }
+        </Typography>
+        <Chip
+          label={ column.items.length }
+          size="small"
+          sx={ {
+            backgroundColor: column.color,
+            color: '#fff',
+            fontWeight: 700,
+            minWidth: 28,
+          } }
+        />
+      </Box>
+
+      {/* Scrollable card list */}
+      <Box
+        sx={ {
+          flex: 1,
+          overflowY: 'auto',
+          p: 1.5,
+        } }
+      >
+        {
+          column.items.length === 0 ? (
+            <Box sx={ { textAlign: 'center', py: 4 } }>
+              <Typography variant="body2" color="text.secondary">
+                Немає страв
+              </Typography>
+            </Box>
+          ) : (
+            column.items.map((orderDish) => (
+              <KitchenDishCard
+                key={ orderDish._id }
+                orderDish={ orderDish }
+                onAdvanceStatus={ onAdvanceStatus }
+                onOpenAssignCook={ onOpenAssignCook }
+              />
+            ))
+          )
+        }
+      </Box>
+    </Box>
+  );
+};
+
+export default KanbanColumn;

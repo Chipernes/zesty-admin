@@ -1,6 +1,7 @@
-node_modules/*
-build/*
-**/node_modules
-coverage
-src/generated
-scripts/codegen*.ts
+dist
+node_modules
+.idea
+.github
+.vercel
+scripts
+*.js
