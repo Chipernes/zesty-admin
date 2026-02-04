@@ -202,6 +202,8 @@ export type Mutation = {
   signUp: User;
   updateDish: Dish;
   updateDishIngredient: DishIngredient;
+  updateOrderDishStatus: OrderDish;
+  bulkUpdateOrderDishesStatus: Array<OrderDish>;
   updateIngredient: Ingredient;
   updateMenu: Menu;
   updateOrder: Order;
@@ -401,7 +403,7 @@ export type OrderDish = {
   dish: Dish;
   order: Order;
   paymentMethod: OrderPaymentMethod;
-  prepared: Scalars['DateTime']['output'];
+  prepared?: Maybe<Scalars['DateTime']['output']>;
   price: Scalars['Float']['output'];
   quantity: Scalars['Float']['output'];
   staff: Staff;
@@ -442,6 +444,7 @@ export type Query = {
   findAllStaff: Array<Staff>;
   findAllTables: Array<Table>;
   findAllUsers: Array<User>;
+  kitchenOrderDishes: Array<OrderDish>;
   findOneDish: Dish;
   findOneDishIngredient: DishIngredient;
   findOneIngredient: Ingredient;
