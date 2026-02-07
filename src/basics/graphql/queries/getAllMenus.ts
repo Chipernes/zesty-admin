@@ -4,6 +4,7 @@ import { Menu } from '../../../generated/zesty.types.ts';
 const GET_ALL_MENUS = gql`
   query FindAllMenus {
     findAllMenus {
+      _id
       title
       type
     }

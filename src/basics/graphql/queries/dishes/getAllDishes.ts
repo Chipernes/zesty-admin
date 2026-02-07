@@ -12,6 +12,7 @@ const GET_ALL_DISHES = gql`
       status
       menu {
         _id
+        title
       }
     }
   }

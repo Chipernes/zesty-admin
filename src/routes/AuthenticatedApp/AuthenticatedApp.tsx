@@ -3,7 +3,18 @@ import Home from './Home/Home';
 import Kitchen from './Kitchen/Kitchen.tsx';
 import NotFound from './NotFound/NotFound';
 import OrderService from './Service/OrderService.tsx';
-import { homeRoute, service, kitchenRoute } from 'basics/constants/routes.constants.ts';
+import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
+import Analytics from './Admin/Analytics/Analytics.tsx';
+import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
+import DishManagement from './Admin/DishManagement/DishManagement.tsx';
+import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
+import TableManagement from './Admin/TableManagement/TableManagement.tsx';
+import {
+  homeRoute,
+  service,
+  kitchenRoute,
+  adminRoute,
+} from 'basics/constants/routes.constants.ts';
 
 const AuthenticatedApp = () => {
   return (
@@ -13,10 +24,16 @@ const AuthenticatedApp = () => {
         <Route path={ homeRoute } element={ <Home /> } />
         <Route path={ service } element={ <OrderService /> } />
         <Route path={ kitchenRoute } element={ <Kitchen /> } />
-        <Route path={ '/test1' } element={ <Home /> } />
-        <Route path={ '/test2' } element={ <Home /> } />
-        <Route path={ '/test3' } element={ <Home /> } />
-        <Route path={ '/test4' } element={ <Home /> } />
+
+        {/* Admin routes */}
+        <Route path={ adminRoute } element={ <AdminLayout /> }>
+          <Route index element={ <Analytics /> } />
+          <Route path="analytics" element={ <Analytics /> } />
+          <Route path="menus" element={ <MenuManagement /> } />
+          <Route path="dishes" element={ <DishManagement /> } />
+          <Route path="staff" element={ <StaffManagement /> } />
+          <Route path="tables" element={ <TableManagement /> } />
+        </Route>
       </Routes>
     </>
   );

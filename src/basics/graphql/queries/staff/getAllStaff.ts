@@ -7,7 +7,11 @@ const GET_ALL_STAFF = gql`
       _id
       firstName
       lastName
+      gender
+      phoneNumber
+      address
       position
+      photo
       status
     }
   }
