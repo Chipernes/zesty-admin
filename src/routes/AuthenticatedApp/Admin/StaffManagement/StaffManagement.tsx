@@ -1,7 +1,6 @@
-import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -11,6 +10,7 @@ import {
   Column,
   FormField,
 } from '../../../../components/Admin/common';
+import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
 import {
   useStaffManagementData,
   useStaffManagementFilters,
@@ -45,7 +45,7 @@ const genderLabels: Record<Gender, string> = {
 const columns: Column<Staff>[] = [
   {
     id: 'fullName',
-    label: "Ім'я",
+    label: 'Ім\'я',
     minWidth: 180,
     format: (_, row) => `${row.firstName} ${row.lastName}`,
   },
@@ -62,8 +62,8 @@ const columns: Column<Staff>[] = [
     minWidth: 130,
     format: (value) => (
       <Chip
-        label={statusLabels[value as StaffStatus]}
-        color={statusColors[value as StaffStatus]}
+        label={ statusLabels[value as StaffStatus] }
+        color={ statusColors[value as StaffStatus] }
         size="small"
       />
     ),
@@ -71,7 +71,7 @@ const columns: Column<Staff>[] = [
 ];
 
 const formFields: FormField[] = [
-  { name: 'firstName', label: "Ім'я", type: 'text', required: true },
+  { name: 'firstName', label: 'Ім\'я', type: 'text', required: true },
   { name: 'lastName', label: 'Прізвище', type: 'text', required: true },
   {
     name: 'gender',
@@ -144,7 +144,7 @@ const StaffManagement = () => {
     return (
       <Box>
         <AdminPageHeader title="Керування персоналом" />
-        <Alert severity="error">Помилка завантаження даних: {error.message}</Alert>
+        <Alert severity="error">Помилка завантаження даних: { error.message }</Alert>
       </Box>
     );
   }
@@ -175,59 +175,61 @@ const StaffManagement = () => {
     <Box>
       <AdminPageHeader
         title="Керування персоналом"
-        onAdd={handleOpenCreate}
+        onAdd={ handleOpenCreate }
         addLabel="Додати співробітника"
       />
 
       <AdminFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        searchValue={ searchTerm }
+        onSearchChange={ setSearchTerm }
         searchPlaceholder="Пошук за ім'ям або телефоном..."
-        filters={[
-          {
-            name: 'position',
-            label: 'Посада',
-            value: positionFilter,
-            options: positionFilterOptions,
-            onChange: (v) => setPositionFilter(v as StaffPosition | 'ALL'),
-          },
-          {
-            name: 'status',
-            label: 'Статус',
-            value: statusFilter,
-            options: statusFilterOptions,
-            onChange: (v) => setStatusFilter(v as StaffStatus | 'ALL'),
-          },
-        ]}
+        filters={
+          [
+            {
+              name: 'position',
+              label: 'Посада',
+              value: positionFilter,
+              options: positionFilterOptions,
+              onChange: (v) => setPositionFilter(v as StaffPosition | 'ALL'),
+            },
+            {
+              name: 'status',
+              label: 'Статус',
+              value: statusFilter,
+              options: statusFilterOptions,
+              onChange: (v) => setStatusFilter(v as StaffStatus | 'ALL'),
+            },
+          ]
+        }
       />
 
       <AdminDataTable
-        columns={columns}
-        data={filteredStaff}
-        loading={loading}
-        onEdit={handleOpenEdit}
-        onDelete={handleOpenDelete}
+        columns={ columns }
+        data={ filteredStaff }
+        loading={ loading }
+        onEdit={ handleOpenEdit }
+        onDelete={ handleOpenDelete }
         emptyMessage="Співробітників не знайдено"
       />
 
       <AdminFormModal
-        open={isFormOpen}
-        onClose={handleCloseForm}
-        title={selectedStaff ? 'Редагувати співробітника' : 'Додати співробітника'}
-        fields={formFields}
-        initialValues={initialValues}
-        onSubmit={handleSubmit}
-        loading={isSubmitting}
-        submitLabel={selectedStaff ? 'Зберегти' : 'Створити'}
+        open={ isFormOpen }
+        onClose={ handleCloseForm }
+        title={ selectedStaff ? 'Редагувати співробітника' : 'Додати співробітника' }
+        fields={ formFields }
+        initialValues={ initialValues }
+        onSubmit={ handleSubmit }
+        loading={ isSubmitting }
+        submitLabel={ selectedStaff ? 'Зберегти' : 'Створити' }
       />
 
       <AdminDeleteDialog
-        open={isDeleteOpen}
-        onClose={handleCloseDelete}
-        onConfirm={handleDelete}
+        open={ isDeleteOpen }
+        onClose={ handleCloseDelete }
+        onConfirm={ handleDelete }
         title="Видалити співробітника?"
-        message={`Ви впевнені, що хочете видалити ${selectedStaff?.firstName} ${selectedStaff?.lastName}?`}
-        loading={isDeleting}
+        message={ `Ви впевнені, що хочете видалити ${selectedStaff?.firstName} ${selectedStaff?.lastName}?` }
+        loading={ isDeleting }
       />
     </Box>
   );

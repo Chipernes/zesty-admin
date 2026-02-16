@@ -18,17 +18,19 @@ const AdminLayout = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexGrow: 1 }}>
+    <Box sx={ { display: 'flex', flexGrow: 1 } }>
       <AdminSidebar />
       <Box
         component="main"
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          width: `calc(100% - ${drawerWidth}px)`,
-          backgroundColor: '#f3f4f6',
-          minHeight: 'calc(100vh - 64px - 48px)',
-        }}
+        sx={
+          {
+            flexGrow: 1,
+            p: 3,
+            width: `calc(100% - ${drawerWidth}px)`,
+            backgroundColor: '#f3f4f6',
+            minHeight: 'calc(100vh - 64px - 48px)',
+          }
+        }
       >
         <Outlet />
       </Box>

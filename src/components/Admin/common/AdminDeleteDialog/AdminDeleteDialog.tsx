@@ -5,14 +5,14 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
-interface AdminDeleteDialogProps {
+type AdminDeleteDialogProps = {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
   title?: string;
   message?: string;
   loading?: boolean;
-}
+};
 
 const AdminDeleteDialog = ({
   open,
@@ -23,23 +23,23 @@ const AdminDeleteDialog = ({
   loading = false,
 }: AdminDeleteDialogProps) => {
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle sx={{ fontWeight: 600 }}>{title}</DialogTitle>
+    <Dialog open={ open } onClose={ onClose } maxWidth="xs" fullWidth>
+      <DialogTitle sx={ { fontWeight: 600 } }>{ title }</DialogTitle>
       <DialogContent>
-        <DialogContentText>{message}</DialogContentText>
+        <DialogContentText>{ message }</DialogContentText>
       </DialogContent>
-      <DialogActions sx={{ p: 2, pt: 0 }}>
-        <Button onClick={onClose} disabled={loading} sx={{ textTransform: 'none' }}>
+      <DialogActions sx={ { p: 2, pt: 0 } }>
+        <Button onClick={ onClose } disabled={ loading } sx={ { textTransform: 'none' } }>
           Скасувати
         </Button>
         <Button
-          onClick={onConfirm}
+          onClick={ onConfirm }
           variant="contained"
           color="error"
-          disabled={loading}
-          sx={{ textTransform: 'none' }}
+          disabled={ loading }
+          sx={ { textTransform: 'none' } }
         >
-          {loading ? 'Видалення...' : 'Видалити'}
+          { loading ? 'Видалення...' : 'Видалити' }
         </Button>
       </DialogActions>
     </Dialog>

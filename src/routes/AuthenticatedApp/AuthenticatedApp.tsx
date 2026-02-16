@@ -1,14 +1,14 @@
 import { Route, Routes } from 'react-router-dom';
+import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
+import Analytics from './Admin/Analytics/Analytics.tsx';
+import DishManagement from './Admin/DishManagement/DishManagement.tsx';
+import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
+import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
+import TableManagement from './Admin/TableManagement/TableManagement.tsx';
 import Home from './Home/Home';
 import Kitchen from './Kitchen/Kitchen.tsx';
 import NotFound from './NotFound/NotFound';
 import OrderService from './Service/OrderService.tsx';
-import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
-import Analytics from './Admin/Analytics/Analytics.tsx';
-import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
-import DishManagement from './Admin/DishManagement/DishManagement.tsx';
-import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
-import TableManagement from './Admin/TableManagement/TableManagement.tsx';
 import {
   homeRoute,
   service,
@@ -25,7 +25,7 @@ const AuthenticatedApp = () => {
         <Route path={ service } element={ <OrderService /> } />
         <Route path={ kitchenRoute } element={ <Kitchen /> } />
 
-        {/* Admin routes */}
+        { /* Admin routes */ }
         <Route path={ adminRoute } element={ <AdminLayout /> }>
           <Route index element={ <Analytics /> } />
           <Route path="analytics" element={ <Analytics /> } />

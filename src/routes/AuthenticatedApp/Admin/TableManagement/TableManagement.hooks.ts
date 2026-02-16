@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Table, TableSection, TableStatus } from '../../../../generated/zesty.types.ts';
-import useGetAllTables from '../../../../basics/graphql/queries/tables/getAllTables.ts';
 import { useCreateTableMutation } from '../../../../basics/graphql/mutations/tables/createTable.ts';
-import { useUpdateTableMutation } from '../../../../basics/graphql/mutations/tables/updateTable.ts';
 import { useRemoveTableMutation } from '../../../../basics/graphql/mutations/tables/removeTable.ts';
+import { useUpdateTableMutation } from '../../../../basics/graphql/mutations/tables/updateTable.ts';
+import useGetAllTables from '../../../../basics/graphql/queries/tables/getAllTables.ts';
+import { Table, TableSection, TableStatus } from '../../../../generated/zesty.types.ts';
 
 export const useTableManagementData = () => {
   const { data: tables, loading, error } = useGetAllTables();
@@ -19,9 +19,9 @@ export const useTableManagementFilters = (
 ) => {
   const filteredTables = useMemo(() => {
     return tables.filter((table) => {
-      const matchesSearch = searchTerm === '' ||
-        table.number.toString().includes(searchTerm) ||
-        (table.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+      const matchesSearch = searchTerm === ''
+        || table.number.toString().includes(searchTerm)
+        || (table.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
 
       const matchesSection = sectionFilter === 'ALL' || table.section === sectionFilter;
       const matchesStatus = statusFilter === 'ALL' || table.status === statusFilter;

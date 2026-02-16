@@ -1,7 +1,7 @@
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import RestaurantIcon from '@mui/icons-material/Restaurant';
 import PeopleIcon from '@mui/icons-material/People';
+import RestaurantIcon from '@mui/icons-material/Restaurant';
 import TableRestaurantIcon from '@mui/icons-material/TableRestaurant';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
@@ -38,53 +38,61 @@ const AdminSidebar = () => {
   return (
     <Drawer
       variant="permanent"
-      sx={{
-        width: drawerWidth,
-        flexShrink: 0,
-        '& .MuiDrawer-paper': {
+      sx={
+        {
           width: drawerWidth,
-          boxSizing: 'border-box',
-          backgroundColor: '#1f2937',
-          color: '#f9fafb',
-        },
-      }}
+          flexShrink: 0,
+          '& .MuiDrawer-paper': {
+            width: drawerWidth,
+            boxSizing: 'border-box',
+            backgroundColor: '#1f2937',
+            color: '#f9fafb',
+          },
+        }
+      }
     >
       <Toolbar>
-        <Typography variant="h6" noWrap sx={{ fontWeight: 700 }}>
+        <Typography variant="h6" noWrap sx={ { fontWeight: 700 } }>
           Адміністрування
         </Typography>
       </Toolbar>
-      <Box sx={{ overflow: 'auto' }}>
+      <Box sx={ { overflow: 'auto' } }>
         <List>
-          {menuItems.map((item) => {
-            const isActive = location.pathname === item.path ||
-              (item.path === adminAnalyticsRoute && location.pathname === '/administration');
+          {
+            menuItems.map((item) => {
+              const isActive = location.pathname === item.path
+              || (item.path === adminAnalyticsRoute && location.pathname === '/administration');
 
-            return (
-              <ListItem key={item.label} disablePadding>
-                <ListItemButton
-                  onClick={() => navigate(item.path)}
-                  sx={{
-                    backgroundColor: isActive ? '#374151' : 'transparent',
-                    '&:hover': { backgroundColor: '#374151' },
-                  }}
-                >
-                  <ListItemIcon sx={{ color: isActive ? '#60a5fa' : '#9ca3af' }}>
-                    {item.icon}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.label}
-                    sx={{
-                      '& .MuiListItemText-primary': {
-                        fontWeight: isActive ? 600 : 400,
-                        color: isActive ? '#f9fafb' : '#d1d5db',
-                      },
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
+              return (
+                <ListItem key={ item.label } disablePadding>
+                  <ListItemButton
+                    onClick={ () => navigate(item.path) }
+                    sx={
+                      {
+                        backgroundColor: isActive ? '#374151' : 'transparent',
+                        '&:hover': { backgroundColor: '#374151' },
+                      }
+                    }
+                  >
+                    <ListItemIcon sx={ { color: isActive ? '#60a5fa' : '#9ca3af' } }>
+                      { item.icon }
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={ item.label }
+                      sx={
+                        {
+                          '& .MuiListItemText-primary': {
+                            fontWeight: isActive ? 600 : 400,
+                            color: isActive ? '#f9fafb' : '#d1d5db',
+                          },
+                        }
+                      }
+                    />
+                  </ListItemButton>
+                </ListItem>
+              );
+            })
+          }
         </List>
       </Box>
     </Drawer>

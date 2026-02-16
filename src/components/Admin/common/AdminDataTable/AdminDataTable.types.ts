@@ -1,14 +1,14 @@
 import { ReactNode } from 'react';
 
-export interface Column<T> {
+export type Column<T> = {
   id: keyof T | string;
   label: string;
   minWidth?: number;
   align?: 'left' | 'right' | 'center';
   format?: (value: unknown, row: T) => ReactNode;
-}
+};
 
-export interface AdminDataTableProps<T> {
+export type AdminDataTableProps<T> = {
   columns: Column<T>[];
   data: T[];
   loading?: boolean;
@@ -18,4 +18,4 @@ export interface AdminDataTableProps<T> {
   actions?: boolean;
   getRowId?: (row: T) => string;
   emptyMessage?: string;
-}
+};

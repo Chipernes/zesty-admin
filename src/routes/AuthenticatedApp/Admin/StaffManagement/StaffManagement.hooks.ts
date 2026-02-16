@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
-import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
 import { useCreateStaffMutation } from '../../../../basics/graphql/mutations/staff/createStaff.ts';
-import { useUpdateStaffMutation } from '../../../../basics/graphql/mutations/staff/updateStaff.ts';
 import { useRemoveStaffMutation } from '../../../../basics/graphql/mutations/staff/removeStaff.ts';
+import { useUpdateStaffMutation } from '../../../../basics/graphql/mutations/staff/updateStaff.ts';
+import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
+import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
 
 export const useStaffManagementData = () => {
   const { data: staff, loading, error } = useGetAllStaff();
@@ -20,9 +20,9 @@ export const useStaffManagementFilters = (
   const filteredStaff = useMemo(() => {
     return staff.filter((member) => {
       const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
-      const matchesSearch = searchTerm === '' ||
-        fullName.includes(searchTerm.toLowerCase()) ||
-        member.phoneNumber?.includes(searchTerm);
+      const matchesSearch = searchTerm === ''
+        || fullName.includes(searchTerm.toLowerCase())
+        || member.phoneNumber?.includes(searchTerm);
 
       const matchesPosition = positionFilter === 'ALL' || member.position === positionFilter;
       const matchesStatus = statusFilter === 'ALL' || member.status === statusFilter;

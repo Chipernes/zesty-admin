@@ -1,10 +1,10 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Dish, DishStatus, Menu } from '../../../../generated/zesty.types.ts';
+import { useCreateDishMutation } from '../../../../basics/graphql/mutations/dishes/createDish.ts';
+import { useRemoveDishMutation } from '../../../../basics/graphql/mutations/dishes/removeDish.ts';
+import { useUpdateDishMutation } from '../../../../basics/graphql/mutations/dishes/updateDish.ts';
 import useGetAllDishes from '../../../../basics/graphql/queries/dishes/getAllDishes.ts';
 import useGetAllMenus from '../../../../basics/graphql/queries/getAllMenus.ts';
-import { useCreateDishMutation } from '../../../../basics/graphql/mutations/dishes/createDish.ts';
-import { useUpdateDishMutation } from '../../../../basics/graphql/mutations/dishes/updateDish.ts';
-import { useRemoveDishMutation } from '../../../../basics/graphql/mutations/dishes/removeDish.ts';
+import { Dish, DishStatus, Menu } from '../../../../generated/zesty.types.ts';
 
 export const useDishManagementData = () => {
   const { data: dishes, loading: dishesLoading, error: dishesError } = useGetAllDishes();
@@ -26,9 +26,9 @@ export const useDishManagementFilters = (
 ) => {
   const filteredDishes = useMemo(() => {
     return dishes.filter((dish) => {
-      const matchesSearch = searchTerm === '' ||
-        dish.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        dish.description?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = searchTerm === ''
+        || dish.title.toLowerCase().includes(searchTerm.toLowerCase())
+        || dish.description?.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = statusFilter === 'ALL' || dish.status === statusFilter;
       const matchesMenu = menuFilter === 'ALL' || dish.menu?._id === menuFilter;

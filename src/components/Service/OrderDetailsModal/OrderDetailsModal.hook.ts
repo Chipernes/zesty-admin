@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useUpdateOrderDishMutation } from '../../../basics/graphql/mutations/orders/updateOrderDish.ts';
 import { useCreateOrderDishMutation } from '../../../basics/graphql/mutations/orders/createOrderDish.ts';
-import { OrderDishStatus, DishStatus } from '../../../generated/zesty.types.ts';
+import { useUpdateOrderDishMutation } from '../../../basics/graphql/mutations/orders/updateOrderDish.ts';
+import { OrderDishStatus, DishStatus, Order, Dish } from '../../../generated/zesty.types.ts';
 
-const useOrderDetailsModal = (onRefresh: Function, order: any, allDishes: any[]) => {
+const useOrderDetailsModal = (onRefresh: () => void, order: Order, allDishes: Dish[]) => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [error, setError] = useState('');
@@ -16,7 +16,7 @@ const useOrderDetailsModal = (onRefresh: Function, order: any, allDishes: any[])
 
   // Get available dishes (exclude already added dishes)
   const availableDishes = allDishes.filter(
-    (dish) => dish.status === DishStatus.AVAILABLE
+    (dish) => dish.status === DishStatus.AVAILABLE,
   );
 
   const handleStatusChange = async (orderDishId: string, newStatus: OrderDishStatus) => {
@@ -33,7 +33,7 @@ const useOrderDetailsModal = (onRefresh: Function, order: any, allDishes: any[])
         setSnackbarMessage('Failed to update dish status');
         setSnackbarOpen(true);
       }
-    } catch (error) {
+    } catch {
       setSnackbarMessage('Failed to update dish status');
       setSnackbarOpen(true);
     }

@@ -27,10 +27,10 @@ const AdminDataTable = <T extends object>({
 }: AdminDataTableProps<T>) => {
   const getCellValue = (row: T, column: Column<T>) => {
     const keys = (column.id as string).split('.');
-    let value: unknown = row;
-    for (const key of keys) {
-      value = (value as Record<string, unknown>)?.[key];
-    }
+    const value = keys.reduce<unknown>(
+      (acc, key) => (acc as Record<string, unknown>)?.[key],
+      row,
+    );
 
     if (column.format) {
       return column.format(value, row);
@@ -45,7 +45,7 @@ const AdminDataTable = <T extends object>({
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <Box sx={ { display: 'flex', justifyContent: 'center', py: 4 } }>
         <CircularProgress />
       </Box>
     );
@@ -53,89 +53,111 @@ const AdminDataTable = <T extends object>({
 
   if (data.length === 0) {
     return (
-      <Paper sx={{ p: 4, textAlign: 'center' }}>
-        <Typography color="text.secondary">{emptyMessage}</Typography>
+      <Paper sx={ { p: 4, textAlign: 'center' } }>
+        <Typography color="text.secondary">{ emptyMessage }</Typography>
       </Paper>
     );
   }
 
   return (
-    <TableContainer component={Paper}>
+    <TableContainer component={ Paper }>
       <Table>
         <TableHead>
-          <TableRow sx={{ backgroundColor: '#f9fafb' }}>
-            {columns.map((column) => (
-              <TableCell
-                key={String(column.id)}
-                align={column.align || 'left'}
-                sx={{
-                  minWidth: column.minWidth,
-                  fontWeight: 600,
-                  color: '#374151',
-                }}
-              >
-                {column.label}
-              </TableCell>
-            ))}
-            {actions && (onEdit || onDelete) && (
-              <TableCell align="right" sx={{ fontWeight: 600, color: '#374151' }}>
+          <TableRow sx={ { backgroundColor: '#f9fafb' } }>
+            {
+              columns.map((column) => (
+                <TableCell
+                  key={ String(column.id) }
+                  align={ column.align || 'left' }
+                  sx={
+                    {
+                      minWidth: column.minWidth,
+                      fontWeight: 600,
+                      color: '#374151',
+                    }
+                  }
+                >
+                  { column.label }
+                </TableCell>
+              ))
+            }
+            {
+              actions && (onEdit || onDelete) && (
+                <TableCell align="right" sx={ { fontWeight: 600, color: '#374151' } }>
                 Дії
-              </TableCell>
-            )}
+                </TableCell>
+              )
+            }
           </TableRow>
         </TableHead>
         <TableBody>
-          {data.map((row) => (
-            <TableRow
-              key={getRowId(row)}
-              hover
-              onClick={() => onRowClick?.(row)}
-              sx={{
-                cursor: onRowClick ? 'pointer' : 'default',
-                '&:hover': { backgroundColor: '#f3f4f6' },
-              }}
-            >
-              {columns.map((column) => (
-                <TableCell key={String(column.id)} align={column.align || 'left'}>
-                  {getCellValue(row, column)}
-                </TableCell>
-              ))}
-              {actions && (onEdit || onDelete) && (
-                <TableCell align="right">
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-                    {onEdit && (
-                      <Tooltip title="Редагувати">
-                        <IconButton
-                          size="small"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onEdit(row);
-                          }}
-                          sx={{ color: '#2563eb' }}
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                    {onDelete && (
-                      <Tooltip title="Видалити">
-                        <IconButton
-                          size="small"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDelete(row);
-                          }}
-                          sx={{ color: '#dc2626' }}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                  </Box>
-                </TableCell>
-              )}
-            </TableRow>
-          ))}
+          {
+            data.map((row) => (
+              <TableRow
+                key={ getRowId(row) }
+                hover
+                onClick={ () => onRowClick?.(row) }
+                sx={
+                  {
+                    cursor: onRowClick ? 'pointer' : 'default',
+                    '&:hover': { backgroundColor: '#f3f4f6' },
+                  }
+                }
+              >
+                {
+                  columns.map((column) => (
+                    <TableCell key={ String(column.id) } align={ column.align || 'left' }>
+                      { getCellValue(row, column) }
+                    </TableCell>
+                  ))
+                }
+                {
+                  actions && (onEdit || onDelete) && (
+                    <TableCell align="right">
+                      <Box sx={ { display: 'flex', justifyContent: 'flex-end', gap: 1 } }>
+                        {
+                          onEdit && (
+                            <Tooltip title="Редагувати">
+                              <IconButton
+                                size="small"
+                                onClick={
+                                  (e) => {
+                                    e.stopPropagation();
+                                    onEdit(row);
+                                  }
+                                }
+                                sx={ { color: '#2563eb' } }
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )
+                        }
+                        {
+                          onDelete && (
+                            <Tooltip title="Видалити">
+                              <IconButton
+                                size="small"
+                                onClick={
+                                  (e) => {
+                                    e.stopPropagation();
+                                    onDelete(row);
+                                  }
+                                }
+                                sx={ { color: '#dc2626' } }
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )
+                        }
+                      </Box>
+                    </TableCell>
+                  )
+                }
+              </TableRow>
+            ))
+          }
         </TableBody>
       </Table>
     </TableContainer>

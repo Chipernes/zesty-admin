@@ -36,17 +36,19 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
 
   return (
     <Box
-      sx={ {
-        backgroundColor: '#f9fafb',
-        border: '1px solid #e5e7eb',
-        borderRadius: '8px',
-        p: 2,
-        mb: 1.5,
-        '&:hover': { boxShadow: '0 2px 8px rgba(0,0,0,0.08)' },
-        transition: 'box-shadow 0.2s',
-      } }
+      sx={
+        {
+          backgroundColor: '#f9fafb',
+          border: '1px solid #e5e7eb',
+          borderRadius: '8px',
+          p: 2,
+          mb: 1.5,
+          '&:hover': { boxShadow: '0 2px 8px rgba(0,0,0,0.08)' },
+          transition: 'box-shadow 0.2s',
+        }
+      }
     >
-      {/* Dish name + quantity */}
+      { /* Dish name + quantity */ }
       <Box className="flex justify-between items-start mb-2">
         <Typography variant="subtitle1" sx={ { fontWeight: 700 } }>
           { orderDish.dish?.title }
@@ -58,7 +60,7 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         />
       </Box>
 
-      {/* Table info */}
+      { /* Table info */ }
       {
         table && (
           <Box className="flex items-center gap-1 mb-1.5">
@@ -76,7 +78,7 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         )
       }
 
-      {/* Assigned cook */}
+      { /* Assigned cook */ }
       <Box className="flex items-center gap-1 mb-1.5">
         <PersonIcon fontSize="small" color="action" />
         <Typography
@@ -96,7 +98,7 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         </Tooltip>
       </Box>
 
-      {/* Time since ordered */}
+      { /* Time since ordered */ }
       <Box className="flex items-center gap-1 mb-2">
         <TimeIcon
           fontSize="small"
@@ -105,17 +107,19 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         />
         <Typography
           variant="body2"
-          sx={ {
-            color: isUrgent ? '#d97706' : undefined,
-            fontWeight: isUrgent ? 600 : 400,
-          } }
+          sx={
+            {
+              color: isUrgent ? '#d97706' : undefined,
+              fontWeight: isUrgent ? 600 : 400,
+            }
+          }
           color={ isUrgent ? undefined : 'text.secondary' }
         >
           { timeSince }
         </Typography>
       </Box>
 
-      {/* Action button */}
+      { /* Action button */ }
       {
         actionLabel && (
           <Button

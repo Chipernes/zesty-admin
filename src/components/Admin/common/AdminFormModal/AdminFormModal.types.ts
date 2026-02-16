@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-export interface FormField {
+export type FormField = {
   name: string;
   label: string;
   type: 'text' | 'number' | 'select' | 'textarea';
@@ -11,9 +11,9 @@ export interface FormField {
   rows?: number;
   min?: number;
   max?: number;
-}
+};
 
-export interface AdminFormModalProps {
+export type AdminFormModalProps = {
   open: boolean;
   onClose: () => void;
   title: string;
@@ -23,4 +23,4 @@ export interface AdminFormModalProps {
   loading?: boolean;
   submitLabel?: string;
   children?: ReactNode;
-}
+};

@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Menu } from '../../../../generated/zesty.types.ts';
-import useGetAllMenus from '../../../../basics/graphql/queries/getAllMenus.ts';
 import { useCreateMenuMutation } from '../../../../basics/graphql/mutations/menus/createMenu.ts';
-import { useUpdateMenuMutation } from '../../../../basics/graphql/mutations/menus/updateMenu.ts';
 import { useRemoveMenuMutation } from '../../../../basics/graphql/mutations/menus/removeMenu.ts';
+import { useUpdateMenuMutation } from '../../../../basics/graphql/mutations/menus/updateMenu.ts';
+import useGetAllMenus from '../../../../basics/graphql/queries/getAllMenus.ts';
+import { Menu } from '../../../../generated/zesty.types.ts';
 
 export const useMenuManagementData = () => {
   const { data: menus, loading, error } = useGetAllMenus();
@@ -17,9 +17,9 @@ export const useMenuManagementFilters = (
 ) => {
   const filteredMenus = useMemo(() => {
     return menus.filter((menu) => {
-      const matchesSearch = searchTerm === '' ||
-        menu.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        menu.type?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = searchTerm === ''
+        || menu.title.toLowerCase().includes(searchTerm.toLowerCase())
+        || menu.type?.toLowerCase().includes(searchTerm.toLowerCase());
 
       return matchesSearch;
     });

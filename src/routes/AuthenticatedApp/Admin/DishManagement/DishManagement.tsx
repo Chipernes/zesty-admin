@@ -1,7 +1,6 @@
-import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import { Dish, DishStatus } from '../../../../generated/zesty.types.ts';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -11,6 +10,7 @@ import {
   Column,
   FormField,
 } from '../../../../components/Admin/common';
+import { Dish, DishStatus } from '../../../../generated/zesty.types.ts';
 import {
   useDishManagementData,
   useDishManagementFilters,
@@ -53,8 +53,8 @@ const columns: Column<Dish>[] = [
     minWidth: 140,
     format: (value) => (
       <Chip
-        label={statusLabels[value as DishStatus]}
-        color={statusColors[value as DishStatus]}
+        label={ statusLabels[value as DishStatus] }
+        color={ statusColors[value as DishStatus] }
         size="small"
       />
     ),
@@ -102,7 +102,7 @@ const DishManagement = () => {
     return (
       <Box>
         <AdminPageHeader title="Керування стравами" />
-        <Alert severity="error">Помилка завантаження даних: {error.message}</Alert>
+        <Alert severity="error">Помилка завантаження даних: { error.message }</Alert>
       </Box>
     );
   }
@@ -150,59 +150,61 @@ const DishManagement = () => {
     <Box>
       <AdminPageHeader
         title="Керування стравами"
-        onAdd={handleOpenCreate}
+        onAdd={ handleOpenCreate }
         addLabel="Додати страву"
       />
 
       <AdminFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        searchValue={ searchTerm }
+        onSearchChange={ setSearchTerm }
         searchPlaceholder="Пошук за назвою або описом..."
-        filters={[
-          {
-            name: 'menu',
-            label: 'Меню',
-            value: menuFilter,
-            options: menuOptions,
-            onChange: setMenuFilter,
-          },
-          {
-            name: 'status',
-            label: 'Статус',
-            value: statusFilter,
-            options: statusFilterOptions,
-            onChange: (v) => setStatusFilter(v as DishStatus | 'ALL'),
-          },
-        ]}
+        filters={
+          [
+            {
+              name: 'menu',
+              label: 'Меню',
+              value: menuFilter,
+              options: menuOptions,
+              onChange: setMenuFilter,
+            },
+            {
+              name: 'status',
+              label: 'Статус',
+              value: statusFilter,
+              options: statusFilterOptions,
+              onChange: (v) => setStatusFilter(v as DishStatus | 'ALL'),
+            },
+          ]
+        }
       />
 
       <AdminDataTable
-        columns={columns}
-        data={filteredDishes}
-        loading={loading}
-        onEdit={handleOpenEdit}
-        onDelete={handleOpenDelete}
+        columns={ columns }
+        data={ filteredDishes }
+        loading={ loading }
+        onEdit={ handleOpenEdit }
+        onDelete={ handleOpenDelete }
         emptyMessage="Страв не знайдено"
       />
 
       <AdminFormModal
-        open={isFormOpen}
-        onClose={handleCloseForm}
-        title={selectedDish ? 'Редагувати страву' : 'Додати страву'}
-        fields={formFields}
-        initialValues={initialValues}
-        onSubmit={handleSubmit}
-        loading={isSubmitting}
-        submitLabel={selectedDish ? 'Зберегти' : 'Створити'}
+        open={ isFormOpen }
+        onClose={ handleCloseForm }
+        title={ selectedDish ? 'Редагувати страву' : 'Додати страву' }
+        fields={ formFields }
+        initialValues={ initialValues }
+        onSubmit={ handleSubmit }
+        loading={ isSubmitting }
+        submitLabel={ selectedDish ? 'Зберегти' : 'Створити' }
       />
 
       <AdminDeleteDialog
-        open={isDeleteOpen}
-        onClose={handleCloseDelete}
-        onConfirm={handleDelete}
+        open={ isDeleteOpen }
+        onClose={ handleCloseDelete }
+        onConfirm={ handleDelete }
         title="Видалити страву?"
-        message={`Ви впевнені, що хочете видалити страву "${selectedDish?.title}"?`}
-        loading={isDeleting}
+        message={ `Ви впевнені, що хочете видалити страву "${selectedDish?.title}"?` }
+        loading={ isDeleting }
       />
     </Box>
   );

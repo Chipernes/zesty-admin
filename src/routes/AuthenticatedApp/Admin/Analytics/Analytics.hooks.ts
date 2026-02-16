@@ -1,9 +1,19 @@
 import { useMemo } from 'react';
-import { OrderStatus } from '../../../../generated/zesty.types.ts';
-import useGetAllOrders from '../../../../basics/graphql/queries/orders/getAllOrders.ts';
 import useGetAllDishes from '../../../../basics/graphql/queries/dishes/getAllDishes.ts';
+import useGetAllOrders from '../../../../basics/graphql/queries/orders/getAllOrders.ts';
 import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
 import useGetAllTables from '../../../../basics/graphql/queries/tables/getAllTables.ts';
+import { OrderStatus } from '../../../../generated/zesty.types.ts';
+
+const getStatusLabel = (status: OrderStatus): string => {
+  const labels: Record<OrderStatus, string> = {
+    [OrderStatus.OPEN]: 'Відкрито',
+    [OrderStatus.IN_PROGRESS]: 'В роботі',
+    [OrderStatus.COMPLETED]: 'Завершено',
+    [OrderStatus.CANCELLED]: 'Скасовано',
+  };
+  return labels[status] || status;
+};
 
 export const useAnalyticsData = () => {
   const { data: orders, loading: ordersLoading } = useGetAllOrders();
@@ -53,10 +63,8 @@ export const useAnalyticsData = () => {
         dailyRevenue[date] = (dailyRevenue[date] || 0) + (order.totalPrice || 0);
       });
 
-    const sortedDates = Object.keys(dailyRevenue).sort((a, b) =>
-      new Date(a.split('.').reverse().join('-')).getTime() -
-      new Date(b.split('.').reverse().join('-')).getTime(),
-    );
+    const sortedDates = Object.keys(dailyRevenue).sort((a, b) => new Date(a.split('.').reverse().join('-')).getTime()
+      - new Date(b.split('.').reverse().join('-')).getTime());
 
     return sortedDates.slice(-7).map((date) => ({
       date,
@@ -71,14 +79,4 @@ export const useAnalyticsData = () => {
     revenueByDay,
     orders,
   };
-};
-
-const getStatusLabel = (status: OrderStatus): string => {
-  const labels: Record<OrderStatus, string> = {
-    [OrderStatus.OPEN]: 'Відкрито',
-    [OrderStatus.IN_PROGRESS]: 'В роботі',
-    [OrderStatus.COMPLETED]: 'Завершено',
-    [OrderStatus.CANCELLED]: 'Скасовано',
-  };
-  return labels[status] || status;
 };

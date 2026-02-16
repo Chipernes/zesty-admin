@@ -1,6 +1,5 @@
-import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
-import { Menu } from '../../../../generated/zesty.types.ts';
+import Box from '@mui/material/Box';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -10,6 +9,7 @@ import {
   Column,
   FormField,
 } from '../../../../components/Admin/common';
+import { Menu } from '../../../../generated/zesty.types.ts';
 import {
   useMenuManagementData,
   useMenuManagementFilters,
@@ -52,7 +52,7 @@ const MenuManagement = () => {
     return (
       <Box>
         <AdminPageHeader title="Керування меню" />
-        <Alert severity="error">Помилка завантаження даних: {error.message}</Alert>
+        <Alert severity="error">Помилка завантаження даних: { error.message }</Alert>
       </Box>
     );
   }
@@ -71,43 +71,46 @@ const MenuManagement = () => {
     <Box>
       <AdminPageHeader
         title="Керування меню"
-        onAdd={handleOpenCreate}
+        onAdd={ handleOpenCreate }
         addLabel="Додати меню"
       />
 
       <AdminFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        searchValue={ searchTerm }
+        onSearchChange={ setSearchTerm }
         searchPlaceholder="Пошук за назвою або типом..."
       />
 
       <AdminDataTable
-        columns={columns}
-        data={filteredMenus}
-        loading={loading}
-        onEdit={handleOpenEdit}
-        onDelete={handleOpenDelete}
+        columns={ columns }
+        data={ filteredMenus }
+        loading={ loading }
+        onEdit={ handleOpenEdit }
+        onDelete={ handleOpenDelete }
         emptyMessage="Меню не знайдено"
       />
 
       <AdminFormModal
-        open={isFormOpen}
-        onClose={handleCloseForm}
-        title={selectedMenu ? 'Редагувати меню' : 'Додати меню'}
-        fields={formFields}
-        initialValues={initialValues}
-        onSubmit={handleSubmit}
-        loading={isSubmitting}
-        submitLabel={selectedMenu ? 'Зберегти' : 'Створити'}
+        open={ isFormOpen }
+        onClose={ handleCloseForm }
+        title={ selectedMenu ? 'Редагувати меню' : 'Додати меню' }
+        fields={ formFields }
+        initialValues={ initialValues }
+        onSubmit={ handleSubmit }
+        loading={ isSubmitting }
+        submitLabel={ selectedMenu ? 'Зберегти' : 'Створити' }
       />
 
       <AdminDeleteDialog
-        open={isDeleteOpen}
-        onClose={handleCloseDelete}
-        onConfirm={handleDelete}
+        open={ isDeleteOpen }
+        onClose={ handleCloseDelete }
+        onConfirm={ handleDelete }
         title="Видалити меню?"
-        message={`Ви впевнені, що хочете видалити меню "${selectedMenu?.title}"? Всі страви цього меню залишаться, але будуть відв'язані.`}
-        loading={isDeleting}
+        message={
+          `Ви впевнені, що хочете видалити меню "${selectedMenu?.title}"? `
+          + 'Всі страви цього меню залишаться, але будуть відв\'язані.'
+        }
+        loading={ isDeleting }
       />
     </Box>
   );

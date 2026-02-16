@@ -4,11 +4,12 @@ import {
   FC,
   ReactNode,
   SetStateAction,
+  useCallback,
   useContext,
   useEffect,
   useState,
 } from 'react';
-import { /* useNavigate, */ useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import useLazyGetUserById from '../basics/graphql/queries/getLazyUserById.ts';
 import { AuthUserStateType } from '../basics/types/auth.types.ts';
 import { logout } from '../hooks/useLogout.ts';
@@ -45,7 +46,7 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
     loading: true,
   });
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     const storedUser = sessionStorage.getItem('user');
 
     if (!storedUser) {
@@ -69,11 +70,11 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
       setCurrentUserData({ currentUser: null, loading: false });
       logout();
     }
-  };
+  }, [queryGetUserById]);
 
   useEffect(() => {
     refreshUser();
-  }, [location.pathname]);
+  }, [location.pathname, refreshUser]);
 
   useEffect(() => {
     const handleStorageChange = () => {
