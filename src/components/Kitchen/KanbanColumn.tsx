@@ -12,27 +12,31 @@ type KanbanColumnProps = {
 const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColumnProps) => {
   return (
     <Box
-      sx={ {
-        backgroundColor: '#fff',
-        borderRadius: '12px',
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '60vh',
-        maxHeight: 'calc(100vh - 220px)',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-      } }
-    >
-      {/* Column header */}
-      <Box
-        sx={ {
-          borderTop: `4px solid ${column.color}`,
-          borderRadius: '12px 12px 0 0',
-          p: 2,
+      sx={
+        {
+          backgroundColor: '#fff',
+          borderRadius: '12px',
           display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          borderBottom: '1px solid #e5e7eb',
-        } }
+          flexDirection: 'column',
+          minHeight: '60vh',
+          maxHeight: 'calc(100vh - 220px)',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+        }
+      }
+    >
+      { /* Column header */ }
+      <Box
+        sx={
+          {
+            borderTop: `4px solid ${column.color}`,
+            borderRadius: '12px 12px 0 0',
+            p: 2,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            borderBottom: '1px solid #e5e7eb',
+          }
+        }
       >
         <Typography
           variant="h6"
@@ -43,22 +47,26 @@ const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColum
         <Chip
           label={ column.items.length }
           size="small"
-          sx={ {
-            backgroundColor: column.color,
-            color: '#fff',
-            fontWeight: 700,
-            minWidth: 28,
-          } }
+          sx={
+            {
+              backgroundColor: column.color,
+              color: '#fff',
+              fontWeight: 700,
+              minWidth: 28,
+            }
+          }
         />
       </Box>
 
-      {/* Scrollable card list */}
+      { /* Scrollable card list */ }
       <Box
-        sx={ {
-          flex: 1,
-          overflowY: 'auto',
-          p: 1.5,
-        } }
+        sx={
+          {
+            flex: 1,
+            overflowY: 'auto',
+            p: 1.5,
+          }
+        }
       >
         {
           column.items.length === 0 ? (

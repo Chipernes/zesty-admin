@@ -27,7 +27,7 @@ const sectionOptions = [
 
 const KitchenFilterBar = ({ sectionFilter, onSectionChange, onRefresh }: KitchenFilterBarProps) => {
   const handleChange = (e: SelectChangeEvent) => {
-    const value = e.target.value;
+    const { value } = e.target;
     onSectionChange(value === 'ALL' ? null : value as TableSection);
   };
 

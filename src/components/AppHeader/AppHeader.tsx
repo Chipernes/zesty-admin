@@ -52,7 +52,7 @@ const AppHeader = () => {
 
     const role = user.role.toUpperCase();
 
-    if (role === 'ADMINISTRATION') {
+    if (role === 'ADMINISTRATION' || role === 'ADMIN') {
       setFilteredPages(allPages);
       return;
     }

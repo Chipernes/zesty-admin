@@ -99,11 +99,13 @@ const Kitchen = () => {
       />
 
       <Box
-        sx={ {
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-          gap: 3,
-        } }
+        sx={
+          {
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+            gap: 3,
+          }
+        }
       >
         {
           columns.map((column) => (

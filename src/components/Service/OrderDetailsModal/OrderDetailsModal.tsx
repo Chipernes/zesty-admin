@@ -179,7 +179,7 @@ const OrderDetailsModal = ({ open, onClose, order, orderDishes, dishes, onRefres
                       label="Quantity"
                       type="number"
                       value={ quantity }
-                      onChange={ (e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1)) }
+                      onChange={ (e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1)) }
                       size="small"
                       className="w-24"
                       inputProps={ { min: 1 } }
