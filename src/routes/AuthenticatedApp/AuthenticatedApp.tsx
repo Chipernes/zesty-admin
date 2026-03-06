@@ -5,6 +5,9 @@ import DishManagement from './Admin/DishManagement/DishManagement.tsx';
 import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
 import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
 import TableManagement from './Admin/TableManagement/TableManagement.tsx';
+import Expenses from './Admin/Expenses/Expenses.tsx';
+import Payroll from './Admin/Payroll/Payroll.tsx';
+import FinancialReports from './Admin/FinancialReports/FinancialReports.tsx';
 import Home from './Home/Home';
 import Kitchen from './Kitchen/Kitchen.tsx';
 import NotFound from './NotFound/NotFound';
@@ -33,6 +36,9 @@ const AuthenticatedApp = () => {
           <Route path="dishes" element={ <DishManagement /> } />
           <Route path="staff" element={ <StaffManagement /> } />
           <Route path="tables" element={ <TableManagement /> } />
+          <Route path="expenses" element={ <Expenses /> } />
+          <Route path="payroll" element={ <Payroll /> } />
+          <Route path="financial-reports" element={ <FinancialReports /> } />
         </Route>
       </Routes>
     </>
