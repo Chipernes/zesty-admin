@@ -90,6 +90,10 @@ export type CreateStaffInput = {
   photo?: InputMaybe<Scalars['String']['input']>;
   position: StaffPosition;
   status: StaffStatus;
+  baseSalary?: InputMaybe<Scalars['Float']['input']>;
+  salaryType?: InputMaybe<SalaryType>;
+  bankAccount?: InputMaybe<Scalars['String']['input']>;
+  bankName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateTableInput = {
@@ -579,6 +583,10 @@ export type Staff = {
   status: StaffStatus;
   terminated?: Maybe<Scalars['DateTime']['output']>;
   updated: Scalars['DateTime']['output'];
+  baseSalary?: Maybe<Scalars['Float']['output']>;
+  salaryType?: Maybe<SalaryType>;
+  bankAccount?: Maybe<Scalars['String']['output']>;
+  bankName?: Maybe<Scalars['String']['output']>;
 };
 
 export enum StaffPosition {

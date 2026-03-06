@@ -3,7 +3,7 @@ import { useCreateStaffMutation } from '../../../../basics/graphql/mutations/sta
 import { useRemoveStaffMutation } from '../../../../basics/graphql/mutations/staff/removeStaff.ts';
 import { useUpdateStaffMutation } from '../../../../basics/graphql/mutations/staff/updateStaff.ts';
 import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
-import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
+import { Staff, StaffPosition, StaffStatus, Gender, SalaryType } from '../../../../generated/zesty.types.ts';
 
 export const useStaffManagementData = () => {
   const { data: staff, loading, error } = useGetAllStaff();
@@ -81,6 +81,10 @@ export const useStaffManagementHandlers = (onRefetch: () => void) => {
       position: values.position as StaffPosition,
       status: values.status as StaffStatus,
       photo: values.photo as string || null,
+      baseSalary: values.baseSalary ? Number(values.baseSalary) : null,
+      salaryType: values.salaryType as SalaryType || null,
+      bankAccount: values.bankAccount as string || null,
+      bankName: values.bankName as string || null,
     };
 
     if (selectedStaff) {

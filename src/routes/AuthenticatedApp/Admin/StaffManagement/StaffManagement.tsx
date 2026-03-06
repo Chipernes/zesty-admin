@@ -10,7 +10,7 @@ import {
   Column,
   FormField,
 } from '../../../../components/Admin/common';
-import { Staff, StaffPosition, StaffStatus, Gender } from '../../../../generated/zesty.types.ts';
+import { Staff, StaffPosition, StaffStatus, Gender, SalaryType } from '../../../../generated/zesty.types.ts';
 import {
   useStaffManagementData,
   useStaffManagementFilters,
@@ -42,6 +42,12 @@ const genderLabels: Record<Gender, string> = {
   [Gender.FEMALE]: 'Жінка',
 };
 
+const salaryTypeLabels: Record<SalaryType, string> = {
+  [SalaryType.HOURLY]: 'Погодинна',
+  [SalaryType.MONTHLY]: 'Щомісячна',
+  [SalaryType.SHIFT_BASED]: 'За зміну',
+};
+
 const columns: Column<Staff>[] = [
   {
     id: 'fullName',
@@ -56,6 +62,16 @@ const columns: Column<Staff>[] = [
     format: (value) => positionLabels[value as StaffPosition] || String(value),
   },
   { id: 'phoneNumber', label: 'Телефон', minWidth: 140 },
+  {
+    id: 'baseSalary',
+    label: 'Зарплата',
+    minWidth: 120,
+    format: (value, row) => {
+      if (!value) return '-';
+      const typeLabel = row.salaryType ? salaryTypeLabels[row.salaryType as SalaryType] : '';
+      return `${Number(value).toFixed(2)} грн${typeLabel ? ` (${typeLabel})` : ''}`;
+    },
+  },
   {
     id: 'status',
     label: 'Статус',
@@ -96,6 +112,18 @@ const formFields: FormField[] = [
     required: true,
     options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
   },
+  { name: 'baseSalary', label: 'Базова зарплата (грн)', type: 'number' },
+  {
+    name: 'salaryType',
+    label: 'Тип зарплати',
+    type: 'select',
+    options: [
+      { value: '', label: 'Не вказано' },
+      ...Object.entries(salaryTypeLabels).map(([value, label]) => ({ value, label })),
+    ],
+  },
+  { name: 'bankAccount', label: 'Номер рахунку', type: 'text' },
+  { name: 'bankName', label: 'Назва банку', type: 'text' },
   { name: 'photo', label: 'URL фото (опціонально)', type: 'text' },
 ];
 
@@ -158,6 +186,10 @@ const StaffManagement = () => {
       address: selectedStaff.address,
       position: selectedStaff.position,
       status: selectedStaff.status,
+      baseSalary: selectedStaff.baseSalary || '',
+      salaryType: selectedStaff.salaryType || '',
+      bankAccount: selectedStaff.bankAccount || '',
+      bankName: selectedStaff.bankName || '',
       photo: selectedStaff.photo || '',
     }
     : {
@@ -168,6 +200,10 @@ const StaffManagement = () => {
       address: '',
       position: StaffPosition.WAITER,
       status: StaffStatus.ACTIVE,
+      baseSalary: '',
+      salaryType: '',
+      bankAccount: '',
+      bankName: '',
       photo: '',
     };
 
