@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { PaginationMeta } from '../../../../generated/zesty.types';
 
 export type Column<T> = {
   id: keyof T | string;
@@ -6,6 +7,11 @@ export type Column<T> = {
   minWidth?: number;
   align?: 'left' | 'right' | 'center';
   format?: (value: unknown, row: T) => ReactNode;
+};
+
+export type PaginationProps = {
+  meta: PaginationMeta;
+  onPageChange: (page: number) => void;
 };
 
 export type AdminDataTableProps<T> = {
@@ -18,4 +24,5 @@ export type AdminDataTableProps<T> = {
   actions?: boolean;
   getRowId?: (row: T) => string;
   emptyMessage?: string;
+  pagination?: PaginationProps;
 };

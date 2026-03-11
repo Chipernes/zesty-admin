@@ -899,3 +899,48 @@ export type DailyRevenueItem = {
   expenses: Scalars['Float']['output'];
   ordersCount: Scalars['Int']['output'];
 };
+
+// Pagination Types
+export type PaginationInput = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type PaginationMeta = {
+  __typename?: 'PaginationMeta';
+  total: Scalars['Int']['output'];
+  page: Scalars['Int']['output'];
+  limit: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+};
+
+export type PaginatedStaffResponse = {
+  __typename?: 'PaginatedStaffResponse';
+  items: Staff[];
+  meta: PaginationMeta;
+};
+
+export type PaginatedExpenseResponse = {
+  __typename?: 'PaginatedExpenseResponse';
+  items: Expense[];
+  meta: PaginationMeta;
+};
+
+export type PaginatedSalaryPaymentResponse = {
+  __typename?: 'PaginatedSalaryPaymentResponse';
+  items: SalaryPayment[];
+  meta: PaginationMeta;
+};
+
+export type PaginatedOrderResponse = {
+  __typename?: 'PaginatedOrderResponse';
+  items: Order[];
+  meta: PaginationMeta;
+};
+
+export type OrderFilterInput = {
+  statuses?: InputMaybe<OrderStatus[]>;
+  excludeStatuses?: InputMaybe<OrderStatus[]>;
+};

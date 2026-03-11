@@ -1,7 +1,11 @@
-import { Box, Typography, Chip } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Box, Typography, Chip, Button } from '@mui/material';
+import { useState } from 'react';
 import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
 import { KanbanColumn as KanbanColumnType } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.types.ts';
 import KitchenDishCard from './KitchenDishCard.tsx';
+
+const ITEMS_PER_LOAD = 6;
 
 type KanbanColumnProps = {
   column: KanbanColumnType;
@@ -10,6 +14,15 @@ type KanbanColumnProps = {
 };
 
 const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColumnProps) => {
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_LOAD);
+
+  const visibleItems = column.items.slice(0, visibleCount);
+  const hasMore = column.items.length > visibleCount;
+  const remainingCount = column.items.length - visibleCount;
+
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + ITEMS_PER_LOAD);
+  };
   return (
     <Box
       sx={
@@ -76,14 +89,31 @@ const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColum
               </Typography>
             </Box>
           ) : (
-            column.items.map((orderDish) => (
-              <KitchenDishCard
-                key={ orderDish._id }
-                orderDish={ orderDish }
-                onAdvanceStatus={ onAdvanceStatus }
-                onOpenAssignCook={ onOpenAssignCook }
-              />
-            ))
+            <>
+              {
+                visibleItems.map((orderDish) => (
+                  <KitchenDishCard
+                    key={ orderDish._id }
+                    orderDish={ orderDish }
+                    onAdvanceStatus={ onAdvanceStatus }
+                    onOpenAssignCook={ onOpenAssignCook }
+                  />
+                ))
+              }
+              {
+                hasMore && (
+                  <Button
+                    fullWidth
+                    variant="text"
+                    onClick={ handleLoadMore }
+                    startIcon={ <ExpandMoreIcon /> }
+                    sx={ { mt: 1, color: 'text.secondary' } }
+                  >
+                    { `Показати ще (${remainingCount})` }
+                  </Button>
+                )
+              }
+            </>
           )
         }
       </Box>

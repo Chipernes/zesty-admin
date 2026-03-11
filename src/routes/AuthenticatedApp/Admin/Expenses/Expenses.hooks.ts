@@ -2,19 +2,35 @@ import { useState, useMemo, useCallback } from 'react';
 import { useCreateExpenseMutation } from '../../../../basics/graphql/mutations/expenses/createExpense.ts';
 import { useRemoveExpenseMutation } from '../../../../basics/graphql/mutations/expenses/removeExpense.ts';
 import { useUpdateExpenseMutation } from '../../../../basics/graphql/mutations/expenses/updateExpense.ts';
-import useGetAllExpenses from '../../../../basics/graphql/queries/expenses/getAllExpenses.ts';
-import { Expense, ExpenseCategory } from '../../../../generated/zesty.types.ts';
+import useGetAllExpensesPaginated from '../../../../basics/graphql/queries/expenses/getAllExpensesPaginated.ts';
+import { Expense, ExpenseCategory, PaginationMeta } from '../../../../generated/zesty.types.ts';
+
+const ITEMS_PER_PAGE = 15;
 
 export const useExpensesData = () => {
-  const { data: expenses, loading, error, refetch } = useGetAllExpenses();
+  const [page, setPage] = useState(1);
 
-  return { expenses, loading, error, refetch };
+  const { data, loading, error, refetch } = useGetAllExpensesPaginated(
+    undefined,
+    { page, limit: ITEMS_PER_PAGE },
+  );
+
+  return {
+    expenses: data?.items || [],
+    meta: data?.meta || null,
+    loading,
+    error,
+    refetch,
+    page,
+    setPage,
+  };
 };
 
 export const useExpensesFilters = (
   expenses: Expense[],
   searchTerm: string,
   categoryFilter: ExpenseCategory | 'ALL',
+  meta: PaginationMeta | null,
 ) => {
   const filteredExpenses = useMemo(() => {
     return expenses.filter((expense) => {
@@ -47,10 +63,10 @@ export const useExpensesFilters = (
     return {
       totalAmount,
       thisMonthTotal,
-      expensesCount: expenses.length,
+      expensesCount: meta?.total || expenses.length,
       topCategory: topCategory ? topCategory[0] : '-',
     };
-  }, [expenses]);
+  }, [expenses, meta]);
 
   return { filteredExpenses, stats };
 };

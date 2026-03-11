@@ -3,6 +3,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
+import Pagination from '@mui/material/Pagination';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -24,6 +25,7 @@ const AdminDataTable = <T extends object>({
   actions = true,
   getRowId = (row: T) => (row as { _id?: string })._id || '',
   emptyMessage = 'Немає даних для відображення',
+  pagination,
 }: AdminDataTableProps<T>) => {
   const getCellValue = (row: T, column: Column<T>) => {
     const keys = (column.id as string).split('.');
@@ -60,107 +62,125 @@ const AdminDataTable = <T extends object>({
   }
 
   return (
-    <TableContainer component={ Paper }>
-      <Table>
-        <TableHead>
-          <TableRow sx={ { backgroundColor: '#f9fafb' } }>
+    <Paper>
+      <TableContainer>
+        <Table>
+          <TableHead>
+            <TableRow sx={ { backgroundColor: '#f9fafb' } }>
+              {
+                columns.map((column) => (
+                  <TableCell
+                    key={ String(column.id) }
+                    align={ column.align || 'left' }
+                    sx={
+                      {
+                        minWidth: column.minWidth,
+                        fontWeight: 600,
+                        color: '#374151',
+                      }
+                    }
+                  >
+                    { column.label }
+                  </TableCell>
+                ))
+              }
+              {
+                actions && (onEdit || onDelete) && (
+                  <TableCell align="right" sx={ { fontWeight: 600, color: '#374151' } }>
+                  Дії
+                  </TableCell>
+                )
+              }
+            </TableRow>
+          </TableHead>
+          <TableBody>
             {
-              columns.map((column) => (
-                <TableCell
-                  key={ String(column.id) }
-                  align={ column.align || 'left' }
+              data.map((row) => (
+                <TableRow
+                  key={ getRowId(row) }
+                  hover
+                  onClick={ () => onRowClick?.(row) }
                   sx={
                     {
-                      minWidth: column.minWidth,
-                      fontWeight: 600,
-                      color: '#374151',
+                      cursor: onRowClick ? 'pointer' : 'default',
+                      '&:hover': { backgroundColor: '#f3f4f6' },
                     }
                   }
                 >
-                  { column.label }
-                </TableCell>
+                  {
+                    columns.map((column) => (
+                      <TableCell key={ String(column.id) } align={ column.align || 'left' }>
+                        { getCellValue(row, column) }
+                      </TableCell>
+                    ))
+                  }
+                  {
+                    actions && (onEdit || onDelete) && (
+                      <TableCell align="right">
+                        <Box sx={ { display: 'flex', justifyContent: 'flex-end', gap: 1 } }>
+                          {
+                            onEdit && (
+                              <Tooltip title="Редагувати">
+                                <IconButton
+                                  size="small"
+                                  onClick={
+                                    (e) => {
+                                      e.stopPropagation();
+                                      onEdit(row);
+                                    }
+                                  }
+                                  sx={ { color: '#2563eb' } }
+                                >
+                                  <EditIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            )
+                          }
+                          {
+                            onDelete && (
+                              <Tooltip title="Видалити">
+                                <IconButton
+                                  size="small"
+                                  onClick={
+                                    (e) => {
+                                      e.stopPropagation();
+                                      onDelete(row);
+                                    }
+                                  }
+                                  sx={ { color: '#dc2626' } }
+                                >
+                                  <DeleteIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            )
+                          }
+                        </Box>
+                      </TableCell>
+                    )
+                  }
+                </TableRow>
               ))
             }
-            {
-              actions && (onEdit || onDelete) && (
-                <TableCell align="right" sx={ { fontWeight: 600, color: '#374151' } }>
-                Дії
-                </TableCell>
-              )
-            }
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {
-            data.map((row) => (
-              <TableRow
-                key={ getRowId(row) }
-                hover
-                onClick={ () => onRowClick?.(row) }
-                sx={
-                  {
-                    cursor: onRowClick ? 'pointer' : 'default',
-                    '&:hover': { backgroundColor: '#f3f4f6' },
-                  }
-                }
-              >
-                {
-                  columns.map((column) => (
-                    <TableCell key={ String(column.id) } align={ column.align || 'left' }>
-                      { getCellValue(row, column) }
-                    </TableCell>
-                  ))
-                }
-                {
-                  actions && (onEdit || onDelete) && (
-                    <TableCell align="right">
-                      <Box sx={ { display: 'flex', justifyContent: 'flex-end', gap: 1 } }>
-                        {
-                          onEdit && (
-                            <Tooltip title="Редагувати">
-                              <IconButton
-                                size="small"
-                                onClick={
-                                  (e) => {
-                                    e.stopPropagation();
-                                    onEdit(row);
-                                  }
-                                }
-                                sx={ { color: '#2563eb' } }
-                              >
-                                <EditIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                          )
-                        }
-                        {
-                          onDelete && (
-                            <Tooltip title="Видалити">
-                              <IconButton
-                                size="small"
-                                onClick={
-                                  (e) => {
-                                    e.stopPropagation();
-                                    onDelete(row);
-                                  }
-                                }
-                                sx={ { color: '#dc2626' } }
-                              >
-                                <DeleteIcon fontSize="small" />
-                              </IconButton>
-                            </Tooltip>
-                          )
-                        }
-                      </Box>
-                    </TableCell>
-                  )
-                }
-              </TableRow>
-            ))
-          }
-        </TableBody>
-      </Table>
-    </TableContainer>
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {
+        pagination && pagination.meta.totalPages > 1 && (
+          <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2 } }>
+            <Typography variant="body2" color="text.secondary">
+              Показано { data.length } з { pagination.meta.total } записів
+            </Typography>
+            <Pagination
+              count={ pagination.meta.totalPages }
+              page={ pagination.meta.page }
+              onChange={ (_, page) => pagination.onPageChange(page) }
+              color="primary"
+              shape="rounded"
+            />
+          </Box>
+        )
+      }
+    </Paper>
   );
 };
 

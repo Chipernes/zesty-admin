@@ -9,7 +9,10 @@ import {
   FormControl,
   InputLabel,
   IconButton,
-  Tooltip, CircularProgress, Alert,
+  Tooltip,
+  CircularProgress,
+  Alert,
+  Pagination,
 } from '@mui/material';
 import CreateOrderModal from '../../../components/Service/CreateOrderModal/CreateOrderModal.tsx';
 import DeleteConfirmDialog from '../../../components/Service/DeleteConfirmDialog/DeleteConfirmDialog.tsx';
@@ -23,6 +26,7 @@ import { getOrderDishes } from './OrderService.utils';
 const OrderService = () => {
   const {
     ordersData,
+    ordersMeta,
     ordersLoading,
     ordersError,
     refetchOrders,
@@ -32,6 +36,7 @@ const OrderService = () => {
     dishesData,
     tablesData,
     staffData,
+    setPage,
   } = useOrderServiceData();
 
   const {
@@ -120,8 +125,6 @@ const OrderService = () => {
               <MenuItem value="ALL">All Statuses</MenuItem>
               <MenuItem value={ OrderStatus.OPEN }>Open</MenuItem>
               <MenuItem value={ OrderStatus.IN_PROGRESS }>In Progress</MenuItem>
-              <MenuItem value={ OrderStatus.COMPLETED }>Completed</MenuItem>
-              <MenuItem value={ OrderStatus.CANCELLED }>Cancelled</MenuItem>
             </Select>
           </FormControl>
 
@@ -166,19 +169,37 @@ const OrderService = () => {
             </Typography>
           </Box>
         ) : (
-          <Box className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <>
+            <Box className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {
+                filteredAndSortedOrders.map((order: Order) => (
+                  <OrderCard
+                    key={ order._id }
+                    order={ order }
+                    onViewDetails={ () => handleOrderClick(order) }
+                    onEdit={ () => handleEditOrder(order) }
+                    onDelete={ () => handleDeleteOrder(order) }
+                  />
+                ))
+              }
+            </Box>
+
             {
-              filteredAndSortedOrders.map((order: Order) => (
-                <OrderCard
-                  key={ order._id }
-                  order={ order }
-                  onViewDetails={ () => handleOrderClick(order) }
-                  onEdit={ () => handleEditOrder(order) }
-                  onDelete={ () => handleDeleteOrder(order) }
-                />
-              ))
+              ordersMeta && ordersMeta.totalPages > 1 && (
+                <Box className="flex justify-center items-center mt-6 gap-4">
+                  <Typography variant="body2" color="text.secondary">
+                    { `Showing ${filteredAndSortedOrders.length} of ${ordersMeta.total} orders` }
+                  </Typography>
+                  <Pagination
+                    count={ ordersMeta.totalPages }
+                    page={ ordersMeta.page }
+                    onChange={ (_, newPage) => setPage(newPage) }
+                    color="primary"
+                  />
+                </Box>
+              )
             }
-          </Box>
+          </>
         )
       }
 

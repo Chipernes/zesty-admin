@@ -38,7 +38,7 @@ const statusColors: Record<PaymentStatus, 'warning' | 'success' | 'error'> = {
 };
 
 const Payroll = () => {
-  const { salaryPayments, staff, loading, error, refetch } = usePayrollData();
+  const { salaryPayments, meta, staff, loading, error, refetch, setPage } = usePayrollData();
 
   const {
     isFormOpen,
@@ -67,7 +67,12 @@ const Payroll = () => {
     searchTerm,
     statusFilter,
     staffFilter,
+    meta,
   );
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
 
   const columns: Column<SalaryPayment>[] = [
     {
@@ -279,6 +284,12 @@ const Payroll = () => {
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Виплат не знайдено"
+        pagination={
+          meta ? {
+            meta,
+            onPageChange: handlePageChange,
+          } : undefined
+        }
       />
 
       <AdminFormModal

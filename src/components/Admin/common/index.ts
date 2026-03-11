@@ -5,6 +5,6 @@ export { default as AdminFormModal } from './AdminFormModal/AdminFormModal';
 export { default as AdminPageHeader } from './AdminPageHeader/AdminPageHeader';
 export { default as AdminStatsCard } from './AdminStatsCard/AdminStatsCard';
 
-export type { Column, AdminDataTableProps } from './AdminDataTable/AdminDataTable.types';
+export type { Column, AdminDataTableProps, PaginationProps } from './AdminDataTable/AdminDataTable.types';
 export type { Filter, FilterOption, AdminFilterBarProps } from './AdminFilterBar/AdminFilterBar.types';
 export type { FormField, AdminFormModalProps } from './AdminFormModal/AdminFormModal.types';

@@ -138,7 +138,7 @@ const statusFilterOptions = [
 ];
 
 const StaffManagement = () => {
-  const { staff, loading, error } = useStaffManagementData();
+  const { staff, meta, loading, error, refetch, setPage } = useStaffManagementData();
 
   const {
     isFormOpen,
@@ -159,14 +159,19 @@ const StaffManagement = () => {
     handleDelete,
     isSubmitting,
     isDeleting,
-  } = useStaffManagementHandlers(() => window.location.reload());
+  } = useStaffManagementHandlers(refetch);
 
   const { filteredStaff } = useStaffManagementFilters(
     staff,
     searchTerm,
     positionFilter,
     statusFilter,
+    meta,
   );
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
 
   if (error) {
     return (
@@ -246,6 +251,12 @@ const StaffManagement = () => {
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Співробітників не знайдено"
+        pagination={
+          meta ? {
+            meta,
+            onPageChange: handlePageChange,
+          } : undefined
+        }
       />
 
       <AdminFormModal
