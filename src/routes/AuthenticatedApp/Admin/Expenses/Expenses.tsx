@@ -1,10 +1,10 @@
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CategoryIcon from '@mui/icons-material/Category';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
-import CategoryIcon from '@mui/icons-material/Category';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -55,8 +55,8 @@ const columns: Column<Expense>[] = [
     minWidth: 140,
     format: (value) => (
       <Chip
-        label={categoryLabels[value as ExpenseCategory]}
-        color={categoryColors[value as ExpenseCategory]}
+        label={ categoryLabels[value as ExpenseCategory] }
+        color={ categoryColors[value as ExpenseCategory] }
         size="small"
       />
     ),
@@ -123,106 +123,108 @@ const Expenses = () => {
     return (
       <Box>
         <AdminPageHeader title="Облік витрат" />
-        <Alert severity="error">Помилка завантаження даних: {error.message}</Alert>
+        <Alert severity="error">Помилка завантаження даних: { error.message }</Alert>
       </Box>
     );
   }
 
   const initialValues = selectedExpense
     ? {
-        category: selectedExpense.category,
-        amount: selectedExpense.amount,
-        description: selectedExpense.description,
-        date: new Date(selectedExpense.date).toISOString().split('T')[0],
-        supplier: selectedExpense.supplier || '',
-        invoiceNumber: selectedExpense.invoiceNumber || '',
-      }
+      category: selectedExpense.category,
+      amount: selectedExpense.amount,
+      description: selectedExpense.description,
+      date: new Date(selectedExpense.date).toISOString().split('T')[0],
+      supplier: selectedExpense.supplier || '',
+      invoiceNumber: selectedExpense.invoiceNumber || '',
+    }
     : {
-        category: ExpenseCategory.INGREDIENTS,
-        amount: 0,
-        description: '',
-        date: new Date().toISOString().split('T')[0],
-        supplier: '',
-        invoiceNumber: '',
-      };
+      category: ExpenseCategory.INGREDIENTS,
+      amount: 0,
+      description: '',
+      date: new Date().toISOString().split('T')[0],
+      supplier: '',
+      invoiceNumber: '',
+    };
 
   return (
     <Box>
       <AdminPageHeader
         title="Облік витрат"
-        onAdd={handleOpenCreate}
+        onAdd={ handleOpenCreate }
         addLabel="Додати витрату"
       />
 
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+      <Grid container spacing={ 3 } sx={ { mb: 3 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
           <AdminStatsCard
             title="Витрати за місяць"
-            value={`${stats.thisMonthTotal.toFixed(2)} грн`}
-            icon={<CalendarMonthIcon />}
+            value={ `${stats.thisMonthTotal.toFixed(2)} грн` }
+            icon={ <CalendarMonthIcon /> }
             color="error"
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
           <AdminStatsCard
             title="Найбільша категорія"
-            value={categoryLabels[stats.topCategory as ExpenseCategory] || stats.topCategory}
-            icon={<CategoryIcon />}
+            value={ categoryLabels[stats.topCategory as ExpenseCategory] || stats.topCategory }
+            icon={ <CategoryIcon /> }
             color="warning"
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
           <AdminStatsCard
             title="Всього записів"
-            value={stats.expensesCount}
-            icon={<ReceiptLongIcon />}
+            value={ stats.expensesCount }
+            icon={ <ReceiptLongIcon /> }
             color="primary"
           />
         </Grid>
       </Grid>
 
       <AdminFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        searchValue={ searchTerm }
+        onSearchChange={ setSearchTerm }
         searchPlaceholder="Пошук за описом або постачальником..."
-        filters={[
-          {
-            name: 'category',
-            label: 'Категорія',
-            value: categoryFilter,
-            options: categoryFilterOptions,
-            onChange: (v) => setCategoryFilter(v as ExpenseCategory | 'ALL'),
-          },
-        ]}
+        filters={
+          [
+            {
+              name: 'category',
+              label: 'Категорія',
+              value: categoryFilter,
+              options: categoryFilterOptions,
+              onChange: (v) => setCategoryFilter(v as ExpenseCategory | 'ALL'),
+            },
+          ]
+        }
       />
 
       <AdminDataTable
-        columns={columns}
-        data={filteredExpenses}
-        loading={loading}
-        onEdit={handleOpenEdit}
-        onDelete={handleOpenDelete}
+        columns={ columns }
+        data={ filteredExpenses }
+        loading={ loading }
+        onEdit={ handleOpenEdit }
+        onDelete={ handleOpenDelete }
         emptyMessage="Витрат не знайдено"
       />
 
       <AdminFormModal
-        open={isFormOpen}
-        onClose={handleCloseForm}
-        title={selectedExpense ? 'Редагувати витрату' : 'Додати витрату'}
-        fields={formFields}
-        initialValues={initialValues}
-        onSubmit={handleSubmit}
-        loading={isSubmitting}
-        submitLabel={selectedExpense ? 'Зберегти' : 'Створити'}
+        open={ isFormOpen }
+        onClose={ handleCloseForm }
+        title={ selectedExpense ? 'Редагувати витрату' : 'Додати витрату' }
+        fields={ formFields }
+        initialValues={ initialValues }
+        onSubmit={ handleSubmit }
+        loading={ isSubmitting }
+        submitLabel={ selectedExpense ? 'Зберегти' : 'Створити' }
       />
 
       <AdminDeleteDialog
-        open={isDeleteOpen}
-        onClose={handleCloseDelete}
-        onConfirm={handleDelete}
+        open={ isDeleteOpen }
+        onClose={ handleCloseDelete }
+        onConfirm={ handleDelete }
         title="Видалити витрату?"
-        message={`Ви впевнені, що хочете видалити витрату "${selectedExpense?.description}"?`}
-        loading={isDeleting}
+        message={ `Ви впевнені, що хочете видалити витрату "${selectedExpense?.description}"?` }
+        loading={ isDeleting }
       />
     </Box>
   );

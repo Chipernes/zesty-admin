@@ -1,8 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useCreateSalaryPaymentMutation } from '../../../../basics/graphql/mutations/salaryPayments/createSalaryPayment.ts';
+import { useMarkSalaryPaymentAsPaidMutation } from '../../../../basics/graphql/mutations/salaryPayments/markSalaryPaymentAsPaid.ts';
 import { useRemoveSalaryPaymentMutation } from '../../../../basics/graphql/mutations/salaryPayments/removeSalaryPayment.ts';
 import { useUpdateSalaryPaymentMutation } from '../../../../basics/graphql/mutations/salaryPayments/updateSalaryPayment.ts';
-import { useMarkSalaryPaymentAsPaidMutation } from '../../../../basics/graphql/mutations/salaryPayments/markSalaryPaymentAsPaid.ts';
 import useGetAllSalaryPayments from '../../../../basics/graphql/queries/salaryPayments/getAllSalaryPayments.ts';
 import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
 import { SalaryPayment, PaymentStatus, Staff } from '../../../../generated/zesty.types.ts';

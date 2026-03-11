@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 export type FormField = {
   name: string;
   label: string;
-  type: 'text' | 'number' | 'select' | 'textarea';
+  type: 'text' | 'number' | 'select' | 'textarea' | 'date';
   required?: boolean;
   options?: { value: string; label: string }[];
   placeholder?: string;

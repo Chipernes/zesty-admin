@@ -35,7 +35,9 @@ export type UseMarkSalaryPaymentAsPaidMutation = [
 ];
 
 export const useMarkSalaryPaymentAsPaidMutation = (): UseMarkSalaryPaymentAsPaidMutation => {
-  const [markSalaryPaymentAsPaidMutation, state] = useMutation<UseMarkSalaryPaymentAsPaidMutationResponse>(markSalaryPaymentAsPaidMutationCall);
+  const [markSalaryPaymentAsPaidMutation, state] = useMutation<UseMarkSalaryPaymentAsPaidMutationResponse>(
+    markSalaryPaymentAsPaidMutationCall,
+  );
 
   const executeMarkSalaryPaymentAsPaidMutation = useCallback(async (id: string) => {
     try {
