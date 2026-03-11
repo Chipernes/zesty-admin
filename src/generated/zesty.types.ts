@@ -90,6 +90,10 @@ export type CreateStaffInput = {
   photo?: InputMaybe<Scalars['String']['input']>;
   position: StaffPosition;
   status: StaffStatus;
+  baseSalary?: InputMaybe<Scalars['Float']['input']>;
+  salaryType?: InputMaybe<SalaryType>;
+  bankAccount?: InputMaybe<Scalars['String']['input']>;
+  bankName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateTableInput = {
@@ -579,6 +583,10 @@ export type Staff = {
   status: StaffStatus;
   terminated?: Maybe<Scalars['DateTime']['output']>;
   updated: Scalars['DateTime']['output'];
+  baseSalary?: Maybe<Scalars['Float']['output']>;
+  salaryType?: Maybe<SalaryType>;
+  bankAccount?: Maybe<Scalars['String']['output']>;
+  bankName?: Maybe<Scalars['String']['output']>;
 };
 
 export enum StaffPosition {
@@ -724,3 +732,170 @@ export enum UserRole {
   GUEST = 'GUEST',
   SERVICE = 'SERVICE'
 }
+
+// ============ Accounting Types ============
+
+export enum SalaryType {
+  HOURLY = 'HOURLY',
+  MONTHLY = 'MONTHLY',
+  SHIFT_BASED = 'SHIFT_BASED'
+}
+
+export enum ExpenseCategory {
+  RENT = 'RENT',
+  UTILITIES = 'UTILITIES',
+  INGREDIENTS = 'INGREDIENTS',
+  MARKETING = 'MARKETING',
+  EQUIPMENT_MAINTENANCE = 'EQUIPMENT_MAINTENANCE',
+  SALARIES = 'SALARIES',
+  OTHER = 'OTHER'
+}
+
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED'
+}
+
+export type Expense = {
+  __typename?: 'Expense';
+  _id: Scalars['String']['output'];
+  category: ExpenseCategory;
+  amount: Scalars['Float']['output'];
+  description: Scalars['String']['output'];
+  date: Scalars['DateTime']['output'];
+  supplier?: Maybe<Scalars['String']['output']>;
+  invoiceNumber?: Maybe<Scalars['String']['output']>;
+  attachmentUrl?: Maybe<Scalars['String']['output']>;
+  created: Scalars['DateTime']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type CreateExpenseInput = {
+  category: ExpenseCategory;
+  amount: Scalars['Float']['input'];
+  description: Scalars['String']['input'];
+  date: Scalars['DateTime']['input'];
+  supplier?: InputMaybe<Scalars['String']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
+  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateExpenseInput = {
+  category?: InputMaybe<ExpenseCategory>;
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['DateTime']['input']>;
+  supplier?: InputMaybe<Scalars['String']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
+  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ExpenseFilterInput = {
+  category?: InputMaybe<ExpenseCategory>;
+  dateFrom?: InputMaybe<Scalars['DateTime']['input']>;
+  dateTo?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type SalaryPayment = {
+  __typename?: 'SalaryPayment';
+  _id: Scalars['String']['output'];
+  staff: Staff;
+  baseAmount: Scalars['Float']['output'];
+  bonuses: Scalars['Float']['output'];
+  deductions: Scalars['Float']['output'];
+  totalAmount: Scalars['Float']['output'];
+  periodStart: Scalars['DateTime']['output'];
+  periodEnd: Scalars['DateTime']['output'];
+  hoursWorked?: Maybe<Scalars['Float']['output']>;
+  shiftsWorked?: Maybe<Scalars['Float']['output']>;
+  status: PaymentStatus;
+  notes?: Maybe<Scalars['String']['output']>;
+  paidAt?: Maybe<Scalars['DateTime']['output']>;
+  created: Scalars['DateTime']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type CreateSalaryPaymentInput = {
+  staff: Scalars['String']['input'];
+  baseAmount: Scalars['Float']['input'];
+  bonuses?: InputMaybe<Scalars['Float']['input']>;
+  deductions?: InputMaybe<Scalars['Float']['input']>;
+  periodStart: Scalars['DateTime']['input'];
+  periodEnd: Scalars['DateTime']['input'];
+  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
+  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateSalaryPaymentInput = {
+  staff?: InputMaybe<Scalars['String']['input']>;
+  baseAmount?: InputMaybe<Scalars['Float']['input']>;
+  bonuses?: InputMaybe<Scalars['Float']['input']>;
+  deductions?: InputMaybe<Scalars['Float']['input']>;
+  periodStart?: InputMaybe<Scalars['DateTime']['input']>;
+  periodEnd?: InputMaybe<Scalars['DateTime']['input']>;
+  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
+  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<PaymentStatus>;
+};
+
+export type SalaryPaymentFilterInput = {
+  staffId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<PaymentStatus>;
+  periodFrom?: InputMaybe<Scalars['DateTime']['input']>;
+  periodTo?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+// Financial Report Types
+export type ExpenseByCategory = {
+  __typename?: 'ExpenseByCategory';
+  category: ExpenseCategory;
+  total: Scalars['Float']['output'];
+  percentage: Scalars['Float']['output'];
+};
+
+export type ProfitLossReport = {
+  __typename?: 'ProfitLossReport';
+  totalRevenue: Scalars['Float']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+  grossProfit: Scalars['Float']['output'];
+  netProfit: Scalars['Float']['output'];
+  expensesByCategory: Array<ExpenseByCategory>;
+  periodStart: Scalars['DateTime']['output'];
+  periodEnd: Scalars['DateTime']['output'];
+};
+
+export type MonthlyFinancialSummary = {
+  __typename?: 'MonthlyFinancialSummary';
+  year: Scalars['Int']['output'];
+  month: Scalars['Int']['output'];
+  monthName: Scalars['String']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+  netProfit: Scalars['Float']['output'];
+  profitMargin: Scalars['Float']['output'];
+};
+
+export type FinancialDashboard = {
+  __typename?: 'FinancialDashboard';
+  totalRevenue: Scalars['Float']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+  netProfit: Scalars['Float']['output'];
+  totalOrders: Scalars['Int']['output'];
+  averageOrderValue: Scalars['Float']['output'];
+  pendingPayments: Scalars['Int']['output'];
+  pendingPaymentsAmount: Scalars['Float']['output'];
+};
+
+export type DailyRevenueItem = {
+  __typename?: 'DailyRevenueItem';
+  date: Scalars['String']['output'];
+  revenue: Scalars['Float']['output'];
+  expenses: Scalars['Float']['output'];
+  ordersCount: Scalars['Int']['output'];
+};

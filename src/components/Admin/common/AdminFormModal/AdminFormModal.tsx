@@ -95,12 +95,14 @@ const AdminFormModal = ({
       );
     }
 
+    const inputType = field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text';
+
     return (
       <TextField
         key={ field.name }
         fullWidth
         label={ field.label }
-        type={ field.type === 'number' ? 'number' : 'text' }
+        type={ inputType }
         value={ value }
         onChange={
           (e) => handleChange(
@@ -120,6 +122,7 @@ const AdminFormModal = ({
               min: field.min,
               max: field.max,
             },
+            inputLabel: field.type === 'date' ? { shrink: true } : undefined,
           }
         }
       />

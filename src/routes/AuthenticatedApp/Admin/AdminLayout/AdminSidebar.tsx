@@ -1,6 +1,9 @@
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import PaymentsIcon from '@mui/icons-material/Payments';
 import PeopleIcon from '@mui/icons-material/People';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import TableRestaurantIcon from '@mui/icons-material/TableRestaurant';
 import Box from '@mui/material/Box';
@@ -19,12 +22,18 @@ import {
   adminDishesRoute,
   adminStaffRoute,
   adminTablesRoute,
+  adminFinancialReportsRoute,
+  adminPayrollRoute,
+  adminExpensesRoute,
 } from 'basics/constants/routes.constants.ts';
 
 const drawerWidth = 240;
 
 const menuItems = [
   { label: 'Аналітика', path: adminAnalyticsRoute, icon: <AnalyticsIcon /> },
+  { label: 'Фінансові звіти', path: adminFinancialReportsRoute, icon: <AccountBalanceIcon /> },
+  { label: 'Зарплати', path: adminPayrollRoute, icon: <PaymentsIcon /> },
+  { label: 'Витрати', path: adminExpensesRoute, icon: <ReceiptLongIcon /> },
   { label: 'Меню', path: adminMenusRoute, icon: <MenuBookIcon /> },
   { label: 'Страви', path: adminDishesRoute, icon: <RestaurantIcon /> },
   { label: 'Персонал', path: adminStaffRoute, icon: <PeopleIcon /> },

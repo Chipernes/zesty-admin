@@ -13,6 +13,10 @@ const GET_ALL_STAFF = gql`
       position
       photo
       status
+      baseSalary
+      salaryType
+      bankAccount
+      bankName
     }
   }
 `;
