@@ -3,7 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useCurrentUserState } from '../../../../contexts/user.tsx';
 import AdminSidebar from './AdminSidebar.tsx';
 
-const drawerWidth = 240;
+const drawerWidth = 260;
 
 const AdminLayout = () => {
   const { user } = useCurrentUserState();
@@ -18,17 +18,16 @@ const AdminLayout = () => {
   }
 
   return (
-    <Box sx={ { display: 'flex', flexGrow: 1 } }>
+    <Box sx={ { display: 'flex', flexGrow: 1, bgcolor: '#f8fafc' } }>
       <AdminSidebar />
       <Box
         component="main"
         sx={
           {
             flexGrow: 1,
-            p: 3,
+            p: 4,
             width: `calc(100% - ${drawerWidth}px)`,
-            backgroundColor: '#f3f4f6',
-            minHeight: 'calc(100vh - 64px - 48px)',
+            minHeight: 'calc(100vh - 120px)',
           }
         }
       >

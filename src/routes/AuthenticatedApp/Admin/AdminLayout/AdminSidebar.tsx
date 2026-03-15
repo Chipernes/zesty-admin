@@ -13,7 +13,6 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -27,7 +26,7 @@ import {
   adminExpensesRoute,
 } from 'basics/constants/routes.constants.ts';
 
-const drawerWidth = 240;
+const drawerWidth = 260;
 
 const menuItems = [
   { label: 'Аналітика', path: adminAnalyticsRoute, icon: <AnalyticsIcon /> },
@@ -54,36 +53,62 @@ const AdminSidebar = () => {
           '& .MuiDrawer-paper': {
             width: drawerWidth,
             boxSizing: 'border-box',
-            backgroundColor: '#1f2937',
-            color: '#f9fafb',
+            backgroundColor: '#ffffff',
+            borderRight: '1px solid #e2e8f0',
+            top: 'auto',
+            height: 'auto',
+            position: 'relative',
           },
         }
       }
     >
-      <Toolbar>
-        <Typography variant="h6" noWrap sx={ { fontWeight: 700 } }>
-          Адміністрування
+      <Box sx={ { p: 3, borderBottom: '1px solid #f1f5f9' } }>
+        <Typography
+          variant="overline"
+          sx={
+            {
+              color: '#94a3b8',
+              fontWeight: 600,
+              letterSpacing: '0.1em',
+              fontSize: '0.7rem',
+            }
+          }
+        >
+          Панель керування
         </Typography>
-      </Toolbar>
-      <Box sx={ { overflow: 'auto' } }>
-        <List>
+      </Box>
+
+      <Box sx={ { p: 1.5 } }>
+        <List disablePadding>
           {
             menuItems.map((item) => {
               const isActive = location.pathname === item.path
               || (item.path === adminAnalyticsRoute && location.pathname === '/administration');
 
               return (
-                <ListItem key={ item.label } disablePadding>
+                <ListItem key={ item.label } disablePadding sx={ { mb: 0.5 } }>
                   <ListItemButton
                     onClick={ () => navigate(item.path) }
                     sx={
                       {
-                        backgroundColor: isActive ? '#374151' : 'transparent',
-                        '&:hover': { backgroundColor: '#374151' },
+                        borderRadius: 2,
+                        py: 1.25,
+                        px: 2,
+                        backgroundColor: isActive ? '#f0fdf4' : 'transparent',
+                        '&:hover': {
+                          backgroundColor: isActive ? '#dcfce7' : '#f8fafc',
+                        },
                       }
                     }
                   >
-                    <ListItemIcon sx={ { color: isActive ? '#60a5fa' : '#9ca3af' } }>
+                    <ListItemIcon
+                      sx={
+                        {
+                          minWidth: 40,
+                          color: isActive ? '#16a34a' : '#94a3b8',
+                        }
+                      }
+                    >
                       { item.icon }
                     </ListItemIcon>
                     <ListItemText
@@ -91,12 +116,28 @@ const AdminSidebar = () => {
                       sx={
                         {
                           '& .MuiListItemText-primary': {
-                            fontWeight: isActive ? 600 : 400,
-                            color: isActive ? '#f9fafb' : '#d1d5db',
+                            fontWeight: isActive ? 600 : 500,
+                            fontSize: '0.9rem',
+                            color: isActive ? '#16a34a' : '#475569',
                           },
                         }
                       }
                     />
+                    {
+                      isActive && (
+                        <Box
+                          sx={
+                            {
+                              width: 4,
+                              height: 24,
+                              borderRadius: 2,
+                              backgroundColor: '#16a34a',
+                              ml: 1,
+                            }
+                          }
+                        />
+                      )
+                    }
                   </ListItemButton>
                 </ListItem>
               );
