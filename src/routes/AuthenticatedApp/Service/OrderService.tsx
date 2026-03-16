@@ -1,4 +1,4 @@
-import { Add as AddIcon, Sort as SortIcon } from '@mui/icons-material';
+import { Add as AddIcon, Sort as SortIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 import {
   Box,
   Typography,
@@ -13,7 +13,10 @@ import {
   CircularProgress,
   Alert,
   Pagination,
+  Paper,
+  InputAdornment,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import CreateOrderModal from '../../../components/Service/CreateOrderModal/CreateOrderModal.tsx';
 import DeleteConfirmDialog from '../../../components/Service/DeleteConfirmDialog/DeleteConfirmDialog.tsx';
 import EditOrderModal from '../../../components/Service/EditOrderModal/EditOrderModal.tsx';
@@ -76,101 +79,206 @@ const OrderService = () => {
 
   if (ordersLoading || orderDishesLoading) {
     return (
-      <Box className="flex justify-center items-center h-screen">
-        <CircularProgress size={ 60 } />
+      <Box
+        sx={
+          {
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '60vh',
+          }
+        }
+      >
+        <CircularProgress size={ 48 } sx={ { color: '#16a34a' } } />
       </Box>
     );
   }
 
   if (ordersError) {
     return (
-      <Box className="p-4">
-        <Alert severity="error">
-          Error loading orders: { ordersError.message }
+      <Box sx={ { p: 4 } }>
+        <Alert severity="error" sx={ { borderRadius: 2 } }>
+          Помилка завантаження замовлень: { ordersError.message }
         </Alert>
       </Box>
     );
   }
 
   return (
-    <Box className="p-6 bg-gray-50 min-h-screen">
-      { /* Header */ }
-      <Box className="mb-6">
-        <Typography variant="h4" component="h1" className="mb-2 font-bold">
-          Order Service
+    <Box sx={ { p: 4, bgcolor: '#f8fafc', minHeight: '100vh' } }>
+      <Box sx={ { mb: 4 } }>
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={
+            {
+              fontWeight: 700,
+              color: '#1e293b',
+              letterSpacing: '-0.02em',
+              mb: 0.5,
+            }
+          }
+        >
+          Обслуговування
         </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Manage restaurant orders and track their status
+        <Typography variant="body2" sx={ { color: '#64748b' } }>
+          Керуйте замовленнями ресторану та відстежуйте їх статус
         </Typography>
       </Box>
 
-      <Box className="bg-white p-4 rounded-lg shadow-sm mb-6">
-        <Box className="flex flex-wrap gap-4 items-center">
-          <TextField
-            label="Search by customer or table"
-            variant="outlined"
-            size="small"
-            value={ searchTerm }
-            onChange={ (e) => setSearchTerm(e.target.value) }
-            className="flex-grow md:flex-grow-0 md:w-64"
-          />
+      <Paper
+        sx={
+          {
+            p: 2.5,
+            mb: 3,
+            borderRadius: 3,
+            border: '1px solid #e2e8f0',
+            boxShadow: 'none',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 2,
+            alignItems: 'center',
+          }
+        }
+      >
+        <TextField
+          placeholder="Пошук за столом або офіціантом..."
+          size="small"
+          value={ searchTerm }
+          onChange={ (e) => setSearchTerm(e.target.value) }
+          sx={
+            {
+              minWidth: 280,
+              '& .MuiOutlinedInput-root': {
+                backgroundColor: '#f8fafc',
+                '&:hover': { backgroundColor: '#f1f5f9' },
+                '&.Mui-focused': { backgroundColor: '#ffffff' },
+              },
+            }
+          }
+          slotProps={
+            {
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={ { color: '#94a3b8' } } />
+                  </InputAdornment>
+                ),
+              },
+            }
+          }
+        />
 
-          <FormControl size="small" className="w-40">
-            <InputLabel>Status</InputLabel>
-            <Select
-              value={ statusFilter }
-              label="Status"
-              onChange={ (e) => handleStatusFilterChange(e) }
-            >
-              <MenuItem value="ALL">All Statuses</MenuItem>
-              <MenuItem value={ OrderStatus.OPEN }>Open</MenuItem>
-              <MenuItem value={ OrderStatus.IN_PROGRESS }>In Progress</MenuItem>
-            </Select>
-          </FormControl>
+        <FormControl size="small" sx={ { minWidth: 160 } }>
+          <InputLabel>Статус</InputLabel>
+          <Select
+            value={ statusFilter }
+            label="Статус"
+            onChange={ (e) => handleStatusFilterChange(e) }
+            sx={
+              {
+                backgroundColor: '#f8fafc',
+                '&:hover': { backgroundColor: '#f1f5f9' },
+                '&.Mui-focused': { backgroundColor: '#ffffff' },
+              }
+            }
+          >
+            <MenuItem value="ALL">Всі статуси</MenuItem>
+            <MenuItem value={ OrderStatus.OPEN }>Відкрито</MenuItem>
+            <MenuItem value={ OrderStatus.IN_PROGRESS }>В процесі</MenuItem>
+          </Select>
+        </FormControl>
 
-          <Tooltip title={ `Sort by date: ${sortOrder === 'asc' ? 'Oldest first' : 'Newest first'}` }>
-            <IconButton onClick={ toggleSortOrder } color="primary">
-              <SortIcon />
-            </IconButton>
-          </Tooltip>
+        <Tooltip title={ `Сортування: ${sortOrder === 'asc' ? 'Старі спочатку' : 'Нові спочатку'}` }>
+          <IconButton
+            onClick={ toggleSortOrder }
+            sx={
+              {
+                color: '#64748b',
+                backgroundColor: '#f8fafc',
+                '&:hover': { backgroundColor: '#f1f5f9' },
+              }
+            }
+          >
+            <SortIcon />
+          </IconButton>
+        </Tooltip>
 
-          <Box className="flex-grow" />
+        <Box sx={ { flexGrow: 1 } } />
 
-          <Button
-            variant="outlined"
+        <Tooltip title="Оновити">
+          <IconButton
             onClick={ handleRefresh }
-            className="mr-2"
+            sx={
+              {
+                color: '#16a34a',
+                backgroundColor: '#f0fdf4',
+                '&:hover': { backgroundColor: '#dcfce7' },
+              }
+            }
           >
-            Refresh
-          </Button>
+            <RefreshIcon />
+          </IconButton>
+        </Tooltip>
 
-          <Button
-            variant="contained"
-            startIcon={ <AddIcon /> }
-            onClick={ handleCreateOrder }
-          >
-            New Order
-          </Button>
-        </Box>
-      </Box>
+        <Button
+          variant="contained"
+          startIcon={ <AddIcon /> }
+          onClick={ handleCreateOrder }
+          sx={
+            {
+              background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+              boxShadow: '0 4px 14px 0 rgb(22 163 74 / 0.3)',
+              px: 3,
+              '&:hover': {
+                background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+              },
+            }
+          }
+        >
+          Нове замовлення
+        </Button>
+      </Paper>
 
       {
         filteredAndSortedOrders.length === 0 ? (
-          <Box className="bg-white p-8 rounded-lg shadow-sm text-center">
-            <Typography variant="h6" color="text.secondary">
-            No orders found
+          <Paper
+            sx={
+              {
+                p: 6,
+                borderRadius: 3,
+                border: '1px solid #e2e8f0',
+                boxShadow: 'none',
+                textAlign: 'center',
+              }
+            }
+          >
+            <Typography variant="h6" sx={ { color: '#64748b', fontWeight: 500 } }>
+              Замовлень не знайдено
             </Typography>
-            <Typography variant="body2" color="text.secondary" className="mt-2">
+            <Typography variant="body2" sx={ { color: '#94a3b8', mt: 1 } }>
               {
                 statusFilter !== 'ALL' || searchTerm
-                  ? 'Try adjusting your filters'
-                  : 'Create a new order to get started'
+                  ? 'Спробуйте змінити параметри фільтрації'
+                  : 'Створіть нове замовлення для початку'
               }
             </Typography>
-          </Box>
+          </Paper>
         ) : (
           <>
-            <Box className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Box
+              sx={
+                {
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: '1fr',
+                    md: 'repeat(2, 1fr)',
+                    lg: 'repeat(3, 1fr)',
+                  },
+                  gap: 3,
+                }
+              }
+            >
               {
                 filteredAndSortedOrders.map((order: Order) => (
                   <OrderCard
@@ -186,15 +294,33 @@ const OrderService = () => {
 
             {
               ordersMeta && ordersMeta.totalPages > 1 && (
-                <Box className="flex justify-center items-center mt-6 gap-4">
-                  <Typography variant="body2" color="text.secondary">
-                    { `Showing ${filteredAndSortedOrders.length} of ${ordersMeta.total} orders` }
+                <Box
+                  sx={
+                    {
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      mt: 4,
+                      gap: 3,
+                    }
+                  }
+                >
+                  <Typography variant="body2" sx={ { color: '#64748b' } }>
+                    Показано { filteredAndSortedOrders.length } з { ordersMeta.total } замовлень
                   </Typography>
                   <Pagination
                     count={ ordersMeta.totalPages }
                     page={ ordersMeta.page }
                     onChange={ (_, newPage) => setPage(newPage) }
                     color="primary"
+                    shape="rounded"
+                    sx={
+                      {
+                        '& .Mui-selected': {
+                          backgroundColor: '#16a34a !important',
+                        },
+                      }
+                    }
                   />
                 </Box>
               )
