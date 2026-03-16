@@ -21,11 +21,6 @@ type KitchenDishCardProps = {
   onOpenAssignCook: (dish: OrderDish) => void;
 };
 
-const getActionColor = (status: OrderDishStatus): 'warning' | 'success' => {
-  if (status === OrderDishStatus.PENDING) return 'warning';
-  return 'success';
-};
-
 const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: KitchenDishCardProps) => {
   const actionLabel = getActionLabel(orderDish.status);
   const timeSince = getTimeSinceOrdered(orderDish.created);
@@ -38,52 +33,76 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
     <Box
       sx={
         {
-          backgroundColor: '#f9fafb',
-          border: '1px solid #e5e7eb',
-          borderRadius: '8px',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 2.5,
           p: 2,
           mb: 1.5,
-          '&:hover': { boxShadow: '0 2px 8px rgba(0,0,0,0.08)' },
-          transition: 'box-shadow 0.2s',
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            borderColor: '#cbd5e1',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+          },
         }
       }
     >
-      { /* Dish name + quantity */ }
-      <Box className="flex justify-between items-start mb-2">
-        <Typography variant="subtitle1" sx={ { fontWeight: 700 } }>
+      <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 } }>
+        <Typography
+          variant="subtitle1"
+          sx={
+            {
+              fontWeight: 600,
+              color: '#1e293b',
+              lineHeight: 1.3,
+            }
+          }
+        >
           { orderDish.dish?.title }
         </Typography>
         <Chip
           label={ `x${orderDish.quantity}` }
           size="small"
-          sx={ { fontWeight: 600 } }
+          sx={
+            {
+              fontWeight: 700,
+              backgroundColor: '#f0fdf4',
+              color: '#16a34a',
+              border: '1px solid #bbf7d0',
+            }
+          }
         />
       </Box>
 
-      { /* Table info */ }
       {
         table && (
-          <Box className="flex items-center gap-1 mb-1.5">
-            <TableIcon fontSize="small" color="action" />
-            <Typography variant="body2" color="text.secondary">
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
+            <TableIcon sx={ { fontSize: 16, color: '#94a3b8' } } />
+            <Typography variant="body2" sx={ { color: '#64748b' } }>
               Стіл #{ table.number } — { table.name }
             </Typography>
             <Chip
               label={ getSectionLabel(table.section) }
               size="small"
-              variant="outlined"
-              sx={ { ml: 1, height: 20, fontSize: '0.7rem' } }
+              sx={
+                {
+                  ml: 0.5,
+                  height: 20,
+                  fontSize: '0.65rem',
+                  fontWeight: 600,
+                  backgroundColor: '#f1f5f9',
+                  color: '#475569',
+                }
+              }
             />
           </Box>
         )
       }
 
-      { /* Assigned cook */ }
-      <Box className="flex items-center gap-1 mb-1.5">
-        <PersonIcon fontSize="small" color="action" />
+      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
+        <PersonIcon sx={ { fontSize: 16, color: '#94a3b8' } } />
         <Typography
           variant="body2"
-          color={ cook ? 'text.primary' : 'text.disabled' }
+          sx={ { color: cook ? '#475569' : '#94a3b8' } }
         >
           { cook ? `${cook.firstName} ${cook.lastName}` : 'Не призначено' }
         </Typography>
@@ -91,44 +110,72 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
           <IconButton
             size="small"
             onClick={ () => onOpenAssignCook(orderDish) }
-            sx={ { ml: 0.5 } }
+            sx={
+              {
+                ml: 0.5,
+                color: '#94a3b8',
+                '&:hover': {
+                  color: '#16a34a',
+                  backgroundColor: '#f0fdf4',
+                },
+              }
+            }
           >
             <EditIcon sx={ { fontSize: 14 } } />
           </IconButton>
         </Tooltip>
       </Box>
 
-      { /* Time since ordered */ }
-      <Box className="flex items-center gap-1 mb-2">
+      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
         <TimeIcon
-          fontSize="small"
-          sx={ { color: isUrgent ? '#d97706' : undefined } }
-          color={ isUrgent ? undefined : 'action' }
+          sx={
+            {
+              fontSize: 16,
+              color: isUrgent ? '#d97706' : '#94a3b8',
+            }
+          }
         />
         <Typography
           variant="body2"
           sx={
             {
-              color: isUrgent ? '#d97706' : undefined,
+              color: isUrgent ? '#d97706' : '#64748b',
               fontWeight: isUrgent ? 600 : 400,
             }
           }
-          color={ isUrgent ? undefined : 'text.secondary' }
         >
           { timeSince }
         </Typography>
       </Box>
 
-      { /* Action button */ }
       {
         actionLabel && (
           <Button
             variant="contained"
             size="small"
             fullWidth
-            color={ getActionColor(orderDish.status) }
             onClick={ () => onAdvanceStatus(orderDish._id, orderDish.status) }
-            sx={ { fontWeight: 600, textTransform: 'none' } }
+            sx={
+              {
+                fontWeight: 600,
+                py: 1,
+                borderRadius: 2,
+                boxShadow: 'none',
+                ...(orderDish.status === OrderDishStatus.PENDING
+                  ? {
+                    background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+                    },
+                  }
+                  : {
+                    background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                    },
+                  }),
+              }
+            }
           >
             { actionLabel }
           </Button>
