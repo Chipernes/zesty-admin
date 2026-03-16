@@ -20,7 +20,7 @@ const Analytics = () => {
   if (loading) {
     return (
       <Box sx={ { display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 } }>
-        <CircularProgress />
+        <CircularProgress sx={ { color: '#16a34a' } } />
       </Box>
     );
   }
@@ -122,7 +122,7 @@ const Analytics = () => {
                   xAxis={ [{ scaleType: 'band', data: revenueByDay.map((d) => d.date) }] }
                   series={ [{ data: revenueByDay.map((d) => d.revenue), label: 'Виторг (грн)' }] }
                   height={ 300 }
-                  colors={ ['#2563eb'] }
+                  colors={ ['#16a34a'] }
                 />
               ) : (
                 <Box sx={ { display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 } }>
@@ -143,7 +143,7 @@ const Analytics = () => {
             <Grid container spacing={ 2 }>
               <Grid size={ { xs: 6, sm: 4, md: 2 } }>
                 <Box sx={ { textAlign: 'center' } }>
-                  <TableRestaurantIcon sx={ { fontSize: 40, color: '#2563eb', mb: 1 } } />
+                  <TableRestaurantIcon sx={ { fontSize: 40, color: '#16a34a', mb: 1 } } />
                   <Typography variant="h5" sx={ { fontWeight: 700 } }>
                     { stats.totalTables }
                   </Typography>
