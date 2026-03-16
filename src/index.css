@@ -17,17 +17,17 @@ code {
 }
 
 a {
-    color: #0087CD;
+    color: #16a34a;
     text-decoration: none;
 }
 
 /* Keep nested CSS selector to get higher priority than default CSS declaration */
 .Toastify .Toastify__toast--success {
-    background: #79b981;
+    background: #16a34a;
 }
 .Toastify .Toastify__toast--warning {
-    background: #DB9143;
+    background: #d97706;
 }
 .Toastify .Toastify__toast--error {
-    background: #E05050;
+    background: #dc2626;
 }
