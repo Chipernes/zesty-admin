@@ -12,4 +12,5 @@ export const adminStaffRoute = '/administration/staff';
 export const adminTablesRoute = '/administration/tables';
 export const adminPayrollRoute = '/administration/payroll';
 export const adminExpensesRoute = '/administration/expenses';
+export const adminIngredientsRoute = '/administration/ingredients';
 export const adminFinancialReportsRoute = '/administration/financial-reports';
