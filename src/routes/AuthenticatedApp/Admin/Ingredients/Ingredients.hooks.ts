@@ -1,8 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
-import useGetAllIngredients from '../../../../basics/graphql/queries/ingredients/getAllIngredients.ts';
 import { useCreateIngredientMutation } from '../../../../basics/graphql/mutations/ingredients/createIngredient.ts';
-import { useUpdateIngredientMutation } from '../../../../basics/graphql/mutations/ingredients/updateIngredient.ts';
 import { useDeleteIngredientMutation } from '../../../../basics/graphql/mutations/ingredients/deleteIngredient.ts';
+import { useUpdateIngredientMutation } from '../../../../basics/graphql/mutations/ingredients/updateIngredient.ts';
+import useGetAllIngredients from '../../../../basics/graphql/queries/ingredients/getAllIngredients.ts';
 import { Ingredient, IngredientUnit } from '../../../../generated/zesty.types.ts';
 
 export const useIngredientsData = () => {
