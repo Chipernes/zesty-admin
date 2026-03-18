@@ -108,7 +108,10 @@ const OrderCard = ({ order, onViewDetails, onEdit, onDelete }: OrderCardProps) =
             </Typography>
           </Box>
           <Chip
-            label={ order.paymentMethod === OrderPaymentMethod.CARD ? 'Картка' : order.paymentMethod === OrderPaymentMethod.CASH ? 'Готівка' : 'Змішана' }
+            label={
+              order.paymentMethod === OrderPaymentMethod.CARD
+                ? 'Картка' : order.paymentMethod === OrderPaymentMethod.CASH ? 'Готівка' : 'Змішана'
+            }
             size="small"
             variant="outlined"
             sx={

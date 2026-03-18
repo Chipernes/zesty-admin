@@ -1,4 +1,5 @@
 import { Add as AddIcon, Sort as SortIcon, Refresh as RefreshIcon } from '@mui/icons-material';
+import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
   Typography,
@@ -16,7 +17,6 @@ import {
   Paper,
   InputAdornment,
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
 import CreateOrderModal from '../../../components/Service/CreateOrderModal/CreateOrderModal.tsx';
 import DeleteConfirmDialog from '../../../components/Service/DeleteConfirmDialog/DeleteConfirmDialog.tsx';
 import EditOrderModal from '../../../components/Service/EditOrderModal/EditOrderModal.tsx';
