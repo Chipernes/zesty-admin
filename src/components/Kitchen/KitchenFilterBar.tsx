@@ -8,6 +8,7 @@ import {
   IconButton,
   Tooltip,
   SelectChangeEvent,
+  Paper,
 } from '@mui/material';
 import { TableSection } from '../../generated/zesty.types.ts';
 import { getSectionLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
@@ -32,35 +33,62 @@ const KitchenFilterBar = ({ sectionFilter, onSectionChange, onRefresh }: Kitchen
   };
 
   return (
-    <Box className="bg-white p-4 rounded-lg shadow-sm mb-6">
-      <Box className="flex flex-wrap gap-4 items-center">
-        <FormControl size="small" className="w-48">
-          <InputLabel>Секція залу</InputLabel>
-          <Select
-            value={ sectionFilter || 'ALL' }
-            label="Секція залу"
-            onChange={ handleChange }
-          >
-            <MenuItem value="ALL">Всі секції</MenuItem>
+    <Paper
+      sx={
+        {
+          p: 2.5,
+          mb: 3,
+          borderRadius: 3,
+          border: '1px solid #e2e8f0',
+          boxShadow: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+        }
+      }
+    >
+      <FormControl size="small" sx={ { minWidth: 200 } }>
+        <InputLabel>Секція залу</InputLabel>
+        <Select
+          value={ sectionFilter || 'ALL' }
+          label="Секція залу"
+          onChange={ handleChange }
+          sx={
             {
-              sectionOptions.map((section) => (
-                <MenuItem key={ section } value={ section }>
-                  { getSectionLabel(section) }
-                </MenuItem>
-              ))
+              backgroundColor: '#f8fafc',
+              '&:hover': { backgroundColor: '#f1f5f9' },
+              '&.Mui-focused': { backgroundColor: '#ffffff' },
             }
-          </Select>
-        </FormControl>
+          }
+        >
+          <MenuItem value="ALL">Всі секції</MenuItem>
+          {
+            sectionOptions.map((section) => (
+              <MenuItem key={ section } value={ section }>
+                { getSectionLabel(section) }
+              </MenuItem>
+            ))
+          }
+        </Select>
+      </FormControl>
 
-        <Box className="flex-grow" />
+      <Box sx={ { flexGrow: 1 } } />
 
-        <Tooltip title="Оновити">
-          <IconButton onClick={ onRefresh } color="primary">
-            <RefreshIcon />
-          </IconButton>
-        </Tooltip>
-      </Box>
-    </Box>
+      <Tooltip title="Оновити">
+        <IconButton
+          onClick={ onRefresh }
+          sx={
+            {
+              color: '#16a34a',
+              backgroundColor: '#f0fdf4',
+              '&:hover': { backgroundColor: '#dcfce7' },
+            }
+          }
+        >
+          <RefreshIcon />
+        </IconButton>
+      </Tooltip>
+    </Paper>
   );
 };
 

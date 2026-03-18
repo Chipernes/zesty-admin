@@ -1,7 +1,11 @@
-import { Box, Typography, Chip } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Box, Typography, Chip, Button } from '@mui/material';
+import { useState } from 'react';
 import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
 import { KanbanColumn as KanbanColumnType } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.types.ts';
 import KitchenDishCard from './KitchenDishCard.tsx';
+
+const ITEMS_PER_LOAD = 6;
 
 type KanbanColumnProps = {
   column: KanbanColumnType;
@@ -10,37 +14,53 @@ type KanbanColumnProps = {
 };
 
 const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColumnProps) => {
+  const [visibleCount, setVisibleCount] = useState(ITEMS_PER_LOAD);
+
+  const visibleItems = column.items.slice(0, visibleCount);
+  const hasMore = column.items.length > visibleCount;
+  const remainingCount = column.items.length - visibleCount;
+
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + ITEMS_PER_LOAD);
+  };
+
   return (
     <Box
       sx={
         {
-          backgroundColor: '#fff',
-          borderRadius: '12px',
+          backgroundColor: '#ffffff',
+          borderRadius: 3,
           display: 'flex',
           flexDirection: 'column',
           minHeight: '60vh',
-          maxHeight: 'calc(100vh - 220px)',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+          maxHeight: 'calc(100vh - 240px)',
+          border: '1px solid #e2e8f0',
+          overflow: 'hidden',
         }
       }
     >
-      { /* Column header */ }
       <Box
         sx={
           {
             borderTop: `4px solid ${column.color}`,
-            borderRadius: '12px 12px 0 0',
-            p: 2,
+            p: 2.5,
             display: 'flex',
             alignItems: 'center',
             gap: 1.5,
-            borderBottom: '1px solid #e5e7eb',
+            borderBottom: '1px solid #f1f5f9',
+            backgroundColor: '#fafafa',
           }
         }
       >
         <Typography
           variant="h6"
-          sx={ { fontWeight: 700 } }
+          sx={
+            {
+              fontWeight: 600,
+              color: '#1e293b',
+              fontSize: '1rem',
+            }
+          }
         >
           { column.title }
         </Typography>
@@ -53,37 +73,75 @@ const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColum
               color: '#fff',
               fontWeight: 700,
               minWidth: 28,
+              height: 24,
+              fontSize: '0.8rem',
             }
           }
         />
       </Box>
 
-      { /* Scrollable card list */ }
       <Box
         sx={
           {
             flex: 1,
             overflowY: 'auto',
-            p: 1.5,
+            p: 2,
+            backgroundColor: '#f8fafc',
           }
         }
       >
         {
           column.items.length === 0 ? (
-            <Box sx={ { textAlign: 'center', py: 4 } }>
-              <Typography variant="body2" color="text.secondary">
+            <Box
+              sx={
+                {
+                  textAlign: 'center',
+                  py: 6,
+                  color: '#94a3b8',
+                }
+              }
+            >
+              <Typography variant="body2">
                 Немає страв
               </Typography>
             </Box>
           ) : (
-            column.items.map((orderDish) => (
-              <KitchenDishCard
-                key={ orderDish._id }
-                orderDish={ orderDish }
-                onAdvanceStatus={ onAdvanceStatus }
-                onOpenAssignCook={ onOpenAssignCook }
-              />
-            ))
+            <>
+              {
+                visibleItems.map((orderDish) => (
+                  <KitchenDishCard
+                    key={ orderDish._id }
+                    orderDish={ orderDish }
+                    onAdvanceStatus={ onAdvanceStatus }
+                    onOpenAssignCook={ onOpenAssignCook }
+                  />
+                ))
+              }
+              {
+                hasMore && (
+                  <Button
+                    fullWidth
+                    variant="text"
+                    onClick={ handleLoadMore }
+                    startIcon={ <ExpandMoreIcon /> }
+                    sx={
+                      {
+                        mt: 1,
+                        py: 1,
+                        color: '#64748b',
+                        fontWeight: 500,
+                        borderRadius: 2,
+                        '&:hover': {
+                          backgroundColor: '#e2e8f0',
+                        },
+                      }
+                    }
+                  >
+                    { `Показати ще (${remainingCount})` }
+                  </Button>
+                )
+              }
+            </>
           )
         }
       </Box>

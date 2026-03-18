@@ -3,20 +3,30 @@ import { useCreateSalaryPaymentMutation } from '../../../../basics/graphql/mutat
 import { useMarkSalaryPaymentAsPaidMutation } from '../../../../basics/graphql/mutations/salaryPayments/markSalaryPaymentAsPaid.ts';
 import { useRemoveSalaryPaymentMutation } from '../../../../basics/graphql/mutations/salaryPayments/removeSalaryPayment.ts';
 import { useUpdateSalaryPaymentMutation } from '../../../../basics/graphql/mutations/salaryPayments/updateSalaryPayment.ts';
-import useGetAllSalaryPayments from '../../../../basics/graphql/queries/salaryPayments/getAllSalaryPayments.ts';
+import useGetAllSalaryPaymentsPaginated from '../../../../basics/graphql/queries/salaryPayments/getAllSalaryPaymentsPaginated.ts';
 import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
-import { SalaryPayment, PaymentStatus, Staff } from '../../../../generated/zesty.types.ts';
+import { SalaryPayment, PaymentStatus, Staff, PaginationMeta } from '../../../../generated/zesty.types.ts';
+
+const ITEMS_PER_PAGE = 15;
 
 export const usePayrollData = () => {
-  const { data: salaryPayments, loading: paymentsLoading, error: paymentsError, refetch } = useGetAllSalaryPayments();
+  const [page, setPage] = useState(1);
+
+  const { data, loading: paymentsLoading, error: paymentsError, refetch } = useGetAllSalaryPaymentsPaginated(
+    undefined,
+    { page, limit: ITEMS_PER_PAGE },
+  );
   const { data: staff, loading: staffLoading, error: staffError } = useGetAllStaff();
 
   return {
-    salaryPayments,
+    salaryPayments: data?.items || [],
+    meta: data?.meta || null,
     staff,
     loading: paymentsLoading || staffLoading,
     error: paymentsError || staffError,
     refetch,
+    page,
+    setPage,
   };
 };
 
@@ -25,6 +35,7 @@ export const usePayrollFilters = (
   searchTerm: string,
   statusFilter: PaymentStatus | 'ALL',
   staffFilter: string | 'ALL',
+  meta: PaginationMeta | null,
 ) => {
   const filteredPayments = useMemo(() => {
     return salaryPayments.filter((payment) => {
@@ -51,8 +62,9 @@ export const usePayrollFilters = (
       totalPending,
       pendingCount: pendingPayments.length,
       averageSalary,
+      totalCount: meta?.total || salaryPayments.length,
     };
-  }, [salaryPayments]);
+  }, [salaryPayments, meta]);
 
   return { filteredPayments, stats };
 };

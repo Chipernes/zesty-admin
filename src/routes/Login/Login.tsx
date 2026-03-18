@@ -1,5 +1,13 @@
+import RestaurantIcon from '@mui/icons-material/Restaurant';
 import {
-  Box, Card, CardContent, TextField, Typography, Button, CircularProgress,
+  Box,
+  Card,
+  CardContent,
+  TextField,
+  Typography,
+  Button,
+  CircularProgress,
+  Alert,
 } from '@mui/material';
 import useLogin from './Login.hook.ts';
 
@@ -13,83 +21,142 @@ const Login = () => {
   } = useLogin();
 
   return (
-    <Box className="flex items-center justify-center min-h-screen bg-gray-600">
+    <Box
+      sx={
+        {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%)',
+          p: 2,
+        }
+      }
+    >
       <Card
-        className="shadow-2xl rounded-2xl w-full max-w-md transition-transform"
-        sx={ { backgroundColor: '#111827', color: '#f3f4f6' } }
+        sx={
+          {
+            width: '100%',
+            maxWidth: 420,
+            borderRadius: 4,
+            boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)',
+            border: 'none',
+          }
+        }
       >
-        <CardContent className="flex flex-col items-center p-8">
-          <Typography variant="h5" fontWeight={ 700 } sx={ { color: '#f9fafb' } } gutterBottom>
-            Вхід у систему
-          </Typography>
-
-          <Typography variant="body2" sx={ { color: '#9ca3af', mb: 4 } }>
-            Введіть логін та пароль для входу в систему управління рестораном
-          </Typography>
-
-          <form onSubmit={ handleSigInSubmit } className="w-full flex flex-col gap-4">
-            <TextField
-              label="Логін"
-              variant="outlined"
-              fullWidth
-              onChange={ (e) => setLogin(e.target.value) }
+        <CardContent sx={ { p: 5 } }>
+          <Box sx={ { display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 } }>
+            <Box
               sx={
                 {
-                  input: { color: '#e5e7eb' },
-                  label: { color: '#9ca3af' },
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: '#374151' },
-                    '&:hover fieldset': { borderColor: '#60a5fa' },
-                    '&.Mui-focused fieldset': { borderColor: '#2563eb' },
-                  },
-                }
-              }
-            />
-
-            <TextField
-              label="Пароль"
-              type="password"
-              variant="outlined"
-              fullWidth
-              onChange={ (e) => setPassword(e.target.value) }
-              sx={
-                {
-                  input: { color: '#e5e7eb' },
-                  label: { color: '#9ca3af' },
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: '#374151' },
-                    '&:hover fieldset': { borderColor: '#60a5fa' },
-                    '&.Mui-focused fieldset': { borderColor: '#2563eb' },
-                  },
-                }
-              }
-            />
-
-            {
-              signInError && (
-                <Typography variant="body2" sx={ { color: '#f87171', mt: 1, textAlign: 'center' } }>
-                  { signInError.message }
-                </Typography>
-              )
-            }
-
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={ signInLoading }
-              sx={
-                {
-                  mt: 2,
-                  backgroundColor: '#2563eb',
-                  fontWeight: 600,
-                  py: 1.2,
-                  '&:hover': { backgroundColor: '#1d4ed8' },
+                  width: 64,
+                  height: 64,
+                  borderRadius: '16px',
+                  background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mb: 2,
+                  boxShadow: '0 10px 15px -3px rgb(22 163 74 / 0.3)',
                 }
               }
             >
-              { signInLoading ? <CircularProgress size={ 24 } sx={ { color: '#fff' } } /> : 'Увійти' }
-            </Button>
+              <RestaurantIcon sx={ { fontSize: 32, color: '#fff' } } />
+            </Box>
+
+            <Typography
+              variant="h4"
+              sx={
+                {
+                  fontWeight: 700,
+                  color: '#1e293b',
+                  letterSpacing: '-0.02em',
+                }
+              }
+            >
+              Zesty
+            </Typography>
+
+            <Typography
+              variant="body2"
+              sx={ { color: '#64748b', mt: 1, textAlign: 'center' } }
+            >
+              Система управління рестораном
+            </Typography>
+          </Box>
+
+          <form onSubmit={ handleSigInSubmit }>
+            <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2.5 } }>
+              <TextField
+                label="Логін"
+                variant="outlined"
+                fullWidth
+                autoComplete="username"
+                onChange={ (e) => setLogin(e.target.value) }
+              />
+
+              <TextField
+                label="Пароль"
+                type="password"
+                variant="outlined"
+                fullWidth
+                autoComplete="current-password"
+                onChange={ (e) => setPassword(e.target.value) }
+              />
+
+              {
+                signInError && (
+                  <Alert severity="error" sx={ { borderRadius: 2 } }>
+                    { signInError.message || 'Невірний логін або пароль' }
+                  </Alert>
+                )
+              }
+
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                disabled={ signInLoading }
+                sx={
+                  {
+                    mt: 1,
+                    py: 1.5,
+                    fontWeight: 600,
+                    fontSize: '1rem',
+                    background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+                    boxShadow: '0 4px 14px 0 rgb(22 163 74 / 0.35)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                      boxShadow: '0 6px 20px 0 rgb(22 163 74 / 0.45)',
+                    },
+                    '&:disabled': {
+                      background: '#e2e8f0',
+                    },
+                  }
+                }
+              >
+                {
+                  signInLoading
+                    ? <CircularProgress size={ 24 } sx={ { color: '#fff' } } />
+                    : 'Увійти'
+                }
+              </Button>
+            </Box>
           </form>
+
+          <Typography
+            variant="caption"
+            sx={
+              {
+                display: 'block',
+                textAlign: 'center',
+                color: '#94a3b8',
+                mt: 4,
+              }
+            }
+          >
+            Zesty Restaurant Management System
+          </Typography>
         </CardContent>
       </Card>
     </Box>

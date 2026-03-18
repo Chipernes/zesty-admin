@@ -1,23 +1,31 @@
 import { useState, useMemo } from 'react';
 import useGetAllDishes from '../../../basics/graphql/queries/dishes/getAllDishes';
 import useGetAllOrderDishes from '../../../basics/graphql/queries/orders/getAllOrderDishes';
-import useGetAllOrders from '../../../basics/graphql/queries/orders/getAllOrders';
+import useGetAllOrdersPaginated from '../../../basics/graphql/queries/orders/getAllOrdersPaginated';
 import useGetAllStaff from '../../../basics/graphql/queries/staff/getAllStaff';
 import useGetAllTables from '../../../basics/graphql/queries/tables/getAllTables';
 import { Order, OrderStatus } from '../../../generated/zesty.types';
 import { SortOrder } from './OrderService.types';
+
+const ITEMS_PER_PAGE = 15;
 
 type OrdersResponse = {
   findAllOrders: Order[];
 };
 
 const useOrderServiceData = () => {
+  const [page, setPage] = useState(1);
+
   const {
     data: ordersData,
     loading: ordersLoading,
     error: ordersError,
     refetch: refetchOrders,
-  } = useGetAllOrders({ pollInterval: 30000 });
+  } = useGetAllOrdersPaginated(
+    { excludeStatuses: [OrderStatus.COMPLETED, OrderStatus.CANCELLED] },
+    { page, limit: ITEMS_PER_PAGE },
+    { pollInterval: 30000 },
+  );
 
   const {
     data: orderDishesData,
@@ -30,7 +38,7 @@ const useOrderServiceData = () => {
   const { data: staffData } = useGetAllStaff();
 
   // Convert data to match expected interface format
-  const ordersDataFormatted = ordersData ? { findAllOrders: ordersData } : undefined;
+  const ordersDataFormatted = ordersData?.items ? { findAllOrders: ordersData.items } : undefined;
   const orderDishesDataFormatted = orderDishesData ? { findAllOrderDishes: orderDishesData } : undefined;
   const dishesDataFormatted = dishesData ? { findAllDishes: dishesData } : undefined;
   const tablesDataFormatted = tablesData ? { findAllTables: tablesData } : undefined;
@@ -38,6 +46,7 @@ const useOrderServiceData = () => {
 
   return {
     ordersData: ordersDataFormatted,
+    ordersMeta: ordersData?.meta || null,
     ordersLoading,
     ordersError,
     refetchOrders,
@@ -47,6 +56,8 @@ const useOrderServiceData = () => {
     dishesData: dishesDataFormatted,
     tablesData: tablesDataFormatted,
     staffData: staffDataFormatted,
+    page,
+    setPage,
   };
 };
 

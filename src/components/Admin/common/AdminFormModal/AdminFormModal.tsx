@@ -1,10 +1,13 @@
+import CloseIcon from '@mui/icons-material/Close';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
+import IconButton from '@mui/material/IconButton';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
@@ -130,16 +133,56 @@ const AdminFormModal = ({
   };
 
   return (
-    <Dialog open={ open } onClose={ onClose } maxWidth="sm" fullWidth>
-      <DialogTitle sx={ { fontWeight: 600 } }>{ title }</DialogTitle>
+    <Dialog
+      open={ open }
+      onClose={ onClose }
+      maxWidth="sm"
+      fullWidth
+      PaperProps={
+        {
+          sx: {
+            borderRadius: 3,
+            boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+          },
+        }
+      }
+    >
+      <DialogTitle
+        sx={
+          {
+            fontWeight: 600,
+            fontSize: '1.25rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            pb: 1,
+          }
+        }
+      >
+        { title }
+        <IconButton onClick={ onClose } size="small" sx={ { color: '#94a3b8' } }>
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
       <DialogContent>
-        <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2, pt: 1 } }>
+        <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2.5, pt: 1 } }>
           { fields.map(renderField) }
           { children }
         </Box>
       </DialogContent>
-      <DialogActions sx={ { p: 2, pt: 0 } }>
-        <Button onClick={ onClose } disabled={ loading } sx={ { textTransform: 'none' } }>
+      <DialogActions sx={ { p: 3, pt: 2, gap: 1.5 } }>
+        <Button
+          onClick={ onClose }
+          disabled={ loading }
+          sx={
+            {
+              color: '#64748b',
+              fontWeight: 500,
+              px: 3,
+              '&:hover': { backgroundColor: '#f1f5f9' },
+            }
+          }
+        >
           Скасувати
         </Button>
         <Button
@@ -148,13 +191,23 @@ const AdminFormModal = ({
           disabled={ loading }
           sx={
             {
-              textTransform: 'none',
-              backgroundColor: '#2563eb',
-              '&:hover': { backgroundColor: '#1d4ed8' },
+              px: 3,
+              background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+              boxShadow: '0 4px 14px 0 rgb(22 163 74 / 0.3)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+              },
+              '&:disabled': {
+                background: '#e2e8f0',
+              },
             }
           }
         >
-          { loading ? 'Збереження...' : submitLabel }
+          {
+            loading
+              ? <CircularProgress size={ 20 } sx={ { color: '#fff' } } />
+              : submitLabel
+          }
         </Button>
       </DialogActions>
     </Dialog>

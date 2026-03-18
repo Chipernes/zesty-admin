@@ -2,13 +2,25 @@ import { useState, useMemo, useCallback } from 'react';
 import { useCreateStaffMutation } from '../../../../basics/graphql/mutations/staff/createStaff.ts';
 import { useRemoveStaffMutation } from '../../../../basics/graphql/mutations/staff/removeStaff.ts';
 import { useUpdateStaffMutation } from '../../../../basics/graphql/mutations/staff/updateStaff.ts';
-import useGetAllStaff from '../../../../basics/graphql/queries/staff/getAllStaff.ts';
-import { Staff, StaffPosition, StaffStatus, Gender, SalaryType } from '../../../../generated/zesty.types.ts';
+import useGetAllStaffPaginated from '../../../../basics/graphql/queries/staff/getAllStaffPaginated.ts';
+import { Staff, StaffPosition, StaffStatus, Gender, SalaryType, PaginationMeta } from '../../../../generated/zesty.types.ts';
+
+const ITEMS_PER_PAGE = 15;
 
 export const useStaffManagementData = () => {
-  const { data: staff, loading, error } = useGetAllStaff();
+  const [page, setPage] = useState(1);
 
-  return { staff, loading, error };
+  const { data, loading, error, refetch } = useGetAllStaffPaginated({ page, limit: ITEMS_PER_PAGE });
+
+  return {
+    staff: data?.items || [],
+    meta: data?.meta || null,
+    loading,
+    error,
+    refetch,
+    page,
+    setPage,
+  };
 };
 
 export const useStaffManagementFilters = (
@@ -16,6 +28,7 @@ export const useStaffManagementFilters = (
   searchTerm: string,
   positionFilter: StaffPosition | 'ALL',
   statusFilter: StaffStatus | 'ALL',
+  meta: PaginationMeta | null,
 ) => {
   const filteredStaff = useMemo(() => {
     return staff.filter((member) => {
@@ -31,7 +44,7 @@ export const useStaffManagementFilters = (
     });
   }, [staff, searchTerm, positionFilter, statusFilter]);
 
-  return { filteredStaff };
+  return { filteredStaff, totalCount: meta?.total || staff.length };
 };
 
 export const useStaffManagementHandlers = (onRefetch: () => void) => {

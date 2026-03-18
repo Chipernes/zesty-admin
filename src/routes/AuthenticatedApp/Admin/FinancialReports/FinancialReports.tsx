@@ -97,7 +97,7 @@ const FinancialReports = () => {
       {
         loading ? (
           <Box sx={ { display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 } }>
-            <CircularProgress />
+            <CircularProgress sx={ { color: '#16a34a' } } />
           </Box>
         ) : (
           <>

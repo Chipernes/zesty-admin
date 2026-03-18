@@ -17,14 +17,14 @@ type AdminStatsCardProps = {
 };
 
 const colorMap = {
-  primary: '#2563eb',
+  primary: '#16a34a',
   success: '#16a34a',
   warning: '#d97706',
   error: '#dc2626',
 };
 
 const bgColorMap = {
-  primary: '#eff6ff',
+  primary: '#f0fdf4',
   success: '#f0fdf4',
   warning: '#fffbeb',
   error: '#fef2f2',
@@ -45,15 +45,42 @@ const AdminStatsCard = ({
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
+          borderRadius: 3,
+          border: '1px solid #e2e8f0',
+          boxShadow: 'none',
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+            borderColor: '#cbd5e1',
+          },
         }
       }
     >
       <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' } }>
         <Box>
-          <Typography variant="body2" color="text.secondary" sx={ { mb: 1 } }>
+          <Typography
+            variant="body2"
+            sx={
+              {
+                mb: 1,
+                color: '#64748b',
+                fontWeight: 500,
+                fontSize: '0.85rem',
+              }
+            }
+          >
             { title }
           </Typography>
-          <Typography variant="h4" sx={ { fontWeight: 700, color: '#111827' } }>
+          <Typography
+            variant="h4"
+            sx={
+              {
+                fontWeight: 700,
+                color: '#1e293b',
+                letterSpacing: '-0.02em',
+              }
+            }
+          >
             { value }
           </Typography>
         </Box>
@@ -61,7 +88,7 @@ const AdminStatsCard = ({
           sx={
             {
               p: 1.5,
-              borderRadius: 2,
+              borderRadius: 2.5,
               backgroundColor: bgColorMap[color],
               color: colorMap[color],
               display: 'flex',
@@ -75,7 +102,7 @@ const AdminStatsCard = ({
       </Box>
       {
         trend && (
-          <Box sx={ { display: 'flex', alignItems: 'center', mt: 2, gap: 0.5 } }>
+          <Box sx={ { display: 'flex', alignItems: 'center', mt: 2.5, gap: 0.5 } }>
             {
               trend.isPositive ? (
                 <TrendingUpIcon sx={ { fontSize: 18, color: '#16a34a' } } />
@@ -85,12 +112,18 @@ const AdminStatsCard = ({
             }
             <Typography
               variant="body2"
-              sx={ { color: trend.isPositive ? '#16a34a' : '#dc2626', fontWeight: 500 } }
+              sx={
+                {
+                  color: trend.isPositive ? '#16a34a' : '#dc2626',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                }
+              }
             >
               { trend.isPositive ? '+' : '' }{ trend.value }%
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-            vs. минулий період
+            <Typography variant="body2" sx={ { color: '#94a3b8', fontSize: '0.85rem' } }>
+              vs. минулий період
             </Typography>
           </Box>
         )

@@ -92,7 +92,7 @@ const categoryFilterOptions = [
 ];
 
 const Expenses = () => {
-  const { expenses, loading, error, refetch } = useExpensesData();
+  const { expenses, meta, loading, error, refetch, setPage } = useExpensesData();
 
   const {
     isFormOpen,
@@ -117,7 +117,12 @@ const Expenses = () => {
     expenses,
     searchTerm,
     categoryFilter,
+    meta,
   );
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
 
   if (error) {
     return (
@@ -205,6 +210,12 @@ const Expenses = () => {
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Витрат не знайдено"
+        pagination={
+          meta ? {
+            meta,
+            onPageChange: handlePageChange,
+          } : undefined
+        }
       />
 
       <AdminFormModal
