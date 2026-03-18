@@ -42,6 +42,8 @@ export type CreateIngredientInput = {
   isAllergic: Scalars['Boolean']['input'];
   photo?: InputMaybe<Scalars['String']['input']>;
   stock: Scalars['Float']['input'];
+  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   title: Scalars['String']['input'];
   unit: IngredientUnit;
   updated?: InputMaybe<Scalars['DateTime']['input']>;
@@ -157,9 +159,26 @@ export type Ingredient = {
   isAllergic: Scalars['Boolean']['output'];
   photo?: Maybe<Scalars['String']['output']>;
   stock: Scalars['Float']['output'];
+  minStockLevel: Scalars['Float']['output'];
+  costPerUnit: Scalars['Float']['output'];
   title: Scalars['String']['output'];
   unit: IngredientUnit;
   updated: Scalars['DateTime']['output'];
+};
+
+export type MissingIngredient = {
+  __typename?: 'MissingIngredient';
+  ingredientId: Scalars['String']['output'];
+  ingredientTitle: Scalars['String']['output'];
+  required: Scalars['Float']['output'];
+  available: Scalars['Float']['output'];
+};
+
+export type DishAvailability = {
+  __typename?: 'DishAvailability';
+  dishId: Scalars['String']['output'];
+  isAvailable: Scalars['Boolean']['output'];
+  missingIngredients: MissingIngredient[];
 };
 
 export enum IngredientUnit {
@@ -649,6 +668,8 @@ export type UpdateIngredientInput = {
   isAllergic?: InputMaybe<Scalars['Boolean']['input']>;
   photo?: InputMaybe<Scalars['String']['input']>;
   stock?: InputMaybe<Scalars['Float']['input']>;
+  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
   unit?: InputMaybe<IngredientUnit>;
   updated?: InputMaybe<Scalars['DateTime']['input']>;

@@ -4,6 +4,7 @@ import Analytics from './Admin/Analytics/Analytics.tsx';
 import DishManagement from './Admin/DishManagement/DishManagement.tsx';
 import Expenses from './Admin/Expenses/Expenses.tsx';
 import FinancialReports from './Admin/FinancialReports/FinancialReports.tsx';
+import Ingredients from './Admin/Ingredients/Ingredients.tsx';
 import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
 import Payroll from './Admin/Payroll/Payroll.tsx';
 import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
@@ -37,6 +38,7 @@ const AuthenticatedApp = () => {
           <Route path="staff" element={ <StaffManagement /> } />
           <Route path="tables" element={ <TableManagement /> } />
           <Route path="expenses" element={ <Expenses /> } />
+          <Route path="ingredients" element={ <Ingredients /> } />
           <Route path="payroll" element={ <Payroll /> } />
           <Route path="financial-reports" element={ <FinancialReports /> } />
         </Route>
