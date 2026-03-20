@@ -160,12 +160,10 @@ export const AIChat = ({
       <Box
         sx={
           {
-            flex: 1,
+            height: 350,
             overflow: 'auto',
             px: 2,
             py: 1,
-            minHeight: 250,
-            maxHeight: 350,
             bgcolor: 'grey.50',
           }
         }
