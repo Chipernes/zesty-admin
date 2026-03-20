@@ -965,3 +965,52 @@ export type OrderFilterInput = {
   statuses?: InputMaybe<OrderStatus[]>;
   excludeStatuses?: InputMaybe<OrderStatus[]>;
 };
+
+// AI Analytics Types
+export type DishProfitability = {
+  __typename?: 'DishProfitability';
+  dishId: Scalars['String']['output'];
+  dishTitle: Scalars['String']['output'];
+  menuTitle: Scalars['String']['output'];
+  price: Scalars['Float']['output'];
+  cost: Scalars['Float']['output'];
+  margin: Scalars['Float']['output'];
+  marginPercent: Scalars['Float']['output'];
+  salesCount: Scalars['Int']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalProfit: Scalars['Float']['output'];
+};
+
+export type ProfitabilityStats = {
+  __typename?: 'ProfitabilityStats';
+  averageMarginPercent: Scalars['Float']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalCost: Scalars['Float']['output'];
+  totalProfit: Scalars['Float']['output'];
+  totalDishes: Scalars['Int']['output'];
+  lowMarginDishesCount: Scalars['Int']['output'];
+  highMarginDishesCount: Scalars['Int']['output'];
+};
+
+export type AIRecommendation = {
+  __typename?: 'AIRecommendation';
+  type: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  description: Scalars['String']['output'];
+  dishId?: Maybe<Scalars['String']['output']>;
+  suggestedAction?: Maybe<Scalars['String']['output']>;
+};
+
+export type AIAnalysisResult = {
+  __typename?: 'AIAnalysisResult';
+  dishes: DishProfitability[];
+  stats: ProfitabilityStats;
+  recommendations: AIRecommendation[];
+  summary: Scalars['String']['output'];
+};
+
+export type AIChatResponse = {
+  __typename?: 'AIChatResponse';
+  response: Scalars['String']['output'];
+  timestamp: Scalars['String']['output'];
+};
