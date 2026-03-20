@@ -65,7 +65,7 @@ export const StatsCards = ({ stats }: StatsCardsProps) => {
     <Grid container spacing={ 2 }>
       {
         cards.map((card, index) => (
-          <Grid item xs={ 12 } sm={ 6 } md={ 4 } lg={ 2 } key={ index }>
+          <Grid size={ { xs: 12, sm: 6, md: 4, lg: 2 } } key={ index }>
             <Card
               sx={
                 {

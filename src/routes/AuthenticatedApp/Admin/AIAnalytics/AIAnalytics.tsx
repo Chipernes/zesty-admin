@@ -74,7 +74,7 @@ export const AIAnalytics = () => {
       </Box>
 
       <Grid container spacing={ 3 }>
-        <Grid item xs={ 12 } lg={ 8 }>
+        <Grid size={ { xs: 12, lg: 8 } }>
           <Box sx={ { mb: 3 } }>
             <ProfitabilityTable
               dishes={ sortedDishes }
@@ -91,7 +91,7 @@ export const AIAnalytics = () => {
             summary={ analysis.summary }
           />
         </Grid>
-        <Grid item xs={ 12 } lg={ 4 }>
+        <Grid size={ { xs: 12, lg: 4 } }>
           <AIChat
             messages={ messages }
             onSendMessage={ sendMessage }
