@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
+import { AIAnalytics } from './Admin/AIAnalytics/AIAnalytics.tsx';
 import Analytics from './Admin/Analytics/Analytics.tsx';
 import DishManagement from './Admin/DishManagement/DishManagement.tsx';
 import Expenses from './Admin/Expenses/Expenses.tsx';
@@ -41,6 +42,7 @@ const AuthenticatedApp = () => {
           <Route path="ingredients" element={ <Ingredients /> } />
           <Route path="payroll" element={ <Payroll /> } />
           <Route path="financial-reports" element={ <FinancialReports /> } />
+          <Route path="ai-analytics" element={ <AIAnalytics /> } />
         </Route>
       </Routes>
     </>
