@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 export type FormField = {
   name: string;
   label: string;
-  type: 'text' | 'number' | 'select' | 'textarea' | 'date';
+  type: 'text' | 'number' | 'select' | 'textarea' | 'date' | 'image';
   required?: boolean;
   options?: { value: string; label: string }[];
   placeholder?: string;
@@ -11,6 +11,7 @@ export type FormField = {
   rows?: number;
   min?: number;
   max?: number;
+  folder?: string; // For image uploads
 };
 
 export type AdminFormModalProps = {

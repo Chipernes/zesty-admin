@@ -125,7 +125,7 @@ const DishManagement = () => {
       required: true,
       options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
     },
-    { name: 'photo', label: 'URL фото (опціонально)', type: 'text' },
+    { name: 'photo', label: 'Фото страви', type: 'image', folder: 'dishes' },
   ];
 
   const initialValues = selectedDish
