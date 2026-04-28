@@ -80,7 +80,9 @@ const ImageUpload = ({
         },
       });
 
-      onChange(result.url);
+      if (result.url) {
+        onChange(result.url);
+      }
     } catch {
       setUploadError('Помилка завантаження зображення');
     } finally {
