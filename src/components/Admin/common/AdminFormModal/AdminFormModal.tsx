@@ -13,6 +13,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import { useState, useEffect } from 'react';
+import { ImageUpload } from '../ImageUpload';
 import { AdminFormModalProps, FormField } from './AdminFormModal.types';
 
 const AdminFormModal = ({
@@ -69,6 +70,19 @@ const AdminFormModal = ({
 
   const renderField = (field: FormField) => {
     const value = values[field.name] ?? '';
+
+    if (field.type === 'image') {
+      return (
+        <ImageUpload
+          key={ field.name }
+          value={ value as string }
+          onChange={ (url) => handleChange(field.name, url) }
+          label={ field.label }
+          error={ errors[field.name] }
+          folder={ field.folder }
+        />
+      );
+    }
 
     if (field.type === 'select' && field.options) {
       return (
