@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
 import { AIAnalytics } from './Admin/AIAnalytics/AIAnalytics.tsx';
-import Analytics from './Admin/Analytics/Analytics.tsx';
 import DishManagement from './Admin/DishManagement/DishManagement.tsx';
 import Expenses from './Admin/Expenses/Expenses.tsx';
 import FinancialReports from './Admin/FinancialReports/FinancialReports.tsx';
@@ -32,18 +31,17 @@ const AuthenticatedApp = () => {
         <Route path={ kitchenRoute } element={ <Kitchen /> } />
 
         <Route path={ adminRoute } element={ <AdminLayout /> }>
-          <Route index element={ <Analytics /> } />
-          <Route path="analytics" element={ <Analytics /> } />
+          <Route index element={ <FinancialReports /> } />
+          <Route path="financial-reports" element={ <FinancialReports /> } />
+          <Route path="ai-analytics" element={ <AIAnalytics /> } />
+          <Route path="payroll" element={ <Payroll /> } />
+          <Route path="expenses" element={ <Expenses /> } />
+          <Route path="ingredients" element={ <Ingredients /> } />
+          <Route path="semi-finished-products" element={ <SemiFinishedProducts /> } />
           <Route path="menus" element={ <MenuManagement /> } />
           <Route path="dishes" element={ <DishManagement /> } />
           <Route path="staff" element={ <StaffManagement /> } />
           <Route path="tables" element={ <TableManagement /> } />
-          <Route path="expenses" element={ <Expenses /> } />
-          <Route path="ingredients" element={ <Ingredients /> } />
-          <Route path="semi-finished-products" element={ <SemiFinishedProducts /> } />
-          <Route path="payroll" element={ <Payroll /> } />
-          <Route path="financial-reports" element={ <FinancialReports /> } />
-          <Route path="ai-analytics" element={ <AIAnalytics /> } />
         </Route>
       </Routes>
     </>

@@ -1,5 +1,4 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import AnalyticsIcon from '@mui/icons-material/Analytics';
 import FactoryIcon from '@mui/icons-material/Factory';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
@@ -19,7 +18,6 @@ import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  adminAnalyticsRoute,
   adminMenusRoute,
   adminDishesRoute,
   adminStaffRoute,
@@ -35,9 +33,8 @@ import {
 const drawerWidth = 260;
 
 const menuItems = [
-  { label: 'Аналітика', path: adminAnalyticsRoute, icon: <AnalyticsIcon /> },
-  { label: 'AI Аналітика', path: adminAIAnalyticsRoute, icon: <PsychologyIcon /> },
   { label: 'Фінансові звіти', path: adminFinancialReportsRoute, icon: <AccountBalanceIcon /> },
+  { label: 'AI Аналітика', path: adminAIAnalyticsRoute, icon: <PsychologyIcon /> },
   { label: 'Зарплати', path: adminPayrollRoute, icon: <PaymentsIcon /> },
   { label: 'Витрати', path: adminExpensesRoute, icon: <ReceiptLongIcon /> },
   { label: 'Інгредієнти', path: adminIngredientsRoute, icon: <InventoryIcon /> },
@@ -92,7 +89,7 @@ const AdminSidebar = () => {
           {
             menuItems.map((item) => {
               const isActive = location.pathname === item.path
-              || (item.path === adminAnalyticsRoute && location.pathname === '/administration');
+              || (item.path === adminFinancialReportsRoute && location.pathname === '/administration');
 
               return (
                 <ListItem key={ item.label } disablePadding sx={ { mb: 0.5 } }>
