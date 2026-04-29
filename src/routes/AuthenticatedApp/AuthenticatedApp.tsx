@@ -31,7 +31,6 @@ const AuthenticatedApp = () => {
         <Route path={ service } element={ <OrderService /> } />
         <Route path={ kitchenRoute } element={ <Kitchen /> } />
 
-        { /* Admin routes */ }
         <Route path={ adminRoute } element={ <AdminLayout /> }>
           <Route index element={ <Analytics /> } />
           <Route path="analytics" element={ <Analytics /> } />

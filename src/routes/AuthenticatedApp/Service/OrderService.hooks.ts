@@ -78,12 +78,10 @@ const useOrderServiceFilters = (
 
     let filtered = [...ordersData.findAllOrders];
 
-    // Apply status filter
     if (statusFilter !== 'ALL') {
       filtered = filtered.filter((order: Order) => order.status === statusFilter);
     }
 
-    // Apply search filter
     if (searchTerm) {
       filtered = filtered.filter((order: Order) => {
         const searchLower = searchTerm.toLowerCase();
