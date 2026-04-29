@@ -1,4 +1,5 @@
 import CloseIcon from '@mui/icons-material/Close';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import {
   Box,
   Typography,
@@ -16,14 +17,29 @@ import {
   MenuItem,
   SelectChangeEvent,
   IconButton,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Chip,
 } from '@mui/material';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import KanbanColumn from '../../../components/Kitchen/KanbanColumn.tsx';
 import KitchenFilterBar from '../../../components/Kitchen/KitchenFilterBar.tsx';
-import { Staff, TableSection } from '../../../generated/zesty.types.ts';
+import { Staff, TableSection, IngredientUnit } from '../../../generated/zesty.types.ts';
 import { useKitchenData, useKitchenColumns, useKitchenHandlers } from './Kitchen.hooks.ts';
 
+const unitLabels: Record<IngredientUnit, string> = {
+  [IngredientUnit.GRAM]: 'г',
+  [IngredientUnit.KILOGRAM]: 'кг',
+  [IngredientUnit.LITER]: 'л',
+  [IngredientUnit.MILLILITER]: 'мл',
+  [IngredientUnit.PIECE]: 'шт',
+};
+
 const Kitchen = () => {
+  const navigate = useNavigate();
   const [sectionFilter, setSectionFilter] = useState<TableSection | null>(null);
 
   const {
@@ -41,10 +57,14 @@ const Kitchen = () => {
     snackbarOpen,
     setSnackbarOpen,
     snackbarMessage,
+    missingItemsDialogOpen,
+    currentMissingItems,
     handleAdvanceStatus,
     handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,
+    handleCloseMissingItemsDialog,
+    handleProceedAnyway,
   } = useKitchenHandlers(refetch);
 
   const [selectedCookId, setSelectedCookId] = useState('');
@@ -55,7 +75,12 @@ const Kitchen = () => {
 
   const handleStartCooking = () => {
     if (assignCookModalDish && selectedCookId) {
-      handleStartCookingWithCook(assignCookModalDish._id, selectedCookId);
+      handleStartCookingWithCook(
+        assignCookModalDish._id,
+        selectedCookId,
+        assignCookModalDish.dish._id,
+        assignCookModalDish.quantity,
+      );
       setSelectedCookId('');
     }
   };
@@ -63,6 +88,16 @@ const Kitchen = () => {
   const handleCloseModal = () => {
     handleCloseAssignCookModal();
     setSelectedCookId('');
+  };
+
+  const handleGoToSemiFinishedProducts = () => {
+    handleCloseMissingItemsDialog();
+    navigate('/administration/semi-finished-products');
+  };
+
+  const handleGoToIngredients = () => {
+    handleCloseMissingItemsDialog();
+    navigate('/administration/ingredients');
   };
 
   if (loading && orderDishes.length === 0) {
@@ -245,6 +280,111 @@ const Kitchen = () => {
             }
           >
             Почати готувати
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={ missingItemsDialogOpen }
+        onClose={ handleCloseMissingItemsDialog }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={
+          {
+            sx: {
+              borderRadius: 3,
+              boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+            },
+          }
+        }
+      >
+        <DialogTitle
+          sx={
+            {
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              color: '#b45309',
+            }
+          }
+        >
+          <WarningAmberIcon sx={ { color: '#f59e0b' } } />
+          Недостатньо інгредієнтів
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={ { color: '#64748b', mb: 2 } }>
+            Для приготування цієї страви не вистачає наступних компонентів:
+          </Typography>
+          <List dense>
+            {
+              currentMissingItems.map((item, index) => (
+                <ListItem key={ index } sx={ { py: 1 } }>
+                  <ListItemIcon sx={ { minWidth: 36 } }>
+                    <Chip
+                      size="small"
+                      label={ item.itemType === 'semiFinishedProduct' ? 'НФ' : 'Інг' }
+                      color={ item.itemType === 'semiFinishedProduct' ? 'secondary' : 'primary' }
+                      sx={ { fontSize: '0.7rem', height: 20 } }
+                    />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={ item.itemTitle }
+                    secondary={
+                      `Потрібно: ${item.required} ${unitLabels[item.unit as IngredientUnit] || item.unit},
+                       в наявності: ${item.available} ${unitLabels[item.unit as IngredientUnit] || item.unit}`
+                    }
+                    primaryTypographyProps={ { fontWeight: 500, color: '#1e293b' } }
+                    secondaryTypographyProps={ { color: '#ef4444' } }
+                  />
+                </ListItem>
+              ))
+            }
+          </List>
+        </DialogContent>
+        <DialogActions sx={ { p: 3, pt: 1, flexWrap: 'wrap', gap: 1 } }>
+          {
+            currentMissingItems.some((item) => item.itemType === 'semiFinishedProduct') && (
+              <Button
+                variant="outlined"
+                onClick={ handleGoToSemiFinishedProducts }
+                sx={ { borderColor: '#94a3b8', color: '#475569' } }
+              >
+                Виробити напівфабрикати
+              </Button>
+            )
+          }
+          {
+            currentMissingItems.some((item) => item.itemType === 'ingredient') && (
+              <Button
+                variant="outlined"
+                onClick={ handleGoToIngredients }
+                sx={ { borderColor: '#94a3b8', color: '#475569' } }
+              >
+                Додати інгредієнти
+              </Button>
+            )
+          }
+          <Box sx={ { flexGrow: 1 } } />
+          <Button
+            onClick={ handleCloseMissingItemsDialog }
+            sx={ { color: '#64748b' } }
+          >
+            Скасувати
+          </Button>
+          <Button
+            variant="contained"
+            onClick={ handleProceedAnyway }
+            sx={
+              {
+                background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+                },
+              }
+            }
+          >
+            Готувати все одно
           </Button>
         </DialogActions>
       </Dialog>

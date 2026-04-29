@@ -132,7 +132,8 @@ export type DishIngredient = {
   _id: Scalars['String']['output'];
   created: Scalars['DateTime']['output'];
   dish: Dish;
-  ingredient: Ingredient;
+  ingredient?: Maybe<Ingredient>;
+  semiFinishedProduct?: Maybe<SemiFinishedProduct>;
   quantity: Scalars['Float']['output'];
   updated: Scalars['DateTime']['output'];
 };
@@ -166,19 +167,32 @@ export type Ingredient = {
   updated: Scalars['DateTime']['output'];
 };
 
-export type MissingIngredient = {
-  __typename?: 'MissingIngredient';
-  ingredientId: Scalars['String']['output'];
-  ingredientTitle: Scalars['String']['output'];
+export type MissingItem = {
+  __typename?: 'MissingItem';
+  itemId: Scalars['String']['output'];
+  itemTitle: Scalars['String']['output'];
+  itemType: 'ingredient' | 'semiFinishedProduct';
   required: Scalars['Float']['output'];
   available: Scalars['Float']['output'];
+  unit: Scalars['String']['output'];
 };
 
 export type DishAvailability = {
   __typename?: 'DishAvailability';
   dishId: Scalars['String']['output'];
   isAvailable: Scalars['Boolean']['output'];
-  missingIngredients: MissingIngredient[];
+  missingItems: MissingItem[];
+};
+
+export type DishIngredientItemInput = {
+  ingredient?: InputMaybe<Scalars['String']['input']>;
+  semiFinishedProduct?: InputMaybe<Scalars['String']['input']>;
+  quantity: Scalars['Float']['input'];
+};
+
+export type SetDishIngredientsInput = {
+  dishId: Scalars['String']['input'];
+  ingredients: DishIngredientItemInput[];
 };
 
 export enum IngredientUnit {

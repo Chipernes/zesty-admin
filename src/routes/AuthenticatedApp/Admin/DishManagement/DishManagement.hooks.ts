@@ -2,19 +2,28 @@ import { useState, useMemo, useCallback } from 'react';
 import { useCreateDishMutation } from '../../../../basics/graphql/mutations/dishes/createDish.ts';
 import { useRemoveDishMutation } from '../../../../basics/graphql/mutations/dishes/removeDish.ts';
 import { useUpdateDishMutation } from '../../../../basics/graphql/mutations/dishes/updateDish.ts';
+import { useSetDishIngredientsMutation } from '../../../../basics/graphql/mutations/dishIngredients/setDishIngredients.ts';
 import useGetAllDishes from '../../../../basics/graphql/queries/dishes/getAllDishes.ts';
+import { useLazyGetDishIngredientsByDishId } from '../../../../basics/graphql/queries/dishIngredients/getDishIngredientsByDishId.ts';
 import useGetAllMenus from '../../../../basics/graphql/queries/getAllMenus.ts';
-import { Dish, DishStatus, Menu } from '../../../../generated/zesty.types.ts';
+import useGetAllIngredients from '../../../../basics/graphql/queries/ingredients/getAllIngredients.ts';
+import useGetAllSemiFinishedProducts from '../../../../basics/graphql/queries/semiFinishedProducts/getAllSemiFinishedProducts.ts';
+import { Dish, DishStatus, Menu, DishIngredientItemInput } from '../../../../generated/zesty.types.ts';
 
 export const useDishManagementData = () => {
-  const { data: dishes, loading: dishesLoading, error: dishesError } = useGetAllDishes();
+  const { data: dishes, loading: dishesLoading, error: dishesError, refetch } = useGetAllDishes();
   const { data: menus, loading: menusLoading, error: menusError } = useGetAllMenus();
+  const { data: ingredients, loading: ingredientsLoading } = useGetAllIngredients();
+  const { data: semiFinishedProducts, loading: sfpLoading } = useGetAllSemiFinishedProducts();
 
   return {
     dishes,
     menus,
-    loading: dishesLoading || menusLoading,
+    ingredients,
+    semiFinishedProducts,
+    loading: dishesLoading || menusLoading || ingredientsLoading || sfpLoading,
     error: dishesError || menusError,
+    refetch,
   };
 };
 
@@ -51,16 +60,19 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
   const [createDish, { loading: createLoading }] = useCreateDishMutation();
   const [updateDish, { loading: updateLoading }] = useUpdateDishMutation();
   const [removeDish, { loading: removeLoading }] = useRemoveDishMutation();
+  const [setDishIngredients, { loading: settingIngredients }] = useSetDishIngredientsMutation();
+  const { fetch: fetchDishIngredients, data: currentDishIngredients } = useLazyGetDishIngredientsByDishId();
 
   const handleOpenCreate = useCallback(() => {
     setSelectedDish(null);
     setIsFormOpen(true);
   }, []);
 
-  const handleOpenEdit = useCallback((dish: Dish) => {
+  const handleOpenEdit = useCallback(async (dish: Dish) => {
     setSelectedDish(dish);
+    await fetchDishIngredients(dish._id);
     setIsFormOpen(true);
-  }, []);
+  }, [fetchDishIngredients]);
 
   const handleOpenDelete = useCallback((dish: Dish) => {
     setSelectedDish(dish);
@@ -77,7 +89,10 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
     setSelectedDish(null);
   }, []);
 
-  const handleSubmit = useCallback(async (values: Record<string, unknown>) => {
+  const handleSubmit = useCallback(async (
+    values: Record<string, unknown>,
+    ingredientItems: DishIngredientItemInput[],
+  ) => {
     const input = {
       title: values.title as string,
       description: values.description as string,
@@ -87,15 +102,26 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
       photo: (values.photo as string) || '',
     };
 
+    let dishId: string;
+
     if (selectedDish) {
       await updateDish(selectedDish._id, input);
+      dishId = selectedDish._id;
     } else {
-      await createDish(input);
+      const created = await createDish(input);
+      if (!created) {
+        return;
+      }
+      dishId = created._id;
+    }
+
+    if (ingredientItems.length > 0) {
+      await setDishIngredients({ dishId, ingredients: ingredientItems });
     }
 
     handleCloseForm();
     onRefetch();
-  }, [selectedDish, createDish, updateDish, handleCloseForm, onRefetch]);
+  }, [selectedDish, createDish, updateDish, setDishIngredients, handleCloseForm, onRefetch]);
 
   const handleDelete = useCallback(async () => {
     if (!selectedDish) return;
@@ -114,6 +140,7 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
     isFormOpen,
     isDeleteOpen,
     selectedDish,
+    currentDishIngredients,
     searchTerm,
     statusFilter,
     menuFilter,
@@ -128,7 +155,7 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
     handleCloseDelete,
     handleSubmit,
     handleDelete,
-    isSubmitting: createLoading || updateLoading,
+    isSubmitting: createLoading || updateLoading || settingIngredients,
     isDeleting: removeLoading,
   };
 };
