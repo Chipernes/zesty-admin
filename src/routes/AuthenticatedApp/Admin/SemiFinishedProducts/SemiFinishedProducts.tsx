@@ -1,8 +1,12 @@
+import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
 import FactoryIcon from '@mui/icons-material/Factory';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -10,22 +14,30 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
-import { useState } from 'react';
+import Typography from '@mui/material/Typography';
+import { useState, useEffect } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
   AdminFilterBar,
-  AdminFormModal,
   AdminPageHeader,
   AdminStatsCard,
   Column,
-  FormField,
 } from '../../../../components/Admin/common';
-import { SemiFinishedProduct, IngredientUnit } from '../../../../generated/zesty.types.ts';
+import {
+  SemiFinishedProduct,
+  IngredientUnit,
+  Ingredient,
+  RecipeItemInput,
+} from '../../../../generated/zesty.types.ts';
 import {
   useSemiFinishedProductsData,
   useSemiFinishedProductsFilters,
@@ -54,22 +66,6 @@ const getStockStatus = (stock: number) => {
   return { label: 'В наявності', color: 'success' as const };
 };
 
-const formFields: FormField[] = [
-  { name: 'title', label: 'Назва', type: 'text', required: true },
-  { name: 'description', label: 'Опис', type: 'text' },
-  {
-    name: 'unit',
-    label: 'Одиниця виміру',
-    type: 'select',
-    required: true,
-    options: Object.entries(unitFullLabels).map(([value, label]) => ({ value, label })),
-  },
-  { name: 'stock', label: 'Поточний залишок', type: 'number', required: true },
-  { name: 'outputQuantity', label: 'Вихід з партії', type: 'number', required: true },
-  { name: 'storageConditions', label: 'Умови зберігання', type: 'text' },
-  { name: 'photo', label: 'URL фото (опціонально)', type: 'text' },
-];
-
 const stockFilterOptions = [
   { value: 'ALL', label: 'Всі' },
   { value: 'LOW', label: 'Закінчуються' },
@@ -77,8 +73,13 @@ const stockFilterOptions = [
   { value: 'OK', label: 'В наявності' },
 ];
 
+type RecipeRow = {
+  ingredientId: string;
+  quantity: number;
+};
+
 const SemiFinishedProducts = () => {
-  const { products, loading, error, refetch } = useSemiFinishedProductsData();
+  const { products, ingredients, loading, error, refetch } = useSemiFinishedProductsData();
 
   const {
     isFormOpen,
@@ -112,6 +113,73 @@ const SemiFinishedProducts = () => {
 
   const [batchCount, setBatchCount] = useState(1);
 
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    unit: IngredientUnit.KILOGRAM,
+    stock: 0,
+    outputQuantity: 1,
+    storageConditions: '',
+  });
+
+  const [recipeRows, setRecipeRows] = useState<RecipeRow[]>([]);
+
+  useEffect(() => {
+    if (isFormOpen) {
+      if (selectedProduct) {
+        setFormData({
+          title: selectedProduct.title,
+          description: selectedProduct.description || '',
+          unit: selectedProduct.unit,
+          stock: selectedProduct.stock,
+          outputQuantity: selectedProduct.outputQuantity || 1,
+          storageConditions: selectedProduct.storageConditions || '',
+        });
+        const existingRecipe = selectedProduct.recipe?.map((r) => ({
+          ingredientId: typeof r.ingredient === 'string' ? r.ingredient : r.ingredient.toString(),
+          quantity: r.quantity,
+        })) || [];
+        setRecipeRows(existingRecipe.length > 0 ? existingRecipe : [{ ingredientId: '', quantity: 0 }]);
+      } else {
+        setFormData({
+          title: '',
+          description: '',
+          unit: IngredientUnit.KILOGRAM,
+          stock: 0,
+          outputQuantity: 1,
+          storageConditions: '',
+        });
+        setRecipeRows([{ ingredientId: '', quantity: 0 }]);
+      }
+    }
+  }, [isFormOpen, selectedProduct]);
+
+  const handleAddRecipeRow = () => {
+    setRecipeRows([...recipeRows, { ingredientId: '', quantity: 0 }]);
+  };
+
+  const handleRemoveRecipeRow = (index: number) => {
+    setRecipeRows(recipeRows.filter((_, i) => i !== index));
+  };
+
+  const handleRecipeChange = (index: number, field: keyof RecipeRow, value: string | number) => {
+    const updated = [...recipeRows];
+    updated[index] = { ...updated[index], [field]: value };
+    setRecipeRows(updated);
+  };
+
+  const handleFormSubmit = () => {
+    const recipe: RecipeItemInput[] = recipeRows
+      .filter((r) => r.ingredientId && r.quantity > 0)
+      .map((r) => ({ ingredient: r.ingredientId, quantity: r.quantity }));
+
+    handleSubmit({ ...formData, recipe });
+  };
+
+  const getIngredientById = (id: string): Ingredient | undefined => {
+    return ingredients.find((ing) => ing._id === id);
+  };
+
   const columns: Column<SemiFinishedProduct>[] = [
     { id: 'title', label: 'Назва', minWidth: 180 },
     {
@@ -127,6 +195,12 @@ const SemiFinishedProducts = () => {
       format: (value, row) => `${value} ${unitLabels[row.unit]}`,
     },
     {
+      id: 'recipe',
+      label: 'Інгредієнтів',
+      minWidth: 100,
+      format: (value) => (value as RecipeRow[] | undefined)?.length || 0,
+    },
+    {
       id: 'status',
       label: 'Статус',
       minWidth: 120,
@@ -134,12 +208,6 @@ const SemiFinishedProducts = () => {
         const status = getStockStatus(row.stock);
         return <Chip label={ status.label } color={ status.color } size="small" />;
       },
-    },
-    {
-      id: 'productionDate',
-      label: 'Вироблено',
-      minWidth: 120,
-      format: (value) => (value ? new Date(value as string).toLocaleDateString('uk-UA') : '-'),
     },
     {
       id: 'actions',
@@ -172,26 +240,6 @@ const SemiFinishedProducts = () => {
       </Box>
     );
   }
-
-  const initialValues = selectedProduct
-    ? {
-      title: selectedProduct.title,
-      description: selectedProduct.description || '',
-      unit: selectedProduct.unit,
-      stock: selectedProduct.stock,
-      outputQuantity: selectedProduct.outputQuantity || 1,
-      storageConditions: selectedProduct.storageConditions || '',
-      photo: selectedProduct.photo || '',
-    }
-    : {
-      title: '',
-      description: '',
-      unit: IngredientUnit.KILOGRAM,
-      stock: 0,
-      outputQuantity: 1,
-      storageConditions: '',
-      photo: '',
-    };
 
   return (
     <Box>
@@ -255,16 +303,138 @@ const SemiFinishedProducts = () => {
         emptyMessage="Напівфабрикатів не знайдено"
       />
 
-      <AdminFormModal
-        open={ isFormOpen }
-        onClose={ handleCloseForm }
-        title={ selectedProduct ? 'Редагувати напівфабрикат' : 'Додати напівфабрикат' }
-        fields={ formFields }
-        initialValues={ initialValues }
-        onSubmit={ handleSubmit }
-        loading={ isSubmitting }
-        submitLabel={ selectedProduct ? 'Зберегти' : 'Створити' }
-      />
+      <Dialog open={ isFormOpen } onClose={ handleCloseForm } maxWidth="md" fullWidth>
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          { selectedProduct ? 'Редагувати напівфабрикат' : 'Додати напівфабрикат' }
+          <IconButton onClick={ handleCloseForm } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          <Grid container spacing={ 2 }>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Назва"
+                value={ formData.title }
+                onChange={ (e) => setFormData({ ...formData, title: e.target.value }) }
+                required
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <FormControl fullWidth required>
+                <InputLabel>Одиниця виміру</InputLabel>
+                <Select
+                  value={ formData.unit }
+                  label="Одиниця виміру"
+                  onChange={ (e) => setFormData({ ...formData, unit: e.target.value as IngredientUnit }) }
+                >
+                  {
+                    Object.entries(unitFullLabels).map(([value, label]) => (
+                      <MenuItem key={ value } value={ value }>{ label }</MenuItem>
+                    ))
+                  }
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Поточний залишок"
+                type="number"
+                value={ formData.stock }
+                onChange={ (e) => setFormData({ ...formData, stock: Number(e.target.value) }) }
+                required
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Вихід з партії"
+                type="number"
+                value={ formData.outputQuantity }
+                onChange={ (e) => setFormData({ ...formData, outputQuantity: Number(e.target.value) }) }
+                required
+              />
+            </Grid>
+            <Grid size={ { xs: 12 } }>
+              <TextField
+                fullWidth
+                label="Опис"
+                value={ formData.description }
+                onChange={ (e) => setFormData({ ...formData, description: e.target.value }) }
+                multiline
+                rows={ 2 }
+              />
+            </Grid>
+            <Grid size={ { xs: 12 } }>
+              <TextField
+                fullWidth
+                label="Умови зберігання"
+                value={ formData.storageConditions }
+                onChange={ (e) => setFormData({ ...formData, storageConditions: e.target.value }) }
+              />
+            </Grid>
+
+            <Grid size={ { xs: 12 } }>
+              <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, mt: 2 } }>
+                <Typography variant="subtitle1" fontWeight={ 600 }>
+                  Рецептура (інгредієнти)
+                </Typography>
+                <Button
+                  startIcon={ <AddIcon /> }
+                  onClick={ handleAddRecipeRow }
+                  size="small"
+                >
+                  Додати інгредієнт
+                </Button>
+              </Box>
+
+              {
+                recipeRows.map((row, index) => (
+                  <Box key={ index } sx={ { display: 'flex', gap: 2, mb: 1.5, alignItems: 'center' } }>
+                    <Autocomplete
+                      sx={ { flex: 2 } }
+                      options={ ingredients }
+                      getOptionLabel={ (ing: Ingredient) => `${ing.title} (${unitLabels[ing.unit]})` }
+                      value={ getIngredientById(row.ingredientId) || null }
+                      onChange={ (_, newValue) => handleRecipeChange(index, 'ingredientId', newValue?._id || '') }
+                      renderInput={ (params) => <TextField { ...params } label="Інгредієнт" size="small" /> }
+                      isOptionEqualToValue={ (option, value) => option._id === value._id }
+                    />
+                    <TextField
+                      sx={ { flex: 1 } }
+                      label="Кількість"
+                      type="number"
+                      size="small"
+                      value={ row.quantity }
+                      onChange={ (e) => handleRecipeChange(index, 'quantity', Number(e.target.value)) }
+                      slotProps={ { htmlInput: { min: 0, step: 0.01 } } }
+                    />
+                    <IconButton
+                      color="error"
+                      onClick={ () => handleRemoveRecipeRow(index) }
+                      disabled={ recipeRows.length === 1 }
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Box>
+                ))
+              }
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions sx={ { p: 2 } }>
+          <Button onClick={ handleCloseForm }>Скасувати</Button>
+          <Button
+            variant="contained"
+            onClick={ handleFormSubmit }
+            disabled={ isSubmitting || !formData.title }
+          >
+            { isSubmitting ? 'Збереження...' : (selectedProduct ? 'Зберегти' : 'Створити') }
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <AdminDeleteDialog
         open={ isDeleteOpen }
@@ -291,7 +461,7 @@ const SemiFinishedProducts = () => {
               selectedProduct && (
                 <Box sx={ { mt: 2 } }>
                   <Alert severity="info">
-                  Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }
+                    Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }
                     { ' ' }
                     { unitLabels[selectedProduct.unit] } напівфабрикату &quot;{ selectedProduct.title }&quot;
                   </Alert>
