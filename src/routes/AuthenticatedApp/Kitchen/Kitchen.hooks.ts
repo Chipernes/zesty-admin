@@ -54,16 +54,16 @@ const useKitchenHandlers = (refetch: () => void) => {
   const [executeAssignCook] = useAssignOrderDishCookMutation();
 
   const handleAdvanceStatus = useCallback(async (dishId: string, currentStatus: OrderDishStatus) => {
+    if (currentStatus === OrderDishStatus.PENDING) {
+      return;
+    }
+
     const nextStatus = getNextStatus(currentStatus);
     if (!nextStatus) return;
 
     const result = await executeUpdateStatus(dishId, nextStatus);
     if (result) {
-      setSnackbarMessage(
-        nextStatus === OrderDishStatus.COOKING
-          ? 'Страву взято в роботу'
-          : 'Страву позначено як готову',
-      );
+      setSnackbarMessage('Страву позначено як готову');
       setSnackbarOpen(true);
       await refetch();
     } else {
@@ -72,18 +72,25 @@ const useKitchenHandlers = (refetch: () => void) => {
     }
   }, [executeUpdateStatus, refetch]);
 
-  const handleAssignCook = useCallback(async (dishId: string, cookId: string) => {
-    const result = await executeAssignCook(dishId, cookId);
-    if (result) {
-      setSnackbarMessage('Кухаря призначено');
+  const handleStartCookingWithCook = useCallback(async (dishId: string, cookId: string) => {
+    const assignResult = await executeAssignCook(dishId, cookId);
+    if (!assignResult) {
+      setSnackbarMessage('Помилка при призначенні кухаря');
+      setSnackbarOpen(true);
+      return;
+    }
+
+    const statusResult = await executeUpdateStatus(dishId, OrderDishStatus.COOKING);
+    if (statusResult) {
+      setSnackbarMessage('Страву взято в роботу');
       setSnackbarOpen(true);
       setAssignCookModalDish(null);
       await refetch();
     } else {
-      setSnackbarMessage('Помилка при призначенні кухаря');
+      setSnackbarMessage('Помилка при оновленні статусу');
       setSnackbarOpen(true);
     }
-  }, [executeAssignCook, refetch]);
+  }, [executeAssignCook, executeUpdateStatus, refetch]);
 
   const handleOpenAssignCookModal = useCallback((dish: OrderDish) => {
     setAssignCookModalDish(dish);
@@ -99,7 +106,7 @@ const useKitchenHandlers = (refetch: () => void) => {
     setSnackbarOpen,
     snackbarMessage,
     handleAdvanceStatus,
-    handleAssignCook,
+    handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,
   };

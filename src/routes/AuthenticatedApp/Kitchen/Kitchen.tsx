@@ -42,7 +42,7 @@ const Kitchen = () => {
     setSnackbarOpen,
     snackbarMessage,
     handleAdvanceStatus,
-    handleAssignCook,
+    handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,
   } = useKitchenHandlers(refetch);
@@ -53,9 +53,9 @@ const Kitchen = () => {
     setSelectedCookId(e.target.value);
   };
 
-  const handleSaveAssignCook = () => {
+  const handleStartCooking = () => {
     if (assignCookModalDish && selectedCookId) {
-      handleAssignCook(assignCookModalDish._id, selectedCookId);
+      handleStartCookingWithCook(assignCookModalDish._id, selectedCookId);
       setSelectedCookId('');
     }
   };
@@ -180,7 +180,7 @@ const Kitchen = () => {
             }
           }
         >
-          Призначити кухаря
+          Почати готувати
           <IconButton onClick={ handleCloseModal } size="small" sx={ { color: '#94a3b8' } }>
             <CloseIcon />
           </IconButton>
@@ -193,10 +193,10 @@ const Kitchen = () => {
                   Страва: <strong style={ { color: '#1e293b' } }>{ assignCookModalDish.dish?.title }</strong>
                 </Typography>
                 <FormControl fullWidth>
-                  <InputLabel>Кухар</InputLabel>
+                  <InputLabel>Оберіть кухаря</InputLabel>
                   <Select
                     value={ selectedCookId }
-                    label="Кухар"
+                    label="Оберіть кухаря"
                     onChange={ handleCookSelect }
                   >
                     {
@@ -228,15 +228,15 @@ const Kitchen = () => {
           </Button>
           <Button
             variant="contained"
-            onClick={ handleSaveAssignCook }
+            onClick={ handleStartCooking }
             disabled={ !selectedCookId }
             sx={
               {
                 px: 3,
-                background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
-                boxShadow: '0 4px 14px 0 rgb(22 163 74 / 0.3)',
+                background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                boxShadow: '0 4px 14px 0 rgb(245 158 11 / 0.3)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                  background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
                 },
                 '&:disabled': {
                   background: '#e2e8f0',
@@ -244,7 +244,7 @@ const Kitchen = () => {
               }
             }
           >
-            Зберегти
+            Почати готувати
           </Button>
         </DialogActions>
       </Dialog>
