@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import useGetAllDishes from '../../../basics/graphql/queries/dishes/getAllDishes';
-import useGetAllOrderDishes from '../../../basics/graphql/queries/orders/getAllOrderDishes';
 import useGetAllOrdersPaginated from '../../../basics/graphql/queries/orders/getAllOrdersPaginated';
+import useGetOrderDishesByOrderIds from '../../../basics/graphql/queries/orders/getOrderDishesByOrderIds';
 import useGetAllStaff from '../../../basics/graphql/queries/staff/getAllStaff';
 import useGetAllTables from '../../../basics/graphql/queries/tables/getAllTables';
 import { Order, OrderStatus } from '../../../generated/zesty.types';
@@ -27,19 +27,25 @@ const useOrderServiceData = () => {
     { pollInterval: 30000 },
   );
 
+  const orderIds = useMemo(() => {
+    if (!ordersData?.items) return [];
+    return ordersData.items.map((order) => order._id);
+  }, [ordersData?.items]);
+
   const {
     data: orderDishesData,
     loading: orderDishesLoading,
     refetch: refetchOrderDishes,
-  } = useGetAllOrderDishes();
+  } = useGetOrderDishesByOrderIds(orderIds);
 
   const { data: dishesData } = useGetAllDishes();
   const { data: tablesData } = useGetAllTables();
   const { data: staffData } = useGetAllStaff();
 
-  // Convert data to match expected interface format
   const ordersDataFormatted = ordersData?.items ? { findAllOrders: ordersData.items } : undefined;
-  const orderDishesDataFormatted = orderDishesData ? { findAllOrderDishes: orderDishesData } : undefined;
+  const orderDishesDataFormatted = orderDishesData
+    ? { findAllOrderDishes: orderDishesData }
+    : undefined;
   const dishesDataFormatted = dishesData ? { findAllDishes: dishesData } : undefined;
   const tablesDataFormatted = tablesData ? { findAllTables: tablesData } : undefined;
   const staffDataFormatted = staffData ? { findAllStaff: staffData } : undefined;

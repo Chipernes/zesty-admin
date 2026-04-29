@@ -68,7 +68,7 @@ const OrderCard = ({ order, onViewDetails, onEdit, onDelete }: OrderCardProps) =
         <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
           <TableIcon sx={ { fontSize: 18, color: '#94a3b8' } } />
           <Typography variant="body2" sx={ { color: '#64748b' } }>
-            { order.table.name } (Стіл { order.table.number })
+            { order.table.name }
           </Typography>
         </Box>
 
