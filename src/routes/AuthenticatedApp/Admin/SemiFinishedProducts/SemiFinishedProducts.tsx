@@ -150,10 +150,12 @@ const SemiFinishedProducts = () => {
           <IconButton
             size="small"
             color="primary"
-            onClick={ (e) => {
-              e.stopPropagation();
-              handleOpenProduce(row);
-            } }
+            onClick={
+              (e) => {
+                e.stopPropagation();
+                handleOpenProduce(row);
+              }
+            }
           >
             <PlayArrowIcon />
           </IconButton>
@@ -285,14 +287,17 @@ const SemiFinishedProducts = () => {
               onChange={ (e) => setBatchCount(Math.max(1, parseInt(e.target.value, 10) || 1)) }
               slotProps={ { htmlInput: { min: 1 } } }
             />
-            { selectedProduct && (
-              <Box sx={ { mt: 2 } }>
-                <Alert severity="info">
-                  Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }{ ' ' }
-                  { unitLabels[selectedProduct.unit] } напівфабрикату "{ selectedProduct.title }"
-                </Alert>
-              </Box>
-            ) }
+            {
+              selectedProduct && (
+                <Box sx={ { mt: 2 } }>
+                  <Alert severity="info">
+                  Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }
+                    { ' ' }
+                    { unitLabels[selectedProduct.unit] } напівфабрикату &quot;{ selectedProduct.title }&quot;
+                  </Alert>
+                </Box>
+              )
+            }
           </Box>
         </DialogContent>
         <DialogActions>

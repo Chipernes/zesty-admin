@@ -1,9 +1,14 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useCreateSemiFinishedProductMutation } from '../../../../basics/graphql/mutations/semiFinishedProducts/createSemiFinishedProduct.ts';
-import { useDeleteSemiFinishedProductMutation } from '../../../../basics/graphql/mutations/semiFinishedProducts/deleteSemiFinishedProduct.ts';
-import { useUpdateSemiFinishedProductMutation } from '../../../../basics/graphql/mutations/semiFinishedProducts/updateSemiFinishedProduct.ts';
-import { useProduceSemiFinishedProductMutation } from '../../../../basics/graphql/mutations/semiFinishedProducts/produceSemiFinishedProduct.ts';
-import useGetAllSemiFinishedProducts from '../../../../basics/graphql/queries/semiFinishedProducts/getAllSemiFinishedProducts.ts';
+import { useCreateSemiFinishedProductMutation }
+  from '../../../../basics/graphql/mutations/semiFinishedProducts/createSemiFinishedProduct.ts';
+import { useDeleteSemiFinishedProductMutation }
+  from '../../../../basics/graphql/mutations/semiFinishedProducts/deleteSemiFinishedProduct.ts';
+import { useProduceSemiFinishedProductMutation }
+  from '../../../../basics/graphql/mutations/semiFinishedProducts/produceSemiFinishedProduct.ts';
+import { useUpdateSemiFinishedProductMutation }
+  from '../../../../basics/graphql/mutations/semiFinishedProducts/updateSemiFinishedProduct.ts';
+import useGetAllSemiFinishedProducts
+  from '../../../../basics/graphql/queries/semiFinishedProducts/getAllSemiFinishedProducts.ts';
 import { SemiFinishedProduct, IngredientUnit } from '../../../../generated/zesty.types.ts';
 
 export const useSemiFinishedProductsData = () => {
