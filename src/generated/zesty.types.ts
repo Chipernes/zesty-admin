@@ -1014,3 +1014,62 @@ export type AIChatResponse = {
   response: Scalars['String']['output'];
   timestamp: Scalars['String']['output'];
 };
+
+// ============ Semi-Finished Products Types ============
+
+export type RecipeItem = {
+  __typename?: 'RecipeItem';
+  ingredient: Scalars['String']['output'];
+  quantity: Scalars['Float']['output'];
+};
+
+export type RecipeItemInput = {
+  ingredient: Scalars['String']['input'];
+  quantity: Scalars['Float']['input'];
+};
+
+export type SemiFinishedProduct = {
+  __typename?: 'SemiFinishedProduct';
+  _id: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  unit: IngredientUnit;
+  stock: Scalars['Float']['output'];
+  productionDate?: Maybe<Scalars['DateTime']['output']>;
+  expiryDate?: Maybe<Scalars['DateTime']['output']>;
+  storageConditions?: Maybe<Scalars['String']['output']>;
+  recipe?: Maybe<RecipeItem[]>;
+  outputQuantity: Scalars['Int']['output'];
+  photo?: Maybe<Scalars['String']['output']>;
+  created: Scalars['DateTime']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type CreateSemiFinishedProductInput = {
+  title: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  unit: IngredientUnit;
+  stock?: InputMaybe<Scalars['Float']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  recipe?: InputMaybe<RecipeItemInput[]>;
+  outputQuantity?: InputMaybe<Scalars['Int']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateSemiFinishedProductInput = {
+  title?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  unit?: InputMaybe<IngredientUnit>;
+  stock?: InputMaybe<Scalars['Float']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  recipe?: InputMaybe<RecipeItemInput[]>;
+  outputQuantity?: InputMaybe<Scalars['Int']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ProduceSemiFinishedProductInput = {
+  semiFinishedProductId: Scalars['String']['input'];
+  batches?: InputMaybe<Scalars['Int']['input']>;
+};

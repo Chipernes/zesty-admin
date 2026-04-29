@@ -1,5 +1,6 @@
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
+import FactoryIcon from '@mui/icons-material/Factory';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -27,6 +28,7 @@ import {
   adminPayrollRoute,
   adminExpensesRoute,
   adminIngredientsRoute,
+  adminSemiFinishedProductsRoute,
   adminAIAnalyticsRoute,
 } from 'basics/constants/routes.constants.ts';
 
@@ -38,7 +40,8 @@ const menuItems = [
   { label: 'Фінансові звіти', path: adminFinancialReportsRoute, icon: <AccountBalanceIcon /> },
   { label: 'Зарплати', path: adminPayrollRoute, icon: <PaymentsIcon /> },
   { label: 'Витрати', path: adminExpensesRoute, icon: <ReceiptLongIcon /> },
-  { label: 'Склад', path: adminIngredientsRoute, icon: <InventoryIcon /> },
+  { label: 'Інгредієнти', path: adminIngredientsRoute, icon: <InventoryIcon /> },
+  { label: 'Напівфабрикати', path: adminSemiFinishedProductsRoute, icon: <FactoryIcon /> },
   { label: 'Меню', path: adminMenusRoute, icon: <MenuBookIcon /> },
   { label: 'Страви', path: adminDishesRoute, icon: <RestaurantIcon /> },
   { label: 'Персонал', path: adminStaffRoute, icon: <PeopleIcon /> },

@@ -8,6 +8,7 @@ import FinancialReports from './Admin/FinancialReports/FinancialReports.tsx';
 import Ingredients from './Admin/Ingredients/Ingredients.tsx';
 import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
 import Payroll from './Admin/Payroll/Payroll.tsx';
+import SemiFinishedProducts from './Admin/SemiFinishedProducts/SemiFinishedProducts.tsx';
 import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
 import TableManagement from './Admin/TableManagement/TableManagement.tsx';
 import Home from './Home/Home';
@@ -40,6 +41,7 @@ const AuthenticatedApp = () => {
           <Route path="tables" element={ <TableManagement /> } />
           <Route path="expenses" element={ <Expenses /> } />
           <Route path="ingredients" element={ <Ingredients /> } />
+          <Route path="semi-finished-products" element={ <SemiFinishedProducts /> } />
           <Route path="payroll" element={ <Payroll /> } />
           <Route path="financial-reports" element={ <FinancialReports /> } />
           <Route path="ai-analytics" element={ <AIAnalytics /> } />
