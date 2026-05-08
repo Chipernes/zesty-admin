@@ -1,4 +1,4 @@
-import { AccessTime as TimeIcon } from '@mui/icons-material';
+import { AccessTime as TimeIcon, Person as PersonIcon } from '@mui/icons-material';
 import { Box, Typography, Button, Chip } from '@mui/material';
 import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
 import { getTimeSinceOrdered, getActionLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
@@ -66,7 +66,7 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         />
       </Box>
 
-      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
+      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
         <TimeIcon
           sx={
             {
@@ -87,6 +87,23 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
           { timeSince }
         </Typography>
       </Box>
+
+      {
+        orderDish.staff && orderDish.status !== OrderDishStatus.PENDING && (
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
+            <PersonIcon sx={ { fontSize: 16, color: '#16a34a' } } />
+            <Typography variant="body2" sx={ { color: '#16a34a', fontWeight: 500 } }>
+              { orderDish.staff.firstName } { orderDish.staff.lastName }
+            </Typography>
+          </Box>
+        )
+      }
+
+      {
+        (!orderDish.staff || orderDish.status === OrderDishStatus.PENDING) && (
+          <Box sx={ { mb: 2 } } />
+        )
+      }
 
       {
         actionLabel && (
