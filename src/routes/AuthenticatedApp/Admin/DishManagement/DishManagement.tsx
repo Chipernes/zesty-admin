@@ -353,6 +353,36 @@ const DishManagement = () => {
                 required
               />
             </Grid>
+            <Grid size={ { xs: 12 } }>
+              <TextField
+                fullWidth
+                label="URL фото"
+                value={ formData.photo }
+                onChange={ (e) => setFormData({ ...formData, photo: e.target.value }) }
+                placeholder="https://example.com/image.jpg"
+              />
+              {
+                formData.photo && (
+                  <Box sx={ { mt: 1, display: 'flex', justifyContent: 'center' } }>
+                    <Box
+                      component="img"
+                      src={ formData.photo }
+                      alt="Прев'ю фото"
+                      sx={
+                        {
+                          maxWidth: 200,
+                          maxHeight: 150,
+                          objectFit: 'cover',
+                          borderRadius: 1,
+                          border: '1px solid #e2e8f0',
+                        }
+                      }
+                      onError={ (e) => { (e.target as HTMLImageElement).style.display = 'none'; } }
+                    />
+                  </Box>
+                )
+              }
+            </Grid>
 
             <Grid size={ { xs: 12 } }>
               <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, mt: 2 } }>

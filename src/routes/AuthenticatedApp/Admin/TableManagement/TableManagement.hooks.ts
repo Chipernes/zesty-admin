@@ -18,16 +18,18 @@ export const useTableManagementFilters = (
   statusFilter: TableStatus | 'ALL',
 ) => {
   const filteredTables = useMemo(() => {
-    return tables.filter((table) => {
-      const matchesSearch = searchTerm === ''
-        || table.number.toString().includes(searchTerm)
-        || (table.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+    return tables
+      .filter((table) => {
+        const matchesSearch = searchTerm === ''
+          || table.number.toString().includes(searchTerm)
+          || (table.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
 
-      const matchesSection = sectionFilter === 'ALL' || table.section === sectionFilter;
-      const matchesStatus = statusFilter === 'ALL' || table.status === statusFilter;
+        const matchesSection = sectionFilter === 'ALL' || table.section === sectionFilter;
+        const matchesStatus = statusFilter === 'ALL' || table.status === statusFilter;
 
-      return matchesSearch && matchesSection && matchesStatus;
-    });
+        return matchesSearch && matchesSection && matchesStatus;
+      })
+      .sort((a, b) => a.number - b.number);
   }, [tables, searchTerm, sectionFilter, statusFilter]);
 
   return { filteredTables };
