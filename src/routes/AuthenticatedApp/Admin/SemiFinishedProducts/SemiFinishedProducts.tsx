@@ -66,6 +66,19 @@ const getStockStatus = (stock: number) => {
   return { label: 'В наявності', color: 'success' as const };
 };
 
+const getExpiryStatus = (productionDate: string | null | undefined, shelfLifeHours: number | null | undefined) => {
+  if (!productionDate || !shelfLifeHours) return null;
+  const production = new Date(productionDate);
+  const expiryDate = new Date(production.getTime() + shelfLifeHours * 60 * 60 * 1000);
+  const now = new Date();
+  const hoursUntilExpiry = Math.ceil((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60));
+
+  if (hoursUntilExpiry < 0) return { label: 'Прострочено', color: 'error' as const };
+  if (hoursUntilExpiry <= 24) return { label: `${hoursUntilExpiry} год`, color: 'warning' as const };
+  const daysUntilExpiry = Math.ceil(hoursUntilExpiry / 24);
+  return { label: `${daysUntilExpiry} дн`, color: 'default' as const };
+};
+
 const stockFilterOptions = [
   { value: 'ALL', label: 'Всі' },
   { value: 'LOW', label: 'Закінчуються' },
@@ -120,6 +133,8 @@ const SemiFinishedProducts = () => {
     stock: 0,
     outputQuantity: 1,
     storageConditions: '',
+    productionDate: '',
+    shelfLifeHours: 0,
   });
 
   const [recipeRows, setRecipeRows] = useState<RecipeRow[]>([]);
@@ -134,6 +149,8 @@ const SemiFinishedProducts = () => {
           stock: selectedProduct.stock,
           outputQuantity: selectedProduct.outputQuantity || 1,
           storageConditions: selectedProduct.storageConditions || '',
+          productionDate: selectedProduct.productionDate || '',
+          shelfLifeHours: selectedProduct.shelfLifeHours || 0,
         });
         const existingRecipe = selectedProduct.recipe?.map((r) => ({
           ingredientId: typeof r.ingredient === 'string' ? r.ingredient : r.ingredient.toString(),
@@ -148,6 +165,8 @@ const SemiFinishedProducts = () => {
           stock: 0,
           outputQuantity: 1,
           storageConditions: '',
+          productionDate: '',
+          shelfLifeHours: 0,
         });
         setRecipeRows([{ ingredientId: '', quantity: 0 }]);
       }
@@ -206,6 +225,16 @@ const SemiFinishedProducts = () => {
       minWidth: 120,
       format: (_, row) => {
         const status = getStockStatus(row.stock);
+        return <Chip label={ status.label } color={ status.color } size="small" />;
+      },
+    },
+    {
+      id: 'expiryStatus',
+      label: 'Термін',
+      minWidth: 100,
+      format: (_, row) => {
+        const status = getExpiryStatus(row.productionDate, row.shelfLifeHours);
+        if (!status) return '-';
         return <Chip label={ status.label } color={ status.color } size="small" />;
       },
     },
@@ -373,6 +402,26 @@ const SemiFinishedProducts = () => {
                 label="Умови зберігання"
                 value={ formData.storageConditions }
                 onChange={ (e) => setFormData({ ...formData, storageConditions: e.target.value }) }
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Дата виробництва"
+                type="date"
+                value={ formData.productionDate }
+                onChange={ (e) => setFormData({ ...formData, productionDate: e.target.value }) }
+                slotProps={ { inputLabel: { shrink: true } } }
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Термін зберігання (годин)"
+                type="number"
+                value={ formData.shelfLifeHours }
+                onChange={ (e) => setFormData({ ...formData, shelfLifeHours: Number(e.target.value) }) }
+                slotProps={ { htmlInput: { min: 0 } } }
               />
             </Grid>
 

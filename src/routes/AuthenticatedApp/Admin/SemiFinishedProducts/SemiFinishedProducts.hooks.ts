@@ -122,6 +122,8 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
         stock: Number(values.stock) || 0,
         outputQuantity: Number(values.outputQuantity) || 1,
         storageConditions: (values.storageConditions as string) || undefined,
+        productionDate: (values.productionDate as string) || undefined,
+        shelfLifeHours: Number(values.shelfLifeHours) || undefined,
         recipe: recipeInput?.filter((r) => r.ingredient && r.quantity > 0) || [],
       };
 
