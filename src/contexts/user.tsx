@@ -123,12 +123,18 @@ export const useCurrentUserState = () => {
   }
   const {
     currentUserData: { currentUser, loading },
+    setCurrentUserData,
     refreshUser,
   } = context;
+
+  const clearUser = useCallback(() => {
+    setCurrentUserData({ currentUser: null, loading: false });
+  }, [setCurrentUserData]);
 
   return {
     user: currentUser,
     userLoading: !!loading,
     refreshUser,
+    clearUser,
   };
 };
