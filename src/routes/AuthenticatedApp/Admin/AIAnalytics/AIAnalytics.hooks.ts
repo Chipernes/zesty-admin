@@ -1,10 +1,9 @@
 import { useLazyQuery, useQuery } from '@apollo/client';
 import { useState, useCallback } from 'react';
-import { ASK_AI } from '../../../../basics/graphql/queries/aiAnalytics/askAI';
-import { GET_AI_ANALYSIS } from '../../../../basics/graphql/queries/aiAnalytics/getAIAnalysis';
+import { ASK_AI, GET_AI_ANALYSIS } from '../../../../basics/graphql/queries/aiAnalytics';
 import type {
-  AIAnalysisResult,
-  AIChatResponse,
+  AiAnalysisResult,
+  AiChatResponse,
   DishProfitability,
 } from '../../../../generated/zesty.types';
 
@@ -18,7 +17,7 @@ type ChatMessage = {
 };
 
 export const useAIAnalytics = () => {
-  const { data, loading, error, refetch } = useQuery<{ getAIAnalysis: AIAnalysisResult }>(
+  const { data, loading, error, refetch } = useQuery<{ getAIAnalysis: AiAnalysisResult }>(
     GET_AI_ANALYSIS,
     { fetchPolicy: 'cache-and-network' },
   );
@@ -37,7 +36,7 @@ export const useAIChat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [aiStatus, setAIStatus] = useState<AIStatus>('ready');
   const [rateLimitReset, setRateLimitReset] = useState<Date | null>(null);
-  const [askAI, { loading }] = useLazyQuery<{ askAI: AIChatResponse }>(ASK_AI);
+  const [askAI, { loading }] = useLazyQuery<{ askAI: AiChatResponse }>(ASK_AI);
 
   const sendMessage = useCallback(async (question: string) => {
     const userMessage: ChatMessage = {

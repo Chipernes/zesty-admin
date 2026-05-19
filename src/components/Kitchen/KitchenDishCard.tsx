@@ -1,19 +1,7 @@
-import {
-  Edit as EditIcon,
-  AccessTime as TimeIcon,
-  TableRestaurant as TableIcon,
-  Person as PersonIcon,
-} from '@mui/icons-material';
-import {
-  Box,
-  Typography,
-  Button,
-  Chip,
-  IconButton,
-  Tooltip,
-} from '@mui/material';
+import { AccessTime as TimeIcon, Person as PersonIcon } from '@mui/icons-material';
+import { Box, Typography, Button, Chip } from '@mui/material';
 import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
-import { getTimeSinceOrdered, getActionLabel, getSectionLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
+import { getTimeSinceOrdered, getActionLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
 
 type KitchenDishCardProps = {
   orderDish: OrderDish;
@@ -26,8 +14,13 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
   const timeSince = getTimeSinceOrdered(orderDish.created);
   const isUrgent = new Date().getTime() - new Date(orderDish.created).getTime() > 15 * 60000;
 
-  const table = orderDish.order?.table;
-  const cook = orderDish.staff;
+  const handleActionClick = () => {
+    if (orderDish.status === OrderDishStatus.PENDING) {
+      onOpenAssignCook(orderDish);
+    } else {
+      onAdvanceStatus(orderDish._id, orderDish.status);
+    }
+  };
 
   return (
     <Box
@@ -73,60 +66,7 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         />
       </Box>
 
-      {
-        table && (
-          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
-            <TableIcon sx={ { fontSize: 16, color: '#94a3b8' } } />
-            <Typography variant="body2" sx={ { color: '#64748b' } }>
-              Стіл #{ table.number } — { table.name }
-            </Typography>
-            <Chip
-              label={ getSectionLabel(table.section) }
-              size="small"
-              sx={
-                {
-                  ml: 0.5,
-                  height: 20,
-                  fontSize: '0.65rem',
-                  fontWeight: 600,
-                  backgroundColor: '#f1f5f9',
-                  color: '#475569',
-                }
-              }
-            />
-          </Box>
-        )
-      }
-
       <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
-        <PersonIcon sx={ { fontSize: 16, color: '#94a3b8' } } />
-        <Typography
-          variant="body2"
-          sx={ { color: cook ? '#475569' : '#94a3b8' } }
-        >
-          { cook ? `${cook.firstName} ${cook.lastName}` : 'Не призначено' }
-        </Typography>
-        <Tooltip title="Призначити кухаря">
-          <IconButton
-            size="small"
-            onClick={ () => onOpenAssignCook(orderDish) }
-            sx={
-              {
-                ml: 0.5,
-                color: '#94a3b8',
-                '&:hover': {
-                  color: '#16a34a',
-                  backgroundColor: '#f0fdf4',
-                },
-              }
-            }
-          >
-            <EditIcon sx={ { fontSize: 14 } } />
-          </IconButton>
-        </Tooltip>
-      </Box>
-
-      <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
         <TimeIcon
           sx={
             {
@@ -149,12 +89,29 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
       </Box>
 
       {
+        orderDish.staff && orderDish.status !== OrderDishStatus.PENDING && (
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
+            <PersonIcon sx={ { fontSize: 16, color: '#16a34a' } } />
+            <Typography variant="body2" sx={ { color: '#16a34a', fontWeight: 500 } }>
+              { orderDish.staff.firstName } { orderDish.staff.lastName }
+            </Typography>
+          </Box>
+        )
+      }
+
+      {
+        (!orderDish.staff || orderDish.status === OrderDishStatus.PENDING) && (
+          <Box sx={ { mb: 2 } } />
+        )
+      }
+
+      {
         actionLabel && (
           <Button
             variant="contained"
             size="small"
             fullWidth
-            onClick={ () => onAdvanceStatus(orderDish._id, orderDish.status) }
+            onClick={ handleActionClick }
             sx={
               {
                 fontWeight: 600,

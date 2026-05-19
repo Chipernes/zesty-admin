@@ -55,8 +55,13 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
     }
 
     try {
-      const { userId } = JSON.parse(storedUser);
-      if (!userId) throw new Error('Invalid user data in sessionStorage');
+      const parsedUser = JSON.parse(storedUser);
+      const { userId } = parsedUser;
+      if (!userId) {
+        setCurrentUserData({ currentUser: null, loading: false });
+        logout();
+        return;
+      }
 
       const { data } = await queryGetUserById({ variables: { id: userId } });
       const user = data?.findOneUser;
@@ -64,11 +69,22 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
       if (user) {
         setCurrentUserData({ currentUser: user, loading: false });
       } else {
+        setCurrentUserData({
+          currentUser: { ...parsedUser, login: parsedUser.login || 'user' },
+          loading: false,
+        });
+      }
+    } catch {
+      const storedUserFallback = sessionStorage.getItem('user');
+      if (storedUserFallback) {
+        const parsedUser = JSON.parse(storedUserFallback);
+        setCurrentUserData({
+          currentUser: { ...parsedUser, login: parsedUser.login || 'user' },
+          loading: false,
+        });
+      } else {
         setCurrentUserData({ currentUser: null, loading: false });
       }
-    } catch (error) {
-      setCurrentUserData({ currentUser: null, loading: false });
-      logout();
     }
   }, [queryGetUserById]);
 
@@ -107,12 +123,18 @@ export const useCurrentUserState = () => {
   }
   const {
     currentUserData: { currentUser, loading },
+    setCurrentUserData,
     refreshUser,
   } = context;
+
+  const clearUser = useCallback(() => {
+    setCurrentUserData({ currentUser: null, loading: false });
+  }, [setCurrentUserData]);
 
   return {
     user: currentUser,
     userLoading: !!loading,
     refreshUser,
+    clearUser,
   };
 };

@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useAssignOrderDishCookMutation } from '../../../basics/graphql/mutations/kitchen/assignOrderDishCook.ts';
 import { useUpdateOrderDishStatusMutation } from '../../../basics/graphql/mutations/kitchen/updateOrderDishStatus.ts';
+import { useCheckDishAvailability } from '../../../basics/graphql/queries/dishIngredients/checkDishAvailability.ts';
 import useGetAllStaff from '../../../basics/graphql/queries/kitchen/getAllStaff.ts';
 import useGetKitchenOrderDishes from '../../../basics/graphql/queries/kitchen/getKitchenOrderDishes.ts';
-import { OrderDish, OrderDishStatus, StaffPosition, StaffStatus, TableSection } from '../../../generated/zesty.types.ts';
+import { OrderDish, OrderDishStatus, StaffPosition, StaffStatus, TableSection, MissingItem } from '../../../generated/zesty.types.ts';
 import { KanbanColumn } from './Kitchen.types.ts';
 import { groupByStatus, getNextStatus } from './Kitchen.utils.ts';
 
@@ -49,21 +50,25 @@ const useKitchenHandlers = (refetch: () => void) => {
   const [assignCookModalDish, setAssignCookModalDish] = useState<OrderDish | null>(null);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
+  const [missingItemsDialogOpen, setMissingItemsDialogOpen] = useState(false);
+  const [currentMissingItems, setCurrentMissingItems] = useState<MissingItem[]>([]);
+  const [pendingCookAction, setPendingCookAction] = useState<{ dishId: string; cookId: string } | null>(null);
 
   const [executeUpdateStatus] = useUpdateOrderDishStatusMutation();
   const [executeAssignCook] = useAssignOrderDishCookMutation();
+  const { check: checkAvailability } = useCheckDishAvailability();
 
   const handleAdvanceStatus = useCallback(async (dishId: string, currentStatus: OrderDishStatus) => {
+    if (currentStatus === OrderDishStatus.PENDING) {
+      return;
+    }
+
     const nextStatus = getNextStatus(currentStatus);
     if (!nextStatus) return;
 
     const result = await executeUpdateStatus(dishId, nextStatus);
     if (result) {
-      setSnackbarMessage(
-        nextStatus === OrderDishStatus.COOKING
-          ? 'Страву взято в роботу'
-          : 'Страву позначено як готову',
-      );
+      setSnackbarMessage('Страву позначено як готову');
       setSnackbarOpen(true);
       await refetch();
     } else {
@@ -72,18 +77,51 @@ const useKitchenHandlers = (refetch: () => void) => {
     }
   }, [executeUpdateStatus, refetch]);
 
-  const handleAssignCook = useCallback(async (dishId: string, cookId: string) => {
-    const result = await executeAssignCook(dishId, cookId);
-    if (result) {
-      setSnackbarMessage('Кухаря призначено');
+  const proceedWithCooking = useCallback(async (dishId: string, cookId: string) => {
+    const assignResult = await executeAssignCook(dishId, cookId);
+    if (!assignResult) {
+      setSnackbarMessage('Помилка при призначенні кухаря');
+      setSnackbarOpen(true);
+      return;
+    }
+
+    const statusResult = await executeUpdateStatus(dishId, OrderDishStatus.COOKING);
+    if (statusResult) {
+      setSnackbarMessage('Страву взято в роботу');
       setSnackbarOpen(true);
       setAssignCookModalDish(null);
       await refetch();
     } else {
-      setSnackbarMessage('Помилка при призначенні кухаря');
+      setSnackbarMessage('Помилка при оновленні статусу');
       setSnackbarOpen(true);
     }
-  }, [executeAssignCook, refetch]);
+  }, [executeAssignCook, executeUpdateStatus, refetch]);
+
+  const handleStartCookingWithCook = useCallback(async (orderDishId: string, cookId: string, dishId: string, quantity: number) => {
+    const availability = await checkAvailability(dishId, quantity);
+
+    if (availability && !availability.isAvailable && availability.missingItems.length > 0) {
+      setCurrentMissingItems(availability.missingItems);
+      setPendingCookAction({ dishId: orderDishId, cookId });
+      setMissingItemsDialogOpen(true);
+      return;
+    }
+
+    await proceedWithCooking(orderDishId, cookId);
+  }, [checkAvailability, proceedWithCooking]);
+
+  const handleCloseMissingItemsDialog = useCallback(() => {
+    setMissingItemsDialogOpen(false);
+    setCurrentMissingItems([]);
+    setPendingCookAction(null);
+  }, []);
+
+  const handleProceedAnyway = useCallback(async () => {
+    if (pendingCookAction) {
+      await proceedWithCooking(pendingCookAction.dishId, pendingCookAction.cookId);
+    }
+    handleCloseMissingItemsDialog();
+  }, [pendingCookAction, proceedWithCooking, handleCloseMissingItemsDialog]);
 
   const handleOpenAssignCookModal = useCallback((dish: OrderDish) => {
     setAssignCookModalDish(dish);
@@ -98,10 +136,14 @@ const useKitchenHandlers = (refetch: () => void) => {
     snackbarOpen,
     setSnackbarOpen,
     snackbarMessage,
+    missingItemsDialogOpen,
+    currentMissingItems,
     handleAdvanceStatus,
-    handleAssignCook,
+    handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,
+    handleCloseMissingItemsDialog,
+    handleProceedAnyway,
   };
 };
 

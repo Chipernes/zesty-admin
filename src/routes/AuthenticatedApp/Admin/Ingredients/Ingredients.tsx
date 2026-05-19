@@ -44,6 +44,17 @@ const getStockStatus = (stock: number, minStockLevel: number) => {
   return { label: 'В наявності', color: 'success' as const };
 };
 
+const getExpiryStatus = (expiryDate: string | null | undefined) => {
+  if (!expiryDate) return null;
+  const expiry = new Date(expiryDate);
+  const now = new Date();
+  const daysUntilExpiry = Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (daysUntilExpiry < 0) return { label: 'Прострочено', color: 'error' as const };
+  if (daysUntilExpiry <= 7) return { label: `${daysUntilExpiry} дн`, color: 'warning' as const };
+  return { label: `${daysUntilExpiry} дн`, color: 'default' as const };
+};
+
 const columns: Column<Ingredient>[] = [
   { id: 'title', label: 'Назва', minWidth: 180 },
   {
@@ -79,6 +90,16 @@ const columns: Column<Ingredient>[] = [
     minWidth: 80,
     format: (value) => (value ? <Chip label="Так" color="warning" size="small" /> : '-'),
   },
+  {
+    id: 'expiryDate',
+    label: 'Термін',
+    minWidth: 100,
+    format: (value) => {
+      const status = getExpiryStatus(value as string);
+      if (!status) return '-';
+      return <Chip label={ status.label } color={ status.color } size="small" />;
+    },
+  },
 ];
 
 const formFields: FormField[] = [
@@ -103,6 +124,11 @@ const formFields: FormField[] = [
       { value: 'true', label: 'Так' },
     ],
   },
+  { name: 'receivedDate', label: 'Дата отримання', type: 'date' },
+  { name: 'expiryDate', label: 'Термін придатності', type: 'date' },
+  { name: 'storageConditions', label: 'Умови зберігання', type: 'text' },
+  { name: 'supplier', label: 'Постачальник', type: 'text' },
+  { name: 'batchNote', label: 'Примітки партії', type: 'textarea' },
   { name: 'photo', label: 'URL фото (опціонально)', type: 'text' },
 ];
 
@@ -159,6 +185,11 @@ const Ingredients = () => {
       costPerUnit: selectedIngredient.costPerUnit || 0,
       isAllergic: String(selectedIngredient.isAllergic),
       photo: selectedIngredient.photo || '',
+      receivedDate: selectedIngredient.receivedDate || '',
+      expiryDate: selectedIngredient.expiryDate || '',
+      storageConditions: selectedIngredient.storageConditions || '',
+      supplier: selectedIngredient.supplier || '',
+      batchNote: selectedIngredient.batchNote || '',
     }
     : {
       title: '',
@@ -168,6 +199,11 @@ const Ingredients = () => {
       costPerUnit: 0,
       isAllergic: 'false',
       photo: '',
+      receivedDate: '',
+      expiryDate: '',
+      storageConditions: '',
+      supplier: '',
+      batchNote: '',
     };
 
   return (

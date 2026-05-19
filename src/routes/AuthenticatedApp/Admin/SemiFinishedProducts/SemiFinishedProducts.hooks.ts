@@ -7,16 +7,24 @@ import { useProduceSemiFinishedProductMutation }
   from '../../../../basics/graphql/mutations/semiFinishedProducts/produceSemiFinishedProduct.ts';
 import { useUpdateSemiFinishedProductMutation }
   from '../../../../basics/graphql/mutations/semiFinishedProducts/updateSemiFinishedProduct.ts';
+import useGetAllIngredients
+  from '../../../../basics/graphql/queries/ingredients/getAllIngredients.ts';
 import useGetAllSemiFinishedProducts
   from '../../../../basics/graphql/queries/semiFinishedProducts/getAllSemiFinishedProducts.ts';
-import { SemiFinishedProduct, IngredientUnit } from '../../../../generated/zesty.types.ts';
+import {
+  SemiFinishedProduct,
+  IngredientUnit,
+  RecipeItemInput,
+} from '../../../../generated/zesty.types.ts';
 
 export const useSemiFinishedProductsData = () => {
   const { data: products, loading, error, refetch } = useGetAllSemiFinishedProducts();
+  const { data: ingredients, loading: ingredientsLoading } = useGetAllIngredients();
 
   return {
     products,
-    loading,
+    ingredients,
+    loading: loading || ingredientsLoading,
     error,
     refetch,
   };
@@ -105,6 +113,8 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
 
   const handleSubmit = useCallback(
     async (values: Record<string, unknown>) => {
+      const recipeInput = values.recipe as RecipeItemInput[] | undefined;
+
       const input = {
         title: values.title as string,
         description: (values.description as string) || undefined,
@@ -112,7 +122,9 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
         stock: Number(values.stock) || 0,
         outputQuantity: Number(values.outputQuantity) || 1,
         storageConditions: (values.storageConditions as string) || undefined,
-        photo: (values.photo as string) || undefined,
+        productionDate: (values.productionDate as string) || undefined,
+        shelfLifeHours: Number(values.shelfLifeHours) || undefined,
+        recipe: recipeInput?.filter((r) => r.ingredient && r.quantity > 0) || [],
       };
 
       if (selectedProduct) {

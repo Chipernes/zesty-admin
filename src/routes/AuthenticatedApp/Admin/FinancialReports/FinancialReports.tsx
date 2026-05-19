@@ -53,7 +53,6 @@ const FinancialReports = () => {
     <Box>
       <AdminPageHeader title="Фінансові звіти" />
 
-      { /* Period Selector */ }
       <Paper sx={ { p: 2, mb: 3 } }>
         <Grid container spacing={ 2 } alignItems="center">
           <Grid size={ { xs: 12, sm: 4 } }>
@@ -101,7 +100,6 @@ const FinancialReports = () => {
           </Box>
         ) : (
           <>
-            { /* KPI Cards */ }
             <Grid container spacing={ 3 } sx={ { mb: 4 } }>
               <Grid size={ { xs: 12, sm: 6, md: 3 } }>
                 <AdminStatsCard
@@ -137,7 +135,6 @@ const FinancialReports = () => {
               </Grid>
             </Grid>
 
-            { /* Additional Stats */ }
             <Grid container spacing={ 3 } sx={ { mb: 4 } }>
               <Grid size={ { xs: 12, sm: 6, md: 3 } }>
                 <Paper sx={ { p: 2, textAlign: 'center' } }>
@@ -181,7 +178,6 @@ const FinancialReports = () => {
               </Grid>
             </Grid>
 
-            { /* Charts Row 1 */ }
             <Grid container spacing={ 3 } sx={ { mb: 3 } }>
               <Grid size={ { xs: 12, md: 6 } }>
                 <Paper sx={ { p: 3 } }>
@@ -241,7 +237,6 @@ const FinancialReports = () => {
               </Grid>
             </Grid>
 
-            { /* Charts Row 2 */ }
             <Grid container spacing={ 3 }>
               <Grid size={ { xs: 12 } }>
                 <Paper sx={ { p: 3 } }>

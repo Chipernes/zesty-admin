@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useCurrentUserState } from '../../../../contexts/user.tsx';
 import AdminSidebar from './AdminSidebar.tsx';
@@ -6,7 +7,15 @@ import AdminSidebar from './AdminSidebar.tsx';
 const drawerWidth = 260;
 
 const AdminLayout = () => {
-  const { user } = useCurrentUserState();
+  const { user, userLoading } = useCurrentUserState();
+
+  if (userLoading) {
+    return (
+      <Box sx={ { display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' } }>
+        <CircularProgress sx={ { color: '#16a34a' } } />
+      </Box>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" replace />;

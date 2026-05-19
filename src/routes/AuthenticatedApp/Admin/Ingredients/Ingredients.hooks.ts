@@ -100,6 +100,11 @@ export const useIngredientsHandlers = (refetch: () => void) => {
         costPerUnit: Number(values.costPerUnit) || 0,
         isAllergic: values.isAllergic === 'true',
         photo: (values.photo as string) || undefined,
+        receivedDate: (values.receivedDate as string) || undefined,
+        expiryDate: (values.expiryDate as string) || undefined,
+        storageConditions: (values.storageConditions as string) || undefined,
+        supplier: (values.supplier as string) || undefined,
+        batchNote: (values.batchNote as string) || undefined,
       };
 
       if (selectedIngredient) {

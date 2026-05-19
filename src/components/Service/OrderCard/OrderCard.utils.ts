@@ -18,13 +18,13 @@ export const getStatusColor = (status: OrderStatus): 'default' | 'primary' | 'su
 export const getStatusLabel = (status: OrderStatus): string => {
   switch (status) {
     case OrderStatus.OPEN:
-      return 'Open';
+      return 'Відкрито';
     case OrderStatus.IN_PROGRESS:
-      return 'In Progress';
+      return 'В процесі';
     case OrderStatus.COMPLETED:
-      return 'Completed';
+      return 'Завершено';
     case OrderStatus.CANCELLED:
-      return 'Cancelled';
+      return 'Скасовано';
     default:
       return status;
   }
@@ -32,7 +32,7 @@ export const getStatusLabel = (status: OrderStatus): string => {
 
 export const formatDate = (dateString: string) => {
   const date = new Date(dateString);
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString('uk-UA', {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',

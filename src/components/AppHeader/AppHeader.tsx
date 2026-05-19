@@ -36,7 +36,7 @@ const AppHeader = () => {
   const [filteredPages, setFilteredPages] = useState<PagesType[]>([]);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useCurrentUserState();
+  const { user, clearUser } = useCurrentUserState();
 
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElNav(event.currentTarget);
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElUser(event.currentTarget);
@@ -44,6 +44,7 @@ const AppHeader = () => {
   const handleCloseUserMenu = () => setAnchorElUser(null);
 
   const handleLogout = () => {
+    clearUser();
     logout();
   };
 
@@ -73,6 +74,7 @@ const AppHeader = () => {
         {
           backgroundColor: '#ffffff',
           borderBottom: '1px solid #e2e8f0',
+          zIndex: (theme) => theme.zIndex.drawer + 1,
         }
       }
     >

@@ -34,7 +34,7 @@ export const getDishStatusColor = (status: OrderDishStatus): 'default' | 'primar
 
 export const formatDate = (dateString: string) => {
   const date = new Date(dateString);
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString('uk-UA', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

@@ -118,7 +118,7 @@ export const AIChat = ({
   };
 
   return (
-    <Card sx={ { height: '100%', display: 'flex', flexDirection: 'column' } }>
+    <Card sx={ { height: '100%', maxHeight: 600, display: 'flex', flexDirection: 'column' } }>
       <CardContent sx={ { pb: 1 } }>
         <Box sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
           <Typography variant="h6" sx={ { display: 'flex', alignItems: 'center', gap: 1 } }>
@@ -160,7 +160,9 @@ export const AIChat = ({
       <Box
         sx={
           {
-            height: 350,
+            flex: 1,
+            minHeight: 200,
+            maxHeight: 400,
             overflow: 'auto',
             px: 2,
             py: 1,

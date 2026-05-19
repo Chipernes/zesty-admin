@@ -1,24 +1,35 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CloseIcon from '@mui/icons-material/Close';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import PendingActionsIcon from '@mui/icons-material/PendingActions';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
+import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import { useState, useEffect, useMemo } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
   AdminFilterBar,
-  AdminFormModal,
   AdminPageHeader,
   AdminStatsCard,
   Column,
-  FormField,
 } from '../../../../components/Admin/common';
-import { SalaryPayment, PaymentStatus, Staff } from '../../../../generated/zesty.types.ts';
+import { SalaryPayment, PaymentStatus, Staff, SalaryType } from '../../../../generated/zesty.types.ts';
 import {
   usePayrollData,
   usePayrollFilters,
@@ -35,6 +46,12 @@ const statusColors: Record<PaymentStatus, 'warning' | 'success' | 'error'> = {
   [PaymentStatus.PENDING]: 'warning',
   [PaymentStatus.PAID]: 'success',
   [PaymentStatus.CANCELLED]: 'error',
+};
+
+const salaryTypeLabels: Record<SalaryType, string> = {
+  [SalaryType.HOURLY]: 'Погодинна',
+  [SalaryType.MONTHLY]: 'Місячна',
+  [SalaryType.SHIFT_BASED]: 'За зміну',
 };
 
 const Payroll = () => {
@@ -157,24 +174,6 @@ const Payroll = () => {
     label: `${s.firstName} ${s.lastName}`,
   }));
 
-  const formFields: FormField[] = [
-    {
-      name: 'staff',
-      label: 'Співробітник',
-      type: 'select',
-      required: true,
-      options: staffOptions,
-    },
-    { name: 'baseAmount', label: 'Базова сума (грн)', type: 'number', required: true },
-    { name: 'bonuses', label: 'Бонуси (грн)', type: 'number' },
-    { name: 'deductions', label: 'Утримання (грн)', type: 'number' },
-    { name: 'periodStart', label: 'Початок періоду', type: 'date', required: true },
-    { name: 'periodEnd', label: 'Кінець періоду', type: 'date', required: true },
-    { name: 'hoursWorked', label: 'Відпрацьовано годин', type: 'number' },
-    { name: 'shiftsWorked', label: 'Відпрацьовано змін', type: 'number' },
-    { name: 'notes', label: 'Примітки', type: 'textarea' },
-  ];
-
   const statusFilterOptions = [
     { value: 'ALL', label: 'Всі статуси' },
     ...Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
@@ -185,6 +184,83 @@ const Payroll = () => {
     ...staffOptions,
   ];
 
+  const [formData, setFormData] = useState({
+    staffId: '',
+    baseAmount: 0,
+    bonuses: 0,
+    deductions: 0,
+    periodStart: '',
+    periodEnd: '',
+    hoursWorked: 0,
+    shiftsWorked: 0,
+    notes: '',
+  });
+
+  const selectedStaff = useMemo(() => {
+    return staff.find((s) => s._id === formData.staffId);
+  }, [staff, formData.staffId]);
+
+  useEffect(() => {
+    if (isFormOpen) {
+      if (selectedPayment) {
+        setFormData({
+          staffId: (selectedPayment.staff as Staff)?._id || '',
+          baseAmount: selectedPayment.baseAmount,
+          bonuses: selectedPayment.bonuses || 0,
+          deductions: selectedPayment.deductions || 0,
+          periodStart: new Date(selectedPayment.periodStart).toISOString().split('T')[0],
+          periodEnd: new Date(selectedPayment.periodEnd).toISOString().split('T')[0],
+          hoursWorked: selectedPayment.hoursWorked || 0,
+          shiftsWorked: selectedPayment.shiftsWorked || 0,
+          notes: selectedPayment.notes || '',
+        });
+      } else {
+        setFormData({
+          staffId: '',
+          baseAmount: 0,
+          bonuses: 0,
+          deductions: 0,
+          periodStart: new Date().toISOString().split('T')[0],
+          periodEnd: new Date().toISOString().split('T')[0],
+          hoursWorked: 0,
+          shiftsWorked: 0,
+          notes: '',
+        });
+      }
+    }
+  }, [isFormOpen, selectedPayment]);
+
+  useEffect(() => {
+    if (selectedStaff?.baseSalary && selectedStaff.salaryType) {
+      let calculatedBase = 0;
+      if (selectedStaff.salaryType === SalaryType.HOURLY) {
+        calculatedBase = selectedStaff.baseSalary * formData.hoursWorked;
+      } else if (selectedStaff.salaryType === SalaryType.SHIFT_BASED) {
+        calculatedBase = selectedStaff.baseSalary * formData.shiftsWorked;
+      } else if (selectedStaff.salaryType === SalaryType.MONTHLY) {
+        calculatedBase = selectedStaff.baseSalary;
+      }
+      setFormData((prev) => ({ ...prev, baseAmount: calculatedBase }));
+    }
+  }, [selectedStaff, formData.hoursWorked, formData.shiftsWorked]);
+
+  const handleFormSubmit = () => {
+    const values = {
+      staff: formData.staffId,
+      baseAmount: formData.baseAmount,
+      bonuses: formData.bonuses,
+      deductions: formData.deductions,
+      periodStart: formData.periodStart,
+      periodEnd: formData.periodEnd,
+      hoursWorked: formData.hoursWorked || undefined,
+      shiftsWorked: formData.shiftsWorked || undefined,
+      notes: formData.notes,
+    };
+    handleSubmit(values);
+  };
+
+  const calculatedTotal = formData.baseAmount + formData.bonuses - formData.deductions;
+
   if (error) {
     return (
       <Box>
@@ -193,30 +269,6 @@ const Payroll = () => {
       </Box>
     );
   }
-
-  const initialValues = selectedPayment
-    ? {
-      staff: (selectedPayment.staff as Staff)?._id || '',
-      baseAmount: selectedPayment.baseAmount,
-      bonuses: selectedPayment.bonuses || 0,
-      deductions: selectedPayment.deductions || 0,
-      periodStart: new Date(selectedPayment.periodStart).toISOString().split('T')[0],
-      periodEnd: new Date(selectedPayment.periodEnd).toISOString().split('T')[0],
-      hoursWorked: selectedPayment.hoursWorked || '',
-      shiftsWorked: selectedPayment.shiftsWorked || '',
-      notes: selectedPayment.notes || '',
-    }
-    : {
-      staff: '',
-      baseAmount: 0,
-      bonuses: 0,
-      deductions: 0,
-      periodStart: new Date().toISOString().split('T')[0],
-      periodEnd: new Date().toISOString().split('T')[0],
-      hoursWorked: '',
-      shiftsWorked: '',
-      notes: '',
-    };
 
   return (
     <Box>
@@ -292,16 +344,198 @@ const Payroll = () => {
         }
       />
 
-      <AdminFormModal
-        open={ isFormOpen }
-        onClose={ handleCloseForm }
-        title={ selectedPayment ? 'Редагувати виплату' : 'Створити виплату' }
-        fields={ formFields }
-        initialValues={ initialValues }
-        onSubmit={ handleSubmit }
-        loading={ isSubmitting }
-        submitLabel={ selectedPayment ? 'Зберегти' : 'Створити' }
-      />
+      <Dialog open={ isFormOpen } onClose={ handleCloseForm } maxWidth="md" fullWidth>
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          { selectedPayment ? 'Редагувати виплату' : 'Створити виплату' }
+          <IconButton onClick={ handleCloseForm } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          <Grid container spacing={ 2 }>
+            <Grid size={ { xs: 12 } }>
+              <FormControl fullWidth required>
+                <InputLabel>Співробітник</InputLabel>
+                <Select
+                  value={ formData.staffId }
+                  label="Співробітник"
+                  onChange={ (e) => setFormData({ ...formData, staffId: e.target.value }) }
+                >
+                  {
+                    staff.map((s) => (
+                      <MenuItem key={ s._id } value={ s._id }>
+                        { s.firstName } { s.lastName }
+                        {
+                          s.salaryType && (
+                            <Chip
+                              label={ salaryTypeLabels[s.salaryType] }
+                              size="small"
+                              sx={ { ml: 1 } }
+                              color="info"
+                            />
+                          )
+                        }
+                      </MenuItem>
+                    ))
+                  }
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {
+              selectedStaff && (
+                <Grid size={ { xs: 12 } }>
+                  <Alert severity="info" sx={ { py: 0.5 } }>
+                    <Typography variant="body2">
+                      <strong>Тип зарплати:</strong>
+                      { ' ' }
+                      { selectedStaff.salaryType ? salaryTypeLabels[selectedStaff.salaryType] : 'Не вказано' }
+                      {
+                        selectedStaff.baseSalary && (
+                          <>
+                            { ' ' }| <strong>Ставка:</strong> { selectedStaff.baseSalary.toFixed(2) } грн
+                            {
+                              selectedStaff.salaryType === SalaryType.HOURLY
+                                ? '/год'
+                                : selectedStaff.salaryType === SalaryType.SHIFT_BASED
+                                  ? '/зміна'
+                                  : '/міс'
+                            }
+                          </>
+                        )
+                      }
+                    </Typography>
+                  </Alert>
+                </Grid>
+              )
+            }
+
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Початок періоду"
+                type="date"
+                value={ formData.periodStart }
+                onChange={ (e) => setFormData({ ...formData, periodStart: e.target.value }) }
+                required
+                slotProps={ { inputLabel: { shrink: true } } }
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Кінець періоду"
+                type="date"
+                value={ formData.periodEnd }
+                onChange={ (e) => setFormData({ ...formData, periodEnd: e.target.value }) }
+                required
+                slotProps={ { inputLabel: { shrink: true } } }
+              />
+            </Grid>
+
+            {
+              selectedStaff?.salaryType === SalaryType.HOURLY && (
+                <Grid size={ { xs: 12, sm: 6 } }>
+                  <TextField
+                    fullWidth
+                    label="Відпрацьовано годин"
+                    type="number"
+                    value={ formData.hoursWorked }
+                    onChange={ (e) => setFormData({ ...formData, hoursWorked: Number(e.target.value) }) }
+                    slotProps={ { htmlInput: { min: 0, step: 0.5 } } }
+                  />
+                </Grid>
+              )
+            }
+
+            {
+              selectedStaff?.salaryType === SalaryType.SHIFT_BASED && (
+                <Grid size={ { xs: 12, sm: 6 } }>
+                  <TextField
+                    fullWidth
+                    label="Відпрацьовано змін"
+                    type="number"
+                    value={ formData.shiftsWorked }
+                    onChange={ (e) => setFormData({ ...formData, shiftsWorked: Number(e.target.value) }) }
+                    slotProps={ { htmlInput: { min: 0 } } }
+                  />
+                </Grid>
+              )
+            }
+
+            <Grid size={ { xs: 12, sm: 4 } }>
+              <TextField
+                fullWidth
+                label="Базова сума (грн)"
+                type="number"
+                value={ formData.baseAmount }
+                onChange={ (e) => setFormData({ ...formData, baseAmount: Number(e.target.value) }) }
+                required
+                slotProps={ { htmlInput: { min: 0, step: 0.01 } } }
+                helperText={
+                  selectedStaff?.salaryType && selectedStaff?.salaryType !== SalaryType.MONTHLY
+                    ? 'Авторозрахунок за ставкою'
+                    : undefined
+                }
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 4 } }>
+              <TextField
+                fullWidth
+                label="Бонуси (грн)"
+                type="number"
+                value={ formData.bonuses }
+                onChange={ (e) => setFormData({ ...formData, bonuses: Number(e.target.value) }) }
+                slotProps={ { htmlInput: { min: 0, step: 0.01 } } }
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 4 } }>
+              <TextField
+                fullWidth
+                label="Утримання (грн)"
+                type="number"
+                value={ formData.deductions }
+                onChange={ (e) => setFormData({ ...formData, deductions: Number(e.target.value) }) }
+                slotProps={ { htmlInput: { min: 0, step: 0.01 } } }
+              />
+            </Grid>
+
+            <Grid size={ { xs: 12 } }>
+              <Box sx={ { p: 2, bgcolor: 'grey.100', borderRadius: 1 } }>
+                <Typography variant="subtitle1" fontWeight={ 600 }>
+                  Всього до виплати: { calculatedTotal.toFixed(2) } грн
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  { formData.baseAmount.toFixed(2) } (база)
+                  { formData.bonuses > 0 && ` + ${formData.bonuses.toFixed(2)} (бонуси)` }
+                  { formData.deductions > 0 && ` - ${formData.deductions.toFixed(2)} (утримання)` }
+                </Typography>
+              </Box>
+            </Grid>
+
+            <Grid size={ { xs: 12 } }>
+              <TextField
+                fullWidth
+                label="Примітки"
+                value={ formData.notes }
+                onChange={ (e) => setFormData({ ...formData, notes: e.target.value }) }
+                multiline
+                rows={ 2 }
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions sx={ { p: 2 } }>
+          <Button onClick={ handleCloseForm }>Скасувати</Button>
+          <Button
+            variant="contained"
+            onClick={ handleFormSubmit }
+            disabled={ isSubmitting || !formData.staffId || !formData.periodStart || !formData.periodEnd }
+          >
+            { isSubmitting ? 'Збереження...' : (selectedPayment ? 'Зберегти' : 'Створити') }
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <AdminDeleteDialog
         open={ isDeleteOpen }
