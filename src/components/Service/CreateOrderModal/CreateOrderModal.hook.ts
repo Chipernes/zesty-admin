@@ -6,7 +6,6 @@ import {
   Dish,
   DishStatus,
   OrderDishStatus,
-  OrderPaymentMethod,
   OrderStatus,
 } from '../../../generated/zesty.types.ts';
 import { SelectedDish } from './CreateOrderModal.types.ts';
@@ -14,7 +13,6 @@ import { SelectedDish } from './CreateOrderModal.types.ts';
 const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Function) => {
   const [selectedTable, setSelectedTable] = useState('');
   const [selectedStaff, setSelectedStaff] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<OrderPaymentMethod>(OrderPaymentMethod.CARD);
   const [selectedDishes, setSelectedDishes] = useState<SelectedDish[]>([]);
   const [currentDish, setCurrentDish] = useState('');
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -84,7 +82,6 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
   const handleClose = () => {
     setSelectedTable('');
     setSelectedStaff('');
-    setPaymentMethod(OrderPaymentMethod.CARD);
     setSelectedDishes([]);
     setCurrentDish('');
     setError('');
@@ -115,7 +112,6 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
         staff: selectedStaff,
         status: OrderStatus.OPEN,
         totalPrice: calculateTotalPrice(),
-        paymentMethod,
       });
 
       const createdOrderId = createdOrder?._id;
@@ -131,7 +127,6 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
           quantity: selected.quantity,
           price: selected.dish.price,
           status: OrderDishStatus.PENDING,
-          paymentMethod,
         })),
       );
 
@@ -152,8 +147,6 @@ const useCreateOrderModal = (dishes: Dish[], onSuccess: Function, onClose: Funct
     setSelectedTable,
     selectedStaff,
     setSelectedStaff,
-    paymentMethod,
-    setPaymentMethod,
     currentDish,
     setCurrentDish,
     availableDishes,

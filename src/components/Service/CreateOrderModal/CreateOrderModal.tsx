@@ -11,19 +11,14 @@ import {
   Button,
   Typography,
   Box,
-  MenuItem,
-  Select,
-  FormControl,
-  InputLabel,
   IconButton,
   Alert,
   Snackbar,
   Chip,
-  SelectChangeEvent,
   Autocomplete,
   TextField,
 } from '@mui/material';
-import { Dish, OrderPaymentMethod, Staff, Table } from '../../../generated/zesty.types.ts';
+import { Dish, Staff, Table } from '../../../generated/zesty.types.ts';
 import useCreateOrderModal from './CreateOrderModal.hook.ts';
 import { CreateOrderModalProps } from './CreateOrderModal.types.ts';
 
@@ -43,8 +38,6 @@ const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: C
     setSelectedTable,
     selectedStaff,
     setSelectedStaff,
-    paymentMethod,
-    setPaymentMethod,
     currentDish,
     setCurrentDish,
     availableDishes,
@@ -124,19 +117,6 @@ const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: C
               isOptionEqualToValue={ (option, value) => option._id === value._id }
             />
           </Box>
-
-          <FormControl fullWidth className="mb-6">
-            <InputLabel>Спосіб оплати</InputLabel>
-            <Select
-              value={ paymentMethod }
-              label="Спосіб оплати"
-              onChange={ (event: SelectChangeEvent) => setPaymentMethod(event.target.value as OrderPaymentMethod) }
-            >
-              <MenuItem value={ OrderPaymentMethod.CARD }>Картка</MenuItem>
-              <MenuItem value={ OrderPaymentMethod.CASH }>Готівка</MenuItem>
-              <MenuItem value={ OrderPaymentMethod.MIXED }>Змішаний</MenuItem>
-            </Select>
-          </FormControl>
 
           <Typography variant="h6" className="mb-3 font-semibold">
             Додати страви
