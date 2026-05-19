@@ -11,10 +11,10 @@ import {
   Chip,
   Stack,
 } from '@mui/material';
-import type { AIRecommendation } from '../../../../../generated/zesty.types';
+import type { AiRecommendation } from '../../../../../generated/zesty.types';
 
 type AIRecommendationsProps = {
-  recommendations: AIRecommendation[];
+  recommendations: AiRecommendation[];
   summary: string;
 };
 

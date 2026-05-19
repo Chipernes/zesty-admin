@@ -15,6 +15,29 @@ export type Scalars = {
   DateTime: { input: any; output: any; }
 };
 
+export type AiAnalysisResult = {
+  __typename?: 'AIAnalysisResult';
+  dishes: Array<DishProfitability>;
+  recommendations: Array<AiRecommendation>;
+  stats: ProfitabilityStats;
+  summary: Scalars['String']['output'];
+};
+
+export type AiChatResponse = {
+  __typename?: 'AIChatResponse';
+  response: Scalars['String']['output'];
+  timestamp: Scalars['String']['output'];
+};
+
+export type AiRecommendation = {
+  __typename?: 'AIRecommendation';
+  description: Scalars['String']['output'];
+  dishId?: Maybe<Scalars['String']['output']>;
+  suggestedAction?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+  type: Scalars['String']['output'];
+};
+
 export type AuthResponse = {
   __typename?: 'AuthResponse';
   accessToken: Scalars['String']['output'];
@@ -24,26 +47,46 @@ export type AuthResponse = {
 
 export type CreateDishIngredientInput = {
   dish: Scalars['String']['input'];
-  ingredient: Scalars['String']['input'];
+  ingredient?: InputMaybe<Scalars['String']['input']>;
   quantity: Scalars['Float']['input'];
+  semiFinishedProduct?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateDishInput = {
+  allergens?: InputMaybe<Array<Scalars['String']['input']>>;
+  calories?: InputMaybe<Scalars['Int']['input']>;
   description: Scalars['String']['input'];
   menu: Scalars['String']['input'];
   photo: Scalars['String']['input'];
+  preparationTime?: InputMaybe<Scalars['Int']['input']>;
   price: Scalars['Float']['input'];
   status: DishStatus;
   title: Scalars['String']['input'];
+  weight?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type CreateExpenseInput = {
+  amount: Scalars['Float']['input'];
+  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
+  category: ExpenseCategory;
+  date: Scalars['DateTime']['input'];
+  description: Scalars['String']['input'];
+  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
+  supplier?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateIngredientInput = {
-  created?: InputMaybe<Scalars['DateTime']['input']>;
-  isAllergic: Scalars['Boolean']['input'];
-  photo?: InputMaybe<Scalars['String']['input']>;
-  stock: Scalars['Float']['input'];
-  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  batchNote?: InputMaybe<Scalars['String']['input']>;
   costPerUnit?: InputMaybe<Scalars['Float']['input']>;
+  created?: InputMaybe<Scalars['DateTime']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  isAllergic: Scalars['Boolean']['input'];
+  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  receivedDate?: InputMaybe<Scalars['DateTime']['input']>;
+  stock: Scalars['Float']['input'];
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  supplier?: InputMaybe<Scalars['String']['input']>;
   title: Scalars['String']['input'];
   unit: IngredientUnit;
   updated?: InputMaybe<Scalars['DateTime']['input']>;
@@ -83,19 +126,44 @@ export type CreateReceiptInput = {
   total: Scalars['Float']['input'];
 };
 
+export type CreateSalaryPaymentInput = {
+  baseAmount: Scalars['Float']['input'];
+  bonuses?: InputMaybe<Scalars['Float']['input']>;
+  deductions?: InputMaybe<Scalars['Float']['input']>;
+  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
+  staff: Scalars['String']['input'];
+};
+
+export type CreateSemiFinishedProductInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  outputQuantity?: InputMaybe<Scalars['Float']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  productionDate?: InputMaybe<Scalars['DateTime']['input']>;
+  recipe?: InputMaybe<Array<RecipeItemInput>>;
+  stock: Scalars['Float']['input'];
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  title: Scalars['String']['input'];
+  unit: IngredientUnit;
+};
+
 export type CreateStaffInput = {
   address: Scalars['String']['input'];
+  bankAccount?: InputMaybe<Scalars['String']['input']>;
+  bankName?: InputMaybe<Scalars['String']['input']>;
+  baseSalary?: InputMaybe<Scalars['Float']['input']>;
   firstName: Scalars['String']['input'];
   gender: Gender;
   lastName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
   photo?: InputMaybe<Scalars['String']['input']>;
   position: StaffPosition;
-  status: StaffStatus;
-  baseSalary?: InputMaybe<Scalars['Float']['input']>;
   salaryType?: InputMaybe<SalaryType>;
-  bankAccount?: InputMaybe<Scalars['String']['input']>;
-  bankName?: InputMaybe<Scalars['String']['input']>;
+  status: StaffStatus;
 };
 
 export type CreateTableInput = {
@@ -114,17 +182,37 @@ export type CreateUserInput = {
   role: UserRole;
 };
 
+export type DailyRevenueItem = {
+  __typename?: 'DailyRevenueItem';
+  date: Scalars['String']['output'];
+  expenses: Scalars['Float']['output'];
+  ordersCount: Scalars['Int']['output'];
+  revenue: Scalars['Float']['output'];
+};
+
 export type Dish = {
   __typename?: 'Dish';
   _id: Scalars['String']['output'];
+  allergens: Array<Scalars['String']['output']>;
+  calories?: Maybe<Scalars['Int']['output']>;
   created: Scalars['DateTime']['output'];
   description: Scalars['String']['output'];
+  likes: Scalars['Int']['output'];
   menu: Menu;
   photo: Scalars['String']['output'];
+  preparationTime?: Maybe<Scalars['Int']['output']>;
   price: Scalars['Float']['output'];
   status: DishStatus;
   title: Scalars['String']['output'];
   updated: Scalars['DateTime']['output'];
+  weight?: Maybe<Scalars['Int']['output']>;
+};
+
+export type DishAvailability = {
+  __typename?: 'DishAvailability';
+  dishId: Scalars['String']['output'];
+  isAvailable: Scalars['Boolean']['output'];
+  missingItems: Array<MissingItem>;
 };
 
 export type DishIngredient = {
@@ -133,9 +221,29 @@ export type DishIngredient = {
   created: Scalars['DateTime']['output'];
   dish: Dish;
   ingredient?: Maybe<Ingredient>;
-  semiFinishedProduct?: Maybe<SemiFinishedProduct>;
   quantity: Scalars['Float']['output'];
+  semiFinishedProduct?: Maybe<SemiFinishedProduct>;
   updated: Scalars['DateTime']['output'];
+};
+
+export type DishIngredientItemInput = {
+  ingredient?: InputMaybe<Scalars['String']['input']>;
+  quantity: Scalars['Float']['input'];
+  semiFinishedProduct?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type DishProfitability = {
+  __typename?: 'DishProfitability';
+  cost: Scalars['Float']['output'];
+  dishId: Scalars['String']['output'];
+  dishTitle: Scalars['String']['output'];
+  margin: Scalars['Float']['output'];
+  marginPercent: Scalars['Float']['output'];
+  menuTitle: Scalars['String']['output'];
+  price: Scalars['Float']['output'];
+  salesCount: Scalars['Int']['output'];
+  totalProfit: Scalars['Float']['output'];
+  totalRevenue: Scalars['Float']['output'];
 };
 
 export enum DishStatus {
@@ -148,6 +256,55 @@ export enum DishStatus {
   SPECIAL = 'SPECIAL'
 }
 
+export type Expense = {
+  __typename?: 'Expense';
+  _id: Scalars['String']['output'];
+  amount: Scalars['Float']['output'];
+  attachmentUrl?: Maybe<Scalars['String']['output']>;
+  category: ExpenseCategory;
+  created: Scalars['DateTime']['output'];
+  date: Scalars['DateTime']['output'];
+  description: Scalars['String']['output'];
+  invoiceNumber?: Maybe<Scalars['String']['output']>;
+  supplier?: Maybe<Scalars['String']['output']>;
+  updated: Scalars['DateTime']['output'];
+};
+
+export type ExpenseByCategory = {
+  __typename?: 'ExpenseByCategory';
+  category: ExpenseCategory;
+  percentage: Scalars['Float']['output'];
+  total: Scalars['Float']['output'];
+};
+
+export enum ExpenseCategory {
+  EQUIPMENT_MAINTENANCE = 'EQUIPMENT_MAINTENANCE',
+  INGREDIENTS = 'INGREDIENTS',
+  MARKETING = 'MARKETING',
+  OTHER = 'OTHER',
+  RENT = 'RENT',
+  SALARIES = 'SALARIES',
+  UTILITIES = 'UTILITIES'
+}
+
+export type ExpenseFilterInput = {
+  category?: InputMaybe<ExpenseCategory>;
+  dateFrom?: InputMaybe<Scalars['DateTime']['input']>;
+  dateTo?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type FinancialDashboard = {
+  __typename?: 'FinancialDashboard';
+  averageOrderValue: Scalars['Float']['output'];
+  netProfit: Scalars['Float']['output'];
+  pendingPayments: Scalars['Int']['output'];
+  pendingPaymentsAmount: Scalars['Float']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalOrders: Scalars['Int']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+};
+
 export enum Gender {
   FEMALE = 'FEMALE',
   MALE = 'MALE'
@@ -156,43 +313,20 @@ export enum Gender {
 export type Ingredient = {
   __typename?: 'Ingredient';
   _id: Scalars['String']['output'];
-  created: Scalars['DateTime']['output'];
-  isAllergic: Scalars['Boolean']['output'];
-  photo?: Maybe<Scalars['String']['output']>;
-  stock: Scalars['Float']['output'];
-  minStockLevel: Scalars['Float']['output'];
+  batchNote?: Maybe<Scalars['String']['output']>;
   costPerUnit: Scalars['Float']['output'];
+  created: Scalars['DateTime']['output'];
+  expiryDate?: Maybe<Scalars['DateTime']['output']>;
+  isAllergic: Scalars['Boolean']['output'];
+  minStockLevel: Scalars['Float']['output'];
+  photo?: Maybe<Scalars['String']['output']>;
+  receivedDate?: Maybe<Scalars['DateTime']['output']>;
+  stock: Scalars['Float']['output'];
+  storageConditions?: Maybe<Scalars['String']['output']>;
+  supplier?: Maybe<Scalars['String']['output']>;
   title: Scalars['String']['output'];
   unit: IngredientUnit;
   updated: Scalars['DateTime']['output'];
-};
-
-export type MissingItem = {
-  __typename?: 'MissingItem';
-  itemId: Scalars['String']['output'];
-  itemTitle: Scalars['String']['output'];
-  itemType: 'ingredient' | 'semiFinishedProduct';
-  required: Scalars['Float']['output'];
-  available: Scalars['Float']['output'];
-  unit: Scalars['String']['output'];
-};
-
-export type DishAvailability = {
-  __typename?: 'DishAvailability';
-  dishId: Scalars['String']['output'];
-  isAvailable: Scalars['Boolean']['output'];
-  missingItems: MissingItem[];
-};
-
-export type DishIngredientItemInput = {
-  ingredient?: InputMaybe<Scalars['String']['input']>;
-  semiFinishedProduct?: InputMaybe<Scalars['String']['input']>;
-  quantity: Scalars['Float']['input'];
-};
-
-export type SetDishIngredientsInput = {
-  dishId: Scalars['String']['input'];
-  ingredients: DishIngredientItemInput[];
 };
 
 export enum IngredientUnit {
@@ -208,47 +342,91 @@ export type Menu = {
   _id: Scalars['String']['output'];
   created: Scalars['DateTime']['output'];
   title: Scalars['String']['output'];
-  type: Scalars['String']['output'];
+  type?: Maybe<Scalars['String']['output']>;
   updated: Scalars['DateTime']['output'];
+};
+
+export type MissingItem = {
+  __typename?: 'MissingItem';
+  available: Scalars['Float']['output'];
+  itemId: Scalars['String']['output'];
+  itemTitle: Scalars['String']['output'];
+  itemType: Scalars['String']['output'];
+  required: Scalars['Float']['output'];
+  unit: Scalars['String']['output'];
+};
+
+export type MonthlyFinancialSummary = {
+  __typename?: 'MonthlyFinancialSummary';
+  month: Scalars['Int']['output'];
+  monthName: Scalars['String']['output'];
+  netProfit: Scalars['Float']['output'];
+  profitMargin: Scalars['Float']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+  year: Scalars['Int']['output'];
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
+  bulkUpdateOrderDishesStatus: Array<OrderDish>;
   createDish: Dish;
   createDishIngredient: DishIngredient;
+  createExpense: Expense;
   createIngredient: Ingredient;
   createMenu: Menu;
   createOrder: Order;
   createOrderDish: OrderDish;
   createReceipt: Receipt;
+  createSalaryPayment: SalaryPayment;
+  createSemiFinishedProduct: SemiFinishedProduct;
   createStaff: Staff;
   createTable: Table;
   createUser: User;
+  deductItemsForDish: Scalars['Boolean']['output'];
+  likeDish: Dish;
+  markSalaryPaymentAsPaid: SalaryPayment;
+  produceSemiFinishedProduct: SemiFinishedProduct;
   refresh: RefreshResponse;
   removeDish: Dish;
   removeDishIngredient: DishIngredient;
+  removeExpense: Expense;
   removeIngredient: Ingredient;
   removeMenu: Menu;
   removeOrder: Order;
   removeOrderDish: OrderDish;
   removeReceipt: Receipt;
+  removeSalaryPayment: SalaryPayment;
+  removeSemiFinishedProduct: SemiFinishedProduct;
   removeStaff: Staff;
   removeTable: Table;
   removeUser: User;
+  setDishIngredients: Array<DishIngredient>;
   signIn: AuthResponse;
   signUp: User;
   updateDish: Dish;
   updateDishIngredient: DishIngredient;
-  updateOrderDishStatus: OrderDish;
-  bulkUpdateOrderDishesStatus: Array<OrderDish>;
+  updateExpense: Expense;
   updateIngredient: Ingredient;
+  updateIngredientStock: Ingredient;
   updateMenu: Menu;
   updateOrder: Order;
   updateOrderDish: OrderDish;
+  updateOrderDishStatus: OrderDish;
   updateReceipt: Receipt;
+  updateSalaryPayment: SalaryPayment;
+  updateSemiFinishedProduct: SemiFinishedProduct;
+  updateSemiFinishedProductStock: SemiFinishedProduct;
   updateStaff: Staff;
   updateTable: Table;
   updateUser: User;
+};
+
+
+export type MutationBulkUpdateOrderDishesStatusArgs = {
+  ids: Array<Scalars['String']['input']>;
+  status: OrderDishStatus;
 };
 
 
@@ -259,6 +437,11 @@ export type MutationCreateDishArgs = {
 
 export type MutationCreateDishIngredientArgs = {
   createDishIngredientInput: CreateDishIngredientInput;
+};
+
+
+export type MutationCreateExpenseArgs = {
+  createExpenseInput: CreateExpenseInput;
 };
 
 
@@ -287,6 +470,16 @@ export type MutationCreateReceiptArgs = {
 };
 
 
+export type MutationCreateSalaryPaymentArgs = {
+  createSalaryPaymentInput: CreateSalaryPaymentInput;
+};
+
+
+export type MutationCreateSemiFinishedProductArgs = {
+  input: CreateSemiFinishedProductInput;
+};
+
+
 export type MutationCreateStaffArgs = {
   createStaffInput: CreateStaffInput;
 };
@@ -302,12 +495,38 @@ export type MutationCreateUserArgs = {
 };
 
 
+export type MutationDeductItemsForDishArgs = {
+  dishId: Scalars['String']['input'];
+  quantity?: InputMaybe<Scalars['Float']['input']>;
+};
+
+
+export type MutationLikeDishArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationMarkSalaryPaymentAsPaidArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationProduceSemiFinishedProductArgs = {
+  input: ProduceSemiFinishedProductInput;
+};
+
+
 export type MutationRemoveDishArgs = {
   id: Scalars['String']['input'];
 };
 
 
 export type MutationRemoveDishIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveExpenseArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -337,6 +556,16 @@ export type MutationRemoveReceiptArgs = {
 };
 
 
+export type MutationRemoveSalaryPaymentArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveSemiFinishedProductArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type MutationRemoveStaffArgs = {
   id: Scalars['String']['input'];
 };
@@ -349,6 +578,11 @@ export type MutationRemoveTableArgs = {
 
 export type MutationRemoveUserArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationSetDishIngredientsArgs = {
+  input: SetDishIngredientsInput;
 };
 
 
@@ -374,9 +608,21 @@ export type MutationUpdateDishIngredientArgs = {
 };
 
 
+export type MutationUpdateExpenseArgs = {
+  id: Scalars['String']['input'];
+  updateExpenseInput: UpdateExpenseInput;
+};
+
+
 export type MutationUpdateIngredientArgs = {
   id: Scalars['String']['input'];
   updateIngredientInput: UpdateIngredientInput;
+};
+
+
+export type MutationUpdateIngredientStockArgs = {
+  id: Scalars['String']['input'];
+  quantity: Scalars['Float']['input'];
 };
 
 
@@ -398,9 +644,33 @@ export type MutationUpdateOrderDishArgs = {
 };
 
 
+export type MutationUpdateOrderDishStatusArgs = {
+  id: Scalars['String']['input'];
+  status: OrderDishStatus;
+};
+
+
 export type MutationUpdateReceiptArgs = {
   id: Scalars['String']['input'];
   updateReceiptInput: UpdateReceiptInput;
+};
+
+
+export type MutationUpdateSalaryPaymentArgs = {
+  id: Scalars['String']['input'];
+  updateSalaryPaymentInput: UpdateSalaryPaymentInput;
+};
+
+
+export type MutationUpdateSemiFinishedProductArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateSemiFinishedProductInput;
+};
+
+
+export type MutationUpdateSemiFinishedProductStockArgs = {
+  id: Scalars['String']['input'];
+  quantity: Scalars['Float']['input'];
 };
 
 
@@ -439,7 +709,7 @@ export type OrderDish = {
   created: Scalars['DateTime']['output'];
   dish: Dish;
   order: Order;
-  paymentMethod: OrderPaymentMethod;
+  paymentMethod?: Maybe<OrderPaymentMethod>;
   prepared?: Maybe<Scalars['DateTime']['output']>;
   price: Scalars['Float']['output'];
   quantity: Scalars['Float']['output'];
@@ -456,6 +726,11 @@ export enum OrderDishStatus {
   SERVED = 'SERVED'
 }
 
+export type OrderFilterInput = {
+  excludeStatuses?: InputMaybe<Array<OrderStatus>>;
+  statuses?: InputMaybe<Array<OrderStatus>>;
+};
+
 export enum OrderPaymentMethod {
   CARD = 'CARD',
   CASH = 'CASH',
@@ -469,32 +744,190 @@ export enum OrderStatus {
   OPEN = 'OPEN'
 }
 
+export type PaginatedExpenseResponse = {
+  __typename?: 'PaginatedExpenseResponse';
+  items: Array<Expense>;
+  meta: PaginationMeta;
+};
+
+export type PaginatedOrderResponse = {
+  __typename?: 'PaginatedOrderResponse';
+  items: Array<Order>;
+  meta: PaginationMeta;
+};
+
+export type PaginatedSalaryPaymentResponse = {
+  __typename?: 'PaginatedSalaryPaymentResponse';
+  items: Array<SalaryPayment>;
+  meta: PaginationMeta;
+};
+
+export type PaginatedStaffResponse = {
+  __typename?: 'PaginatedStaffResponse';
+  items: Array<Staff>;
+  meta: PaginationMeta;
+};
+
+export type PaginationInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type PaginationMeta = {
+  __typename?: 'PaginationMeta';
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  page: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
+export enum PaymentStatus {
+  CANCELLED = 'CANCELLED',
+  PAID = 'PAID',
+  PENDING = 'PENDING'
+}
+
+export type ProduceSemiFinishedProductInput = {
+  batches?: InputMaybe<Scalars['Int']['input']>;
+  semiFinishedProductId: Scalars['String']['input'];
+};
+
+export type ProfitLossReport = {
+  __typename?: 'ProfitLossReport';
+  expensesByCategory: Array<ExpenseByCategory>;
+  grossProfit: Scalars['Float']['output'];
+  netProfit: Scalars['Float']['output'];
+  periodEnd: Scalars['DateTime']['output'];
+  periodStart: Scalars['DateTime']['output'];
+  totalExpenses: Scalars['Float']['output'];
+  totalRevenue: Scalars['Float']['output'];
+  totalSalaries: Scalars['Float']['output'];
+};
+
+export type ProfitabilityStats = {
+  __typename?: 'ProfitabilityStats';
+  averageMarginPercent: Scalars['Float']['output'];
+  highMarginDishesCount: Scalars['Int']['output'];
+  lowMarginDishesCount: Scalars['Int']['output'];
+  totalCost: Scalars['Float']['output'];
+  totalDishes: Scalars['Int']['output'];
+  totalProfit: Scalars['Float']['output'];
+  totalRevenue: Scalars['Float']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
+  askAI: AiChatResponse;
+  checkDishAvailability: DishAvailability;
+  checkMultipleDishesAvailability: Array<DishAvailability>;
+  expiringSoonSemiFinishedProducts: Array<SemiFinishedProduct>;
   findAllDishIngredients: Array<DishIngredient>;
   findAllDishes: Array<Dish>;
+  findAllExpenses: Array<Expense>;
+  findAllExpensesPaginated: PaginatedExpenseResponse;
   findAllIngredients: Array<Ingredient>;
   findAllMenus: Array<Menu>;
   findAllOrderDishes: Array<OrderDish>;
   findAllOrders: Array<Order>;
+  findAllOrdersPaginated: PaginatedOrderResponse;
   findAllReceipts: Array<Receipt>;
+  findAllSalaryPayments: Array<SalaryPayment>;
+  findAllSalaryPaymentsPaginated: PaginatedSalaryPaymentResponse;
   findAllStaff: Array<Staff>;
+  findAllStaffPaginated: PaginatedStaffResponse;
   findAllTables: Array<Table>;
   findAllUsers: Array<User>;
-  kitchenOrderDishes: Array<OrderDish>;
+  findDishIngredientsByDishId: Array<DishIngredient>;
+  findLowStockIngredients: Array<Ingredient>;
   findOneDish: Dish;
   findOneDishIngredient: DishIngredient;
+  findOneExpense: Expense;
   findOneIngredient: Ingredient;
   findOneMenu: Menu;
   findOneOrder: Order;
   findOneOrderDish: OrderDish;
   findOneReceipt: Receipt;
+  findOneSalaryPayment: SalaryPayment;
   findOneStaff: Staff;
   findOneTable: Table;
   findOneUser: User;
+  findOrderDishesByOrderIds: Array<OrderDish>;
+  findSalaryPaymentsByStaff: Array<SalaryPayment>;
   findUserByEmail: User;
   findUserByLogin: User;
   findUserByLoginOrEmail: User;
+  getAIAnalysis: AiAnalysisResult;
+  getDailyRevenue: Array<DailyRevenueItem>;
+  getDishesWithProfitability: Array<DishProfitability>;
+  getExpensesByCategory: Array<ExpenseByCategory>;
+  getFinancialDashboard: FinancialDashboard;
+  getMonthlyFinancialSummary: Array<MonthlyFinancialSummary>;
+  getProfitLossReport: ProfitLossReport;
+  getSalaryReport: Array<SalaryReportItem>;
+  kitchenOrderDishes: Array<OrderDish>;
+  lowStockSemiFinishedProducts: Array<SemiFinishedProduct>;
+  semiFinishedProduct: SemiFinishedProduct;
+  semiFinishedProducts: Array<SemiFinishedProduct>;
+};
+
+
+export type QueryAskAiArgs = {
+  question: Scalars['String']['input'];
+};
+
+
+export type QueryCheckDishAvailabilityArgs = {
+  dishId: Scalars['String']['input'];
+};
+
+
+export type QueryCheckMultipleDishesAvailabilityArgs = {
+  dishIds: Array<Scalars['String']['input']>;
+};
+
+
+export type QueryExpiringSoonSemiFinishedProductsArgs = {
+  days?: InputMaybe<Scalars['Float']['input']>;
+};
+
+
+export type QueryFindAllExpensesArgs = {
+  filter?: InputMaybe<ExpenseFilterInput>;
+};
+
+
+export type QueryFindAllExpensesPaginatedArgs = {
+  filter?: InputMaybe<ExpenseFilterInput>;
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type QueryFindAllOrdersPaginatedArgs = {
+  filter?: InputMaybe<OrderFilterInput>;
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type QueryFindAllSalaryPaymentsArgs = {
+  filter?: InputMaybe<SalaryPaymentFilterInput>;
+};
+
+
+export type QueryFindAllSalaryPaymentsPaginatedArgs = {
+  filter?: InputMaybe<SalaryPaymentFilterInput>;
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type QueryFindAllStaffPaginatedArgs = {
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
+export type QueryFindDishIngredientsByDishIdArgs = {
+  dishId: Scalars['String']['input'];
 };
 
 
@@ -504,6 +937,11 @@ export type QueryFindOneDishArgs = {
 
 
 export type QueryFindOneDishIngredientArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneExpenseArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -533,6 +971,11 @@ export type QueryFindOneReceiptArgs = {
 };
 
 
+export type QueryFindOneSalaryPaymentArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type QueryFindOneStaffArgs = {
   id: Scalars['String']['input'];
 };
@@ -548,6 +991,16 @@ export type QueryFindOneUserArgs = {
 };
 
 
+export type QueryFindOrderDishesByOrderIdsArgs = {
+  orderIds: Array<Scalars['String']['input']>;
+};
+
+
+export type QueryFindSalaryPaymentsByStaffArgs = {
+  staffId: Scalars['String']['input'];
+};
+
+
 export type QueryFindUserByEmailArgs = {
   email: Scalars['String']['input'];
 };
@@ -560,6 +1013,52 @@ export type QueryFindUserByLoginArgs = {
 
 export type QueryFindUserByLoginOrEmailArgs = {
   identifier: Scalars['String']['input'];
+};
+
+
+export type QueryGetDailyRevenueArgs = {
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+};
+
+
+export type QueryGetExpensesByCategoryArgs = {
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+};
+
+
+export type QueryGetFinancialDashboardArgs = {
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+};
+
+
+export type QueryGetMonthlyFinancialSummaryArgs = {
+  year: Scalars['Int']['input'];
+};
+
+
+export type QueryGetProfitLossReportArgs = {
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+};
+
+
+export type QueryGetSalaryReportArgs = {
+  periodEnd: Scalars['DateTime']['input'];
+  periodStart: Scalars['DateTime']['input'];
+};
+
+
+export type QueryKitchenOrderDishesArgs = {
+  section?: InputMaybe<TableSection>;
+  statuses?: InputMaybe<Array<OrderDishStatus>>;
+};
+
+
+export type QuerySemiFinishedProductArgs = {
+  id: Scalars['String']['input'];
 };
 
 export type Receipt = {
@@ -590,9 +1089,83 @@ export enum ReceiptStatus {
   UNPAID = 'UNPAID'
 }
 
+export type RecipeItem = {
+  __typename?: 'RecipeItem';
+  ingredient: Scalars['String']['output'];
+  quantity: Scalars['Float']['output'];
+};
+
+export type RecipeItemInput = {
+  ingredient: Scalars['String']['input'];
+  quantity: Scalars['Float']['input'];
+};
+
 export type RefreshResponse = {
   __typename?: 'RefreshResponse';
   accessToken: Scalars['String']['output'];
+};
+
+export type SalaryPayment = {
+  __typename?: 'SalaryPayment';
+  _id: Scalars['String']['output'];
+  baseAmount: Scalars['Float']['output'];
+  bonuses: Scalars['Float']['output'];
+  created: Scalars['DateTime']['output'];
+  deductions: Scalars['Float']['output'];
+  hoursWorked?: Maybe<Scalars['Float']['output']>;
+  notes?: Maybe<Scalars['String']['output']>;
+  paidAt?: Maybe<Scalars['DateTime']['output']>;
+  periodEnd: Scalars['DateTime']['output'];
+  periodStart: Scalars['DateTime']['output'];
+  shiftsWorked?: Maybe<Scalars['Float']['output']>;
+  staff: Staff;
+  status: PaymentStatus;
+  totalAmount: Scalars['Float']['output'];
+  updated: Scalars['DateTime']['output'];
+};
+
+export type SalaryPaymentFilterInput = {
+  periodFrom?: InputMaybe<Scalars['DateTime']['input']>;
+  periodTo?: InputMaybe<Scalars['DateTime']['input']>;
+  staffId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<PaymentStatus>;
+};
+
+export type SalaryReportItem = {
+  __typename?: 'SalaryReportItem';
+  paymentsCount: Scalars['Int']['output'];
+  staff: Staff;
+  totalBonuses: Scalars['Float']['output'];
+  totalDeductions: Scalars['Float']['output'];
+  totalPaid: Scalars['Float']['output'];
+};
+
+export enum SalaryType {
+  HOURLY = 'HOURLY',
+  MONTHLY = 'MONTHLY',
+  SHIFT_BASED = 'SHIFT_BASED'
+}
+
+export type SemiFinishedProduct = {
+  __typename?: 'SemiFinishedProduct';
+  _id: Scalars['String']['output'];
+  created: Scalars['DateTime']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  expiryDate?: Maybe<Scalars['DateTime']['output']>;
+  outputQuantity: Scalars['Float']['output'];
+  photo?: Maybe<Scalars['String']['output']>;
+  productionDate?: Maybe<Scalars['DateTime']['output']>;
+  recipe?: Maybe<Array<RecipeItem>>;
+  stock: Scalars['Float']['output'];
+  storageConditions?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+  unit: IngredientUnit;
+  updated: Scalars['DateTime']['output'];
+};
+
+export type SetDishIngredientsInput = {
+  dishId: Scalars['String']['input'];
+  ingredients: Array<DishIngredientItemInput>;
 };
 
 export type SignInInput = {
@@ -605,6 +1178,9 @@ export type Staff = {
   __typename?: 'Staff';
   _id: Scalars['String']['output'];
   address: Scalars['String']['output'];
+  bankAccount?: Maybe<Scalars['String']['output']>;
+  bankName?: Maybe<Scalars['String']['output']>;
+  baseSalary?: Maybe<Scalars['Float']['output']>;
   created: Scalars['DateTime']['output'];
   firstName: Scalars['String']['output'];
   gender: Gender;
@@ -613,13 +1189,10 @@ export type Staff = {
   phoneNumber: Scalars['String']['output'];
   photo?: Maybe<Scalars['String']['output']>;
   position: StaffPosition;
+  salaryType?: Maybe<SalaryType>;
   status: StaffStatus;
   terminated?: Maybe<Scalars['DateTime']['output']>;
   updated: Scalars['DateTime']['output'];
-  baseSalary?: Maybe<Scalars['Float']['output']>;
-  salaryType?: Maybe<SalaryType>;
-  bankAccount?: Maybe<Scalars['String']['output']>;
-  bankName?: Maybe<Scalars['String']['output']>;
 };
 
 export enum StaffPosition {
@@ -638,7 +1211,7 @@ export enum StaffStatus {
 export type Table = {
   __typename?: 'Table';
   _id: Scalars['String']['output'];
-  assignedWaiterId: Scalars['String']['output'];
+  assignedWaiterId?: Maybe<Scalars['String']['output']>;
   capacity: Scalars['Float']['output'];
   created: Scalars['DateTime']['output'];
   name: Scalars['String']['output'];
@@ -666,24 +1239,44 @@ export type UpdateDishIngredientInput = {
   dish?: InputMaybe<Scalars['String']['input']>;
   ingredient?: InputMaybe<Scalars['String']['input']>;
   quantity?: InputMaybe<Scalars['Float']['input']>;
+  semiFinishedProduct?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateDishInput = {
+  allergens?: InputMaybe<Array<Scalars['String']['input']>>;
+  calories?: InputMaybe<Scalars['Int']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   menu?: InputMaybe<Scalars['String']['input']>;
   photo?: InputMaybe<Scalars['String']['input']>;
+  preparationTime?: InputMaybe<Scalars['Int']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   status?: InputMaybe<DishStatus>;
   title?: InputMaybe<Scalars['String']['input']>;
+  weight?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type UpdateExpenseInput = {
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
+  category?: InputMaybe<ExpenseCategory>;
+  date?: InputMaybe<Scalars['DateTime']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
+  supplier?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateIngredientInput = {
-  created?: InputMaybe<Scalars['DateTime']['input']>;
-  isAllergic?: InputMaybe<Scalars['Boolean']['input']>;
-  photo?: InputMaybe<Scalars['String']['input']>;
-  stock?: InputMaybe<Scalars['Float']['input']>;
-  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  batchNote?: InputMaybe<Scalars['String']['input']>;
   costPerUnit?: InputMaybe<Scalars['Float']['input']>;
+  created?: InputMaybe<Scalars['DateTime']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  isAllergic?: InputMaybe<Scalars['Boolean']['input']>;
+  minStockLevel?: InputMaybe<Scalars['Float']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  receivedDate?: InputMaybe<Scalars['DateTime']['input']>;
+  stock?: InputMaybe<Scalars['Float']['input']>;
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  supplier?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
   unit?: InputMaybe<IngredientUnit>;
   updated?: InputMaybe<Scalars['DateTime']['input']>;
@@ -723,14 +1316,44 @@ export type UpdateReceiptInput = {
   total?: InputMaybe<Scalars['Float']['input']>;
 };
 
+export type UpdateSalaryPaymentInput = {
+  baseAmount?: InputMaybe<Scalars['Float']['input']>;
+  bonuses?: InputMaybe<Scalars['Float']['input']>;
+  deductions?: InputMaybe<Scalars['Float']['input']>;
+  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  periodEnd?: InputMaybe<Scalars['DateTime']['input']>;
+  periodStart?: InputMaybe<Scalars['DateTime']['input']>;
+  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
+  staff?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<PaymentStatus>;
+};
+
+export type UpdateSemiFinishedProductInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
+  outputQuantity?: InputMaybe<Scalars['Float']['input']>;
+  photo?: InputMaybe<Scalars['String']['input']>;
+  productionDate?: InputMaybe<Scalars['DateTime']['input']>;
+  recipe?: InputMaybe<Array<RecipeItemInput>>;
+  stock?: InputMaybe<Scalars['Float']['input']>;
+  storageConditions?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  unit?: InputMaybe<IngredientUnit>;
+};
+
 export type UpdateStaffInput = {
   address?: InputMaybe<Scalars['String']['input']>;
+  bankAccount?: InputMaybe<Scalars['String']['input']>;
+  bankName?: InputMaybe<Scalars['String']['input']>;
+  baseSalary?: InputMaybe<Scalars['Float']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
   gender?: InputMaybe<Gender>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   photo?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<StaffPosition>;
+  salaryType?: InputMaybe<SalaryType>;
   status?: InputMaybe<StaffStatus>;
 };
 
@@ -767,323 +1390,3 @@ export enum UserRole {
   GUEST = 'GUEST',
   SERVICE = 'SERVICE'
 }
-
-// ============ Accounting Types ============
-
-export enum SalaryType {
-  HOURLY = 'HOURLY',
-  MONTHLY = 'MONTHLY',
-  SHIFT_BASED = 'SHIFT_BASED'
-}
-
-export enum ExpenseCategory {
-  RENT = 'RENT',
-  UTILITIES = 'UTILITIES',
-  INGREDIENTS = 'INGREDIENTS',
-  MARKETING = 'MARKETING',
-  EQUIPMENT_MAINTENANCE = 'EQUIPMENT_MAINTENANCE',
-  SALARIES = 'SALARIES',
-  OTHER = 'OTHER'
-}
-
-export enum PaymentStatus {
-  PENDING = 'PENDING',
-  PAID = 'PAID',
-  CANCELLED = 'CANCELLED'
-}
-
-export type Expense = {
-  __typename?: 'Expense';
-  _id: Scalars['String']['output'];
-  category: ExpenseCategory;
-  amount: Scalars['Float']['output'];
-  description: Scalars['String']['output'];
-  date: Scalars['DateTime']['output'];
-  supplier?: Maybe<Scalars['String']['output']>;
-  invoiceNumber?: Maybe<Scalars['String']['output']>;
-  attachmentUrl?: Maybe<Scalars['String']['output']>;
-  created: Scalars['DateTime']['output'];
-  updated: Scalars['DateTime']['output'];
-};
-
-export type CreateExpenseInput = {
-  category: ExpenseCategory;
-  amount: Scalars['Float']['input'];
-  description: Scalars['String']['input'];
-  date: Scalars['DateTime']['input'];
-  supplier?: InputMaybe<Scalars['String']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
-  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpdateExpenseInput = {
-  category?: InputMaybe<ExpenseCategory>;
-  amount?: InputMaybe<Scalars['Float']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  date?: InputMaybe<Scalars['DateTime']['input']>;
-  supplier?: InputMaybe<Scalars['String']['input']>;
-  invoiceNumber?: InputMaybe<Scalars['String']['input']>;
-  attachmentUrl?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type ExpenseFilterInput = {
-  category?: InputMaybe<ExpenseCategory>;
-  dateFrom?: InputMaybe<Scalars['DateTime']['input']>;
-  dateTo?: InputMaybe<Scalars['DateTime']['input']>;
-};
-
-export type SalaryPayment = {
-  __typename?: 'SalaryPayment';
-  _id: Scalars['String']['output'];
-  staff: Staff;
-  baseAmount: Scalars['Float']['output'];
-  bonuses: Scalars['Float']['output'];
-  deductions: Scalars['Float']['output'];
-  totalAmount: Scalars['Float']['output'];
-  periodStart: Scalars['DateTime']['output'];
-  periodEnd: Scalars['DateTime']['output'];
-  hoursWorked?: Maybe<Scalars['Float']['output']>;
-  shiftsWorked?: Maybe<Scalars['Float']['output']>;
-  status: PaymentStatus;
-  notes?: Maybe<Scalars['String']['output']>;
-  paidAt?: Maybe<Scalars['DateTime']['output']>;
-  created: Scalars['DateTime']['output'];
-  updated: Scalars['DateTime']['output'];
-};
-
-export type CreateSalaryPaymentInput = {
-  staff: Scalars['String']['input'];
-  baseAmount: Scalars['Float']['input'];
-  bonuses?: InputMaybe<Scalars['Float']['input']>;
-  deductions?: InputMaybe<Scalars['Float']['input']>;
-  periodStart: Scalars['DateTime']['input'];
-  periodEnd: Scalars['DateTime']['input'];
-  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
-  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
-  notes?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpdateSalaryPaymentInput = {
-  staff?: InputMaybe<Scalars['String']['input']>;
-  baseAmount?: InputMaybe<Scalars['Float']['input']>;
-  bonuses?: InputMaybe<Scalars['Float']['input']>;
-  deductions?: InputMaybe<Scalars['Float']['input']>;
-  periodStart?: InputMaybe<Scalars['DateTime']['input']>;
-  periodEnd?: InputMaybe<Scalars['DateTime']['input']>;
-  hoursWorked?: InputMaybe<Scalars['Float']['input']>;
-  shiftsWorked?: InputMaybe<Scalars['Float']['input']>;
-  notes?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<PaymentStatus>;
-};
-
-export type SalaryPaymentFilterInput = {
-  staffId?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<PaymentStatus>;
-  periodFrom?: InputMaybe<Scalars['DateTime']['input']>;
-  periodTo?: InputMaybe<Scalars['DateTime']['input']>;
-};
-
-// Financial Report Types
-export type ExpenseByCategory = {
-  __typename?: 'ExpenseByCategory';
-  category: ExpenseCategory;
-  total: Scalars['Float']['output'];
-  percentage: Scalars['Float']['output'];
-};
-
-export type ProfitLossReport = {
-  __typename?: 'ProfitLossReport';
-  totalRevenue: Scalars['Float']['output'];
-  totalExpenses: Scalars['Float']['output'];
-  totalSalaries: Scalars['Float']['output'];
-  grossProfit: Scalars['Float']['output'];
-  netProfit: Scalars['Float']['output'];
-  expensesByCategory: Array<ExpenseByCategory>;
-  periodStart: Scalars['DateTime']['output'];
-  periodEnd: Scalars['DateTime']['output'];
-};
-
-export type MonthlyFinancialSummary = {
-  __typename?: 'MonthlyFinancialSummary';
-  year: Scalars['Int']['output'];
-  month: Scalars['Int']['output'];
-  monthName: Scalars['String']['output'];
-  totalRevenue: Scalars['Float']['output'];
-  totalExpenses: Scalars['Float']['output'];
-  totalSalaries: Scalars['Float']['output'];
-  netProfit: Scalars['Float']['output'];
-  profitMargin: Scalars['Float']['output'];
-};
-
-export type FinancialDashboard = {
-  __typename?: 'FinancialDashboard';
-  totalRevenue: Scalars['Float']['output'];
-  totalExpenses: Scalars['Float']['output'];
-  totalSalaries: Scalars['Float']['output'];
-  netProfit: Scalars['Float']['output'];
-  totalOrders: Scalars['Int']['output'];
-  averageOrderValue: Scalars['Float']['output'];
-  pendingPayments: Scalars['Int']['output'];
-  pendingPaymentsAmount: Scalars['Float']['output'];
-};
-
-export type DailyRevenueItem = {
-  __typename?: 'DailyRevenueItem';
-  date: Scalars['String']['output'];
-  revenue: Scalars['Float']['output'];
-  expenses: Scalars['Float']['output'];
-  ordersCount: Scalars['Int']['output'];
-};
-
-// Pagination Types
-export type PaginationInput = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type PaginationMeta = {
-  __typename?: 'PaginationMeta';
-  total: Scalars['Int']['output'];
-  page: Scalars['Int']['output'];
-  limit: Scalars['Int']['output'];
-  totalPages: Scalars['Int']['output'];
-  hasNextPage: Scalars['Boolean']['output'];
-  hasPrevPage: Scalars['Boolean']['output'];
-};
-
-export type PaginatedStaffResponse = {
-  __typename?: 'PaginatedStaffResponse';
-  items: Staff[];
-  meta: PaginationMeta;
-};
-
-export type PaginatedExpenseResponse = {
-  __typename?: 'PaginatedExpenseResponse';
-  items: Expense[];
-  meta: PaginationMeta;
-};
-
-export type PaginatedSalaryPaymentResponse = {
-  __typename?: 'PaginatedSalaryPaymentResponse';
-  items: SalaryPayment[];
-  meta: PaginationMeta;
-};
-
-export type PaginatedOrderResponse = {
-  __typename?: 'PaginatedOrderResponse';
-  items: Order[];
-  meta: PaginationMeta;
-};
-
-export type OrderFilterInput = {
-  statuses?: InputMaybe<OrderStatus[]>;
-  excludeStatuses?: InputMaybe<OrderStatus[]>;
-};
-
-// AI Analytics Types
-export type DishProfitability = {
-  __typename?: 'DishProfitability';
-  dishId: Scalars['String']['output'];
-  dishTitle: Scalars['String']['output'];
-  menuTitle: Scalars['String']['output'];
-  price: Scalars['Float']['output'];
-  cost: Scalars['Float']['output'];
-  margin: Scalars['Float']['output'];
-  marginPercent: Scalars['Float']['output'];
-  salesCount: Scalars['Int']['output'];
-  totalRevenue: Scalars['Float']['output'];
-  totalProfit: Scalars['Float']['output'];
-};
-
-export type ProfitabilityStats = {
-  __typename?: 'ProfitabilityStats';
-  averageMarginPercent: Scalars['Float']['output'];
-  totalRevenue: Scalars['Float']['output'];
-  totalCost: Scalars['Float']['output'];
-  totalProfit: Scalars['Float']['output'];
-  totalDishes: Scalars['Int']['output'];
-  lowMarginDishesCount: Scalars['Int']['output'];
-  highMarginDishesCount: Scalars['Int']['output'];
-};
-
-export type AIRecommendation = {
-  __typename?: 'AIRecommendation';
-  type: Scalars['String']['output'];
-  title: Scalars['String']['output'];
-  description: Scalars['String']['output'];
-  dishId?: Maybe<Scalars['String']['output']>;
-  suggestedAction?: Maybe<Scalars['String']['output']>;
-};
-
-export type AIAnalysisResult = {
-  __typename?: 'AIAnalysisResult';
-  dishes: DishProfitability[];
-  stats: ProfitabilityStats;
-  recommendations: AIRecommendation[];
-  summary: Scalars['String']['output'];
-};
-
-export type AIChatResponse = {
-  __typename?: 'AIChatResponse';
-  response: Scalars['String']['output'];
-  timestamp: Scalars['String']['output'];
-};
-
-// ============ Semi-Finished Products Types ============
-
-export type RecipeItem = {
-  __typename?: 'RecipeItem';
-  ingredient: Scalars['String']['output'];
-  quantity: Scalars['Float']['output'];
-};
-
-export type RecipeItemInput = {
-  ingredient: Scalars['String']['input'];
-  quantity: Scalars['Float']['input'];
-};
-
-export type SemiFinishedProduct = {
-  __typename?: 'SemiFinishedProduct';
-  _id: Scalars['String']['output'];
-  title: Scalars['String']['output'];
-  description?: Maybe<Scalars['String']['output']>;
-  unit: IngredientUnit;
-  stock: Scalars['Float']['output'];
-  productionDate?: Maybe<Scalars['DateTime']['output']>;
-  expiryDate?: Maybe<Scalars['DateTime']['output']>;
-  storageConditions?: Maybe<Scalars['String']['output']>;
-  recipe?: Maybe<RecipeItem[]>;
-  outputQuantity: Scalars['Float']['output'];
-  photo?: Maybe<Scalars['String']['output']>;
-  created: Scalars['DateTime']['output'];
-  updated: Scalars['DateTime']['output'];
-};
-
-export type CreateSemiFinishedProductInput = {
-  title: Scalars['String']['input'];
-  description?: InputMaybe<Scalars['String']['input']>;
-  unit: IngredientUnit;
-  stock?: InputMaybe<Scalars['Float']['input']>;
-  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
-  storageConditions?: InputMaybe<Scalars['String']['input']>;
-  recipe?: InputMaybe<RecipeItemInput[]>;
-  outputQuantity?: InputMaybe<Scalars['Float']['input']>;
-  photo?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpdateSemiFinishedProductInput = {
-  title?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  unit?: InputMaybe<IngredientUnit>;
-  stock?: InputMaybe<Scalars['Float']['input']>;
-  expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
-  storageConditions?: InputMaybe<Scalars['String']['input']>;
-  recipe?: InputMaybe<RecipeItemInput[]>;
-  outputQuantity?: InputMaybe<Scalars['Float']['input']>;
-  photo?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type ProduceSemiFinishedProductInput = {
-  semiFinishedProductId: Scalars['String']['input'];
-  batches?: InputMaybe<Scalars['Int']['input']>;
-};

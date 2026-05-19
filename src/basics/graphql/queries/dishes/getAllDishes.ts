@@ -26,10 +26,11 @@ type UseGetAllDishes = () => {
   loading: boolean;
   error?: ApolloError;
   data: Dish[];
+  refetch: () => void;
 };
 
 const useGetAllDishes: UseGetAllDishes = () => {
-  const { data, loading, error } = useQuery<ResultType>(GET_ALL_DISHES, {
+  const { data, loading, error, refetch } = useQuery<ResultType>(GET_ALL_DISHES, {
     fetchPolicy: 'cache-and-network',
   });
 
@@ -37,6 +38,7 @@ const useGetAllDishes: UseGetAllDishes = () => {
     data: data?.findAllDishes || [],
     loading,
     error,
+    refetch,
   };
 };
 
