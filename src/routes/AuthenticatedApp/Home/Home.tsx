@@ -5,14 +5,16 @@ import {
 } from '@mui/icons-material';
 import { Box, Card, CardContent, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { useCurrentUserState } from '../../../contexts/user';
+import { UserRole } from '../../../generated/zesty.types';
 
 const Home = () => {
   const navigate = useNavigate();
-  const role = 'service';
+  const { user } = useCurrentUserState();
 
   const handleRightCardClick = () => {
-    if (role === 'service') navigate('/service');
-    else if (role === 'kitchen') navigate('/kitchen');
+    if (user?.role === UserRole.SERVICE) navigate('/service');
+    else if (user?.role === UserRole.COOK) navigate('/kitchen');
     else navigate('/administration');
   };
 
