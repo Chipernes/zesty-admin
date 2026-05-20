@@ -29,6 +29,8 @@ const TABLE_SECTION_LABELS: Record<string, string> = {
   BAR: 'Бар',
 };
 
+const TABLE_SECTION_ORDER = ['MAIN_HALL', 'VIP', 'TERRACE', 'BAR'];
+
 const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: CreateOrderModalProps) => {
   const {
     handleClose,
@@ -53,7 +55,16 @@ const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: C
     snackbarMessage,
   } = useCreateOrderModal(dishes, onSuccess, onClose);
 
-  const availableTables = tables.filter((table) => table.status !== 'OUT_OF_SERVICE');
+  const availableTables = tables
+    .filter((table) => table.status !== 'OUT_OF_SERVICE')
+    .sort((a, b) => {
+      const aIndex = TABLE_SECTION_ORDER.indexOf(a.section);
+      const bIndex = TABLE_SECTION_ORDER.indexOf(b.section);
+      const aOrder = aIndex === -1 ? 999 : aIndex;
+      const bOrder = bIndex === -1 ? 999 : bIndex;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return a.name.localeCompare(b.name, 'uk');
+    });
   const availableStaff = staff.filter(
     (s) => s.position === 'WAITER' && s.status === 'ACTIVE',
   );
