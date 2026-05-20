@@ -1,5 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
@@ -19,6 +20,7 @@ const AdminDataTable = <T extends object>({
   columns,
   data,
   loading = false,
+  onView,
   onEdit,
   onDelete,
   onRowClick,
@@ -112,7 +114,7 @@ const AdminDataTable = <T extends object>({
                 ))
               }
               {
-                actions && (onEdit || onDelete) && (
+                actions && (onView || onEdit || onDelete) && (
                   <TableCell
                     align="right"
                     sx={
@@ -167,7 +169,7 @@ const AdminDataTable = <T extends object>({
                     ))
                   }
                   {
-                    actions && (onEdit || onDelete) && (
+                    actions && (onView || onEdit || onDelete) && (
                       <TableCell
                         align="right"
                         sx={
@@ -178,6 +180,32 @@ const AdminDataTable = <T extends object>({
                         }
                       >
                         <Box sx={ { display: 'flex', justifyContent: 'flex-end', gap: 0.5 } }>
+                          {
+                            onView && (
+                              <Tooltip title="Переглянути">
+                                <IconButton
+                                  size="small"
+                                  onClick={
+                                    (e) => {
+                                      e.stopPropagation();
+                                      onView(row);
+                                    }
+                                  }
+                                  sx={
+                                    {
+                                      color: '#64748b',
+                                      '&:hover': {
+                                        color: '#3b82f6',
+                                        backgroundColor: '#eff6ff',
+                                      },
+                                    }
+                                  }
+                                >
+                                  <VisibilityIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            )
+                          }
                           {
                             onEdit && (
                               <Tooltip title="Редагувати">

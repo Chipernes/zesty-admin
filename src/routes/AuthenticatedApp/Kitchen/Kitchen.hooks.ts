@@ -6,7 +6,7 @@ import useGetAllStaff from '../../../basics/graphql/queries/kitchen/getAllStaff.
 import useGetKitchenOrderDishes from '../../../basics/graphql/queries/kitchen/getKitchenOrderDishes.ts';
 import { OrderDish, OrderDishStatus, StaffPosition, StaffStatus, TableSection, MissingItem } from '../../../generated/zesty.types.ts';
 import { KanbanColumn } from './Kitchen.types.ts';
-import { groupByStatus, getNextStatus } from './Kitchen.utils.ts';
+import { groupByStatus, getNextStatus, getPreviousStatus } from './Kitchen.utils.ts';
 
 const useKitchenData = (sectionFilter: TableSection | null) => {
   const {
@@ -77,6 +77,21 @@ const useKitchenHandlers = (refetch: () => void) => {
     }
   }, [executeUpdateStatus, refetch]);
 
+  const handleRevertStatus = useCallback(async (dishId: string, currentStatus: OrderDishStatus) => {
+    const prevStatus = getPreviousStatus(currentStatus);
+    if (!prevStatus) return;
+
+    const result = await executeUpdateStatus(dishId, prevStatus);
+    if (result) {
+      setSnackbarMessage('Статус страви повернуто');
+      setSnackbarOpen(true);
+      await refetch();
+    } else {
+      setSnackbarMessage('Помилка при поверненні статусу');
+      setSnackbarOpen(true);
+    }
+  }, [executeUpdateStatus, refetch]);
+
   const proceedWithCooking = useCallback(async (dishId: string, cookId: string) => {
     const assignResult = await executeAssignCook(dishId, cookId);
     if (!assignResult) {
@@ -139,6 +154,7 @@ const useKitchenHandlers = (refetch: () => void) => {
     missingItemsDialogOpen,
     currentMissingItems,
     handleAdvanceStatus,
+    handleRevertStatus,
     handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,

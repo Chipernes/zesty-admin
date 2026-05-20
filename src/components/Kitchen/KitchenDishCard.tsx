@@ -1,16 +1,18 @@
-import { AccessTime as TimeIcon, Person as PersonIcon } from '@mui/icons-material';
-import { Box, Typography, Button, Chip } from '@mui/material';
+import { AccessTime as TimeIcon, Person as PersonIcon, Undo as UndoIcon } from '@mui/icons-material';
+import { Box, Typography, Button, Chip, IconButton, Tooltip } from '@mui/material';
 import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
-import { getTimeSinceOrdered, getActionLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
+import { getTimeSinceOrdered, getActionLabel, getRevertLabel } from '../../routes/AuthenticatedApp/Kitchen/Kitchen.utils.ts';
 
 type KitchenDishCardProps = {
   orderDish: OrderDish;
   onAdvanceStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
+  onRevertStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
   onOpenAssignCook: (dish: OrderDish) => void;
 };
 
-const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: KitchenDishCardProps) => {
+const KitchenDishCard = ({ orderDish, onAdvanceStatus, onRevertStatus, onOpenAssignCook }: KitchenDishCardProps) => {
   const actionLabel = getActionLabel(orderDish.status);
+  const revertLabel = getRevertLabel(orderDish.status);
   const timeSince = getTimeSinceOrdered(orderDish.created);
   const isUrgent = new Date().getTime() - new Date(orderDish.created).getTime() > 15 * 60000;
 
@@ -20,6 +22,10 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
     } else {
       onAdvanceStatus(orderDish._id, orderDish.status);
     }
+  };
+
+  const handleRevertClick = () => {
+    onRevertStatus(orderDish._id, orderDish.status);
   };
 
   return (
@@ -105,39 +111,64 @@ const KitchenDishCard = ({ orderDish, onAdvanceStatus, onOpenAssignCook }: Kitch
         )
       }
 
-      {
-        actionLabel && (
-          <Button
-            variant="contained"
-            size="small"
-            fullWidth
-            onClick={ handleActionClick }
-            sx={
-              {
-                fontWeight: 600,
-                py: 1,
-                borderRadius: 2,
-                boxShadow: 'none',
-                ...(orderDish.status === OrderDishStatus.PENDING
-                  ? {
-                    background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+      <Box sx={ { display: 'flex', gap: 1 } }>
+        {
+          revertLabel && (
+            <Tooltip title={ revertLabel }>
+              <IconButton
+                size="small"
+                onClick={ handleRevertClick }
+                sx={
+                  {
+                    border: '1px solid #e2e8f0',
+                    borderRadius: 2,
+                    color: '#64748b',
                     '&:hover': {
-                      background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+                      backgroundColor: '#f1f5f9',
+                      borderColor: '#cbd5e1',
                     },
                   }
-                  : {
-                    background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
-                    '&:hover': {
-                      background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
-                    },
-                  }),
+                }
+              >
+                <UndoIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )
+        }
+        {
+          actionLabel && (
+            <Button
+              variant="contained"
+              size="small"
+              fullWidth
+              onClick={ handleActionClick }
+              sx={
+                {
+                  fontWeight: 600,
+                  py: 1,
+                  borderRadius: 2,
+                  boxShadow: 'none',
+                  ...(orderDish.status === OrderDishStatus.PENDING
+                    ? {
+                      background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+                      },
+                    }
+                    : {
+                      background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                      },
+                    }),
+                }
               }
-            }
-          >
-            { actionLabel }
-          </Button>
-        )
-      }
+            >
+              { actionLabel }
+            </Button>
+          )
+        }
+      </Box>
     </Box>
   );
 };

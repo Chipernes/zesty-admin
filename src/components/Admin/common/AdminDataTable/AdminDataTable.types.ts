@@ -18,6 +18,7 @@ export type AdminDataTableProps<T> = {
   columns: Column<T>[];
   data: T[];
   loading?: boolean;
+  onView?: (item: T) => void;
   onEdit?: (item: T) => void;
   onDelete?: (item: T) => void;
   onRowClick?: (item: T) => void;

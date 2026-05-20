@@ -1,10 +1,18 @@
+import CloseIcon from '@mui/icons-material/Close';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -141,6 +149,7 @@ const stockFilterOptions = [
 
 const Ingredients = () => {
   const { ingredients, loading, error, refetch } = useIngredientsData();
+  const [viewIngredient, setViewIngredient] = useState<Ingredient | null>(null);
 
   const {
     isFormOpen,
@@ -263,6 +272,7 @@ const Ingredients = () => {
         columns={ columns }
         data={ filteredIngredients }
         loading={ loading }
+        onView={ setViewIngredient }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Інгредієнтів не знайдено"
@@ -287,6 +297,95 @@ const Ingredients = () => {
         message={ `Ви впевнені, що хочете видалити "${selectedIngredient?.title}"?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewIngredient }
+        onClose={ () => setViewIngredient(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>{ viewIngredient?.title }</Typography>
+          <IconButton onClick={ () => setViewIngredient(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewIngredient && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Залишок</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewIngredient.stock.toFixed(1) } { unitLabels[viewIngredient.unit] }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Мін. рівень</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewIngredient.minStockLevel.toFixed(1) } { unitLabels[viewIngredient.unit] }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Ціна за одиницю</Typography>
+                    <Typography fontWeight={ 500 }>{ viewIngredient.costPerUnit.toFixed(2) } грн</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Алерген</Typography>
+                    <Typography fontWeight={ 500 }>{ viewIngredient.isAllergic ? 'Так' : 'Ні' }</Typography>
+                  </Box>
+                </Box>
+
+                <Divider />
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Дата отримання</Typography>
+                    <Typography fontWeight={ 500 }>
+                      {
+                        viewIngredient.receivedDate
+                          ? new Date(viewIngredient.receivedDate).toLocaleDateString('uk-UA')
+                          : '-'
+                      }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Термін придатності</Typography>
+                    <Typography fontWeight={ 500 }>
+                      {
+                        viewIngredient.expiryDate
+                          ? new Date(viewIngredient.expiryDate).toLocaleDateString('uk-UA')
+                          : '-'
+                      }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
+                  <Typography fontWeight={ 500 }>{ viewIngredient.storageConditions || '-' }</Typography>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Постачальник</Typography>
+                  <Typography fontWeight={ 500 }>{ viewIngredient.supplier || '-' }</Typography>
+                </Box>
+
+                {
+                  viewIngredient.batchNote && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Примітки партії</Typography>
+                      <Typography fontWeight={ 500 }>{ viewIngredient.batchNote }</Typography>
+                    </Box>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

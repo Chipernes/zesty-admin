@@ -42,9 +42,21 @@ export const getNextStatus = (current: OrderDishStatus): OrderDishStatus | null 
   return null;
 };
 
+export const getPreviousStatus = (current: OrderDishStatus): OrderDishStatus | null => {
+  if (current === OrderDishStatus.COOKING) return OrderDishStatus.PENDING;
+  if (current === OrderDishStatus.READY) return OrderDishStatus.COOKING;
+  return null;
+};
+
 export const getActionLabel = (current: OrderDishStatus): string | null => {
   if (current === OrderDishStatus.PENDING) return 'Почати готувати';
   if (current === OrderDishStatus.COOKING) return 'Готово';
+  return null;
+};
+
+export const getRevertLabel = (current: OrderDishStatus): string | null => {
+  if (current === OrderDishStatus.COOKING) return 'Повернути';
+  if (current === OrderDishStatus.READY) return 'Повернути';
   return null;
 };
 
