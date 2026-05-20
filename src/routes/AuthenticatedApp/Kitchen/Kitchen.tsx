@@ -60,6 +60,7 @@ const Kitchen = () => {
     missingItemsDialogOpen,
     currentMissingItems,
     handleAdvanceStatus,
+    handleRevertStatus,
     handleStartCookingWithCook,
     handleOpenAssignCookModal,
     handleCloseAssignCookModal,
@@ -185,6 +186,7 @@ const Kitchen = () => {
               key={ column.status }
               column={ column }
               onAdvanceStatus={ handleAdvanceStatus }
+              onRevertStatus={ handleRevertStatus }
               onOpenAssignCook={ handleOpenAssignCookModal }
             />
           ))

@@ -10,10 +10,11 @@ const ITEMS_PER_LOAD = 6;
 type KanbanColumnProps = {
   column: KanbanColumnType;
   onAdvanceStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
+  onRevertStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
   onOpenAssignCook: (dish: OrderDish) => void;
 };
 
-const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColumnProps) => {
+const KanbanColumn = ({ column, onAdvanceStatus, onRevertStatus, onOpenAssignCook }: KanbanColumnProps) => {
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_LOAD);
 
   const visibleItems = column.items.slice(0, visibleCount);
@@ -113,6 +114,7 @@ const KanbanColumn = ({ column, onAdvanceStatus, onOpenAssignCook }: KanbanColum
                     key={ orderDish._id }
                     orderDish={ orderDish }
                     onAdvanceStatus={ onAdvanceStatus }
+                    onRevertStatus={ onRevertStatus }
                     onOpenAssignCook={ onOpenAssignCook }
                   />
                 ))
