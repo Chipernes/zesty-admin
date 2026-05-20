@@ -14,6 +14,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
@@ -92,6 +93,7 @@ type RecipeRow = {
 
 const SemiFinishedProducts = () => {
   const { products, ingredients, loading, error, refetch } = useSemiFinishedProductsData();
+  const [viewProduct, setViewProduct] = useState<SemiFinishedProduct | null>(null);
 
   const {
     isFormOpen,
@@ -326,6 +328,7 @@ const SemiFinishedProducts = () => {
         columns={ columns }
         data={ filteredProducts }
         loading={ loading }
+        onView={ setViewProduct }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Напівфабрикатів не знайдено"
@@ -528,6 +531,108 @@ const SemiFinishedProducts = () => {
             { isProducing ? 'Виробництво...' : 'Виробити' }
           </Button>
         </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={ !!viewProduct }
+        onClose={ () => setViewProduct(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>{ viewProduct?.title }</Typography>
+          <IconButton onClick={ () => setViewProduct(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewProduct && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                {
+                  viewProduct.description && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Опис</Typography>
+                      <Typography>{ viewProduct.description }</Typography>
+                    </Box>
+                  )
+                }
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Залишок</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewProduct.stock.toFixed(1) } { unitLabels[viewProduct.unit] }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Вихід з партії</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewProduct.outputQuantity } { unitLabels[viewProduct.unit] }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Divider />
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Дата виробництва</Typography>
+                    <Typography fontWeight={ 500 }>
+                      {
+                        viewProduct.productionDate
+                          ? new Date(viewProduct.productionDate).toLocaleDateString('uk-UA')
+                          : '-'
+                      }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Термін придатності</Typography>
+                    <Typography fontWeight={ 500 }>
+                      {
+                        viewProduct.expiryDate
+                          ? new Date(viewProduct.expiryDate).toLocaleDateString('uk-UA')
+                          : '-'
+                      }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
+                  <Typography fontWeight={ 500 }>{ viewProduct.storageConditions || '-' }</Typography>
+                </Box>
+
+                {
+                  viewProduct.recipe && viewProduct.recipe.length > 0 && (
+                    <>
+                      <Divider />
+                      <Box>
+                        <Typography variant="subtitle2" fontWeight={ 600 } sx={ { mb: 1 } }>
+                          Рецептура
+                        </Typography>
+                        {
+                          viewProduct.recipe.map((item, idx) => {
+                            const ing = getIngredientById(item.ingredient);
+                            return (
+                              <Box key={ idx } sx={ { display: 'flex', justifyContent: 'space-between', py: 0.5 } }>
+                                <Typography variant="body2">{ ing?.title || 'Невідомий інгредієнт' }</Typography>
+                                <Typography variant="body2" fontWeight={ 500 }>
+                                  { item.quantity } { ing ? unitLabels[ing.unit] : '' }
+                                </Typography>
+                              </Box>
+                            );
+                          })
+                        }
+                      </Box>
+                    </>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
       </Dialog>
     </Box>
   );
