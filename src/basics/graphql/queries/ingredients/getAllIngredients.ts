@@ -12,6 +12,11 @@ const GET_ALL_INGREDIENTS = gql`
       costPerUnit
       isAllergic
       photo
+      receivedDate
+      expiryDate
+      storageConditions
+      supplier
+      batchNote
       created
       updated
     }
