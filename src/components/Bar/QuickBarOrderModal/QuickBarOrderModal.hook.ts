@@ -17,7 +17,6 @@ import { SelectedDrink } from './QuickBarOrderModal.types.ts';
 
 const useQuickBarOrderModal = (onSuccess: () => void, onClose: () => void) => {
   const [selectedTable, setSelectedTable] = useState('');
-  const [selectedStaff, setSelectedStaff] = useState('');
   const [selectedDrinks, setSelectedDrinks] = useState<SelectedDrink[]>([]);
   const [currentDrink, setCurrentDrink] = useState('');
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -107,7 +106,6 @@ const useQuickBarOrderModal = (onSuccess: () => void, onClose: () => void) => {
 
   const handleClose = () => {
     setSelectedTable('');
-    setSelectedStaff('');
     setSelectedDrinks([]);
     setCurrentDrink('');
     setError('');
@@ -122,20 +120,22 @@ const useQuickBarOrderModal = (onSuccess: () => void, onClose: () => void) => {
       return;
     }
 
-    if (!selectedStaff) {
-      setError('Оберіть бармена');
-      return;
-    }
-
     if (selectedDrinks.length === 0) {
       setError('Додайте хоча б один напій');
       return;
     }
 
+    if (bartenders.length === 0) {
+      setError('Немає активних барменів');
+      return;
+    }
+
+    const defaultBartenderId = bartenders[0]._id;
+
     try {
       const createdOrder = await executeCreateOrder({
         table: selectedTable,
-        staff: selectedStaff,
+        staff: defaultBartenderId,
         status: OrderStatus.OPEN,
         totalPrice: calculateTotalPrice(),
       });
@@ -149,7 +149,7 @@ const useQuickBarOrderModal = (onSuccess: () => void, onClose: () => void) => {
         selectedDrinks.map((selected) => executeCreateOrderDish({
           order: createdOrderId,
           dish: selected.dishId,
-          staff: selectedStaff,
+          staff: defaultBartenderId,
           quantity: selected.quantity,
           price: selected.dish.price,
           status: OrderDishStatus.PENDING,
@@ -172,13 +172,10 @@ const useQuickBarOrderModal = (onSuccess: () => void, onClose: () => void) => {
     setError,
     selectedTable,
     setSelectedTable,
-    selectedStaff,
-    setSelectedStaff,
     currentDrink,
     setCurrentDrink,
     drinks,
     barTables,
-    bartenders,
     handleAddDrink,
     selectedDrinks,
     handleQuantityChange,

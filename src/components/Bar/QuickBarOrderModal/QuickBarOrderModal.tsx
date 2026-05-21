@@ -20,7 +20,7 @@ import {
   TextField,
   CircularProgress,
 } from '@mui/material';
-import { Dish, Staff, Table } from '../../../generated/zesty.types.ts';
+import { Dish, Table } from '../../../generated/zesty.types.ts';
 import useQuickBarOrderModal from './QuickBarOrderModal.hook.ts';
 import { QuickBarOrderModalProps } from './QuickBarOrderModal.types.ts';
 
@@ -31,13 +31,10 @@ const QuickBarOrderModal = ({ open, onClose, onSuccess }: QuickBarOrderModalProp
     setError,
     selectedTable,
     setSelectedTable,
-    selectedStaff,
-    setSelectedStaff,
     currentDrink,
     setCurrentDrink,
     drinks,
     barTables,
-    bartenders,
     handleAddDrink,
     selectedDrinks,
     handleQuantityChange,
@@ -52,11 +49,9 @@ const QuickBarOrderModal = ({ open, onClose, onSuccess }: QuickBarOrderModalProp
   } = useQuickBarOrderModal(onSuccess, onClose);
 
   const selectedTableObj = barTables.find((t) => t._id === selectedTable) || null;
-  const selectedStaffObj = bartenders.find((s) => s._id === selectedStaff) || null;
   const selectedDrinkObj = drinks.find((d) => d._id === currentDrink) || null;
 
   const getTableLabel = (table: Table) => table.name;
-  const getStaffLabel = (s: Staff) => `${s.firstName} ${s.lastName}`;
   const getDrinkLabel = (dish: Dish) => `${dish.title} — ${dish.price.toFixed(0)} ₴`;
 
   if (loading) {
@@ -132,7 +127,7 @@ const QuickBarOrderModal = ({ open, onClose, onSuccess }: QuickBarOrderModalProp
             )
           }
 
-          <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 3 } }>
+          <Box sx={ { mt: 1, mb: 3 } }>
             <Autocomplete
               options={ barTables }
               getOptionLabel={ getTableLabel }
@@ -150,25 +145,6 @@ const QuickBarOrderModal = ({ open, onClose, onSuccess }: QuickBarOrderModalProp
               }
               isOptionEqualToValue={ (option, value) => option._id === value._id }
               noOptionsText="Немає столиків секції Бар"
-            />
-
-            <Autocomplete
-              options={ bartenders }
-              getOptionLabel={ getStaffLabel }
-              value={ selectedStaffObj }
-              onChange={ (_, newValue) => setSelectedStaff(newValue?._id || '') }
-              renderInput={
-                (params) => (
-                  <TextField
-                    { ...params }
-                    label="Бармен"
-                    required
-                    size="small"
-                  />
-                )
-              }
-              isOptionEqualToValue={ (option, value) => option._id === value._id }
-              noOptionsText="Немає активних барменів"
             />
           </Box>
 

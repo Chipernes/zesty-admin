@@ -1,7 +1,7 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Box, Typography, Chip, Button } from '@mui/material';
 import { useState } from 'react';
-import { OrderDishStatus } from '../../generated/zesty.types.ts';
+import { OrderDish, OrderDishStatus } from '../../generated/zesty.types.ts';
 import { KanbanColumn as KanbanColumnType } from '../../routes/AuthenticatedApp/Bar/Bar.types.ts';
 import BarDrinkCard from './BarDrinkCard.tsx';
 
@@ -11,9 +11,10 @@ type BarKanbanColumnProps = {
   column: KanbanColumnType;
   onAdvanceStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
   onRevertStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
+  onOpenAssignBartender: (dish: OrderDish) => void;
 };
 
-const BarKanbanColumn = ({ column, onAdvanceStatus, onRevertStatus }: BarKanbanColumnProps) => {
+const BarKanbanColumn = ({ column, onAdvanceStatus, onRevertStatus, onOpenAssignBartender }: BarKanbanColumnProps) => {
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_LOAD);
 
   const visibleItems = column.items.slice(0, visibleCount);
@@ -114,6 +115,7 @@ const BarKanbanColumn = ({ column, onAdvanceStatus, onRevertStatus }: BarKanbanC
                     orderDish={ orderDish }
                     onAdvanceStatus={ onAdvanceStatus }
                     onRevertStatus={ onRevertStatus }
+                    onOpenAssignBartender={ onOpenAssignBartender }
                   />
                 ))
               }

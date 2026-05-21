@@ -7,9 +7,10 @@ type BarDrinkCardProps = {
   orderDish: OrderDish;
   onAdvanceStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
   onRevertStatus: (dishId: string, currentStatus: OrderDishStatus) => void;
+  onOpenAssignBartender: (dish: OrderDish) => void;
 };
 
-const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus }: BarDrinkCardProps) => {
+const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus, onOpenAssignBartender }: BarDrinkCardProps) => {
   const actionLabel = getActionLabel(orderDish.status);
   const revertLabel = getRevertLabel(orderDish.status);
   const timeSince = getTimeSinceOrdered(orderDish.created);
@@ -17,7 +18,11 @@ const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus }: BarDrinkCa
   const isBarOrder = orderDish.source === OrderDishSource.BAR;
 
   const handleActionClick = () => {
-    onAdvanceStatus(orderDish._id, orderDish.status);
+    if (orderDish.status === OrderDishStatus.PENDING) {
+      onOpenAssignBartender(orderDish);
+    } else {
+      onAdvanceStatus(orderDish._id, orderDish.status);
+    }
   };
 
   const handleRevertClick = () => {
@@ -101,12 +106,28 @@ const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus }: BarDrinkCa
 
       {
         orderDish.order?.table && (
-          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
-            <PersonIcon sx={ { fontSize: 16, color: '#64748b' } } />
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 1 } }>
             <Typography variant="body2" sx={ { color: '#64748b' } }>
               { orderDish.order.table.name }
             </Typography>
           </Box>
+        )
+      }
+
+      {
+        orderDish.staff && orderDish.status !== OrderDishStatus.PENDING && (
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 1, mb: 2 } }>
+            <PersonIcon sx={ { fontSize: 16, color: '#8b5cf6' } } />
+            <Typography variant="body2" sx={ { color: '#8b5cf6', fontWeight: 500 } }>
+              { orderDish.staff.firstName } { orderDish.staff.lastName }
+            </Typography>
+          </Box>
+        )
+      }
+
+      {
+        (!orderDish.staff || orderDish.status === OrderDishStatus.PENDING) && (
+          <Box sx={ { mb: 2 } } />
         )
       }
 
