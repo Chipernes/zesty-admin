@@ -75,6 +75,15 @@ export type CreateExpenseInput = {
   supplier?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type CreateIncomeInput = {
+  amount: Scalars['Float']['input'];
+  category: IncomeCategory;
+  date: Scalars['DateTime']['input'];
+  description: Scalars['String']['input'];
+  referenceNumber?: InputMaybe<Scalars['String']['input']>;
+  source?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type CreateIngredientInput = {
   batchNote?: InputMaybe<Scalars['String']['input']>;
   costPerUnit?: InputMaybe<Scalars['Float']['input']>;
@@ -294,6 +303,12 @@ export type ExpenseFilterInput = {
   dateTo?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
+export type ExpenseStats = {
+  __typename?: 'ExpenseStats';
+  thisMonthTotal: Scalars['Float']['output'];
+  topCategory: Scalars['String']['output'];
+};
+
 export type FinancialDashboard = {
   __typename?: 'FinancialDashboard';
   averageOrderValue: Scalars['Float']['output'];
@@ -310,6 +325,38 @@ export enum Gender {
   FEMALE = 'FEMALE',
   MALE = 'MALE'
 }
+
+export type Income = {
+  __typename?: 'Income';
+  _id: Scalars['String']['output'];
+  amount: Scalars['Float']['output'];
+  category: IncomeCategory;
+  created: Scalars['DateTime']['output'];
+  date: Scalars['DateTime']['output'];
+  description: Scalars['String']['output'];
+  referenceNumber?: Maybe<Scalars['String']['output']>;
+  source?: Maybe<Scalars['String']['output']>;
+  updated: Scalars['DateTime']['output'];
+};
+
+export enum IncomeCategory {
+  CATERING = 'CATERING',
+  EVENTS = 'EVENTS',
+  OTHER = 'OTHER',
+  SALES = 'SALES'
+}
+
+export type IncomeFilterInput = {
+  category?: InputMaybe<IncomeCategory>;
+  dateFrom?: InputMaybe<Scalars['DateTime']['input']>;
+  dateTo?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type IncomeStats = {
+  __typename?: 'IncomeStats';
+  thisMonthTotal: Scalars['Float']['output'];
+  topCategory: Scalars['String']['output'];
+};
 
 export type Ingredient = {
   __typename?: 'Ingredient';
@@ -375,6 +422,7 @@ export type Mutation = {
   createDish: Dish;
   createDishIngredient: DishIngredient;
   createExpense: Expense;
+  createIncome: Income;
   createIngredient: Ingredient;
   createMenu: Menu;
   createOrder: Order;
@@ -393,6 +441,7 @@ export type Mutation = {
   removeDish: Dish;
   removeDishIngredient: DishIngredient;
   removeExpense: Expense;
+  removeIncome: Income;
   removeIngredient: Ingredient;
   removeMenu: Menu;
   removeOrder: Order;
@@ -409,6 +458,7 @@ export type Mutation = {
   updateDish: Dish;
   updateDishIngredient: DishIngredient;
   updateExpense: Expense;
+  updateIncome: Income;
   updateIngredient: Ingredient;
   updateIngredientStock: Ingredient;
   updateMenu: Menu;
@@ -443,6 +493,11 @@ export type MutationCreateDishIngredientArgs = {
 
 export type MutationCreateExpenseArgs = {
   createExpenseInput: CreateExpenseInput;
+};
+
+
+export type MutationCreateIncomeArgs = {
+  createIncomeInput: CreateIncomeInput;
 };
 
 
@@ -532,6 +587,11 @@ export type MutationRemoveExpenseArgs = {
 };
 
 
+export type MutationRemoveIncomeArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type MutationRemoveIngredientArgs = {
   id: Scalars['String']['input'];
 };
@@ -612,6 +672,12 @@ export type MutationUpdateDishIngredientArgs = {
 export type MutationUpdateExpenseArgs = {
   id: Scalars['String']['input'];
   updateExpenseInput: UpdateExpenseInput;
+};
+
+
+export type MutationUpdateIncomeArgs = {
+  id: Scalars['String']['input'];
+  updateIncomeInput: UpdateIncomeInput;
 };
 
 
@@ -755,6 +821,14 @@ export type PaginatedExpenseResponse = {
   __typename?: 'PaginatedExpenseResponse';
   items: Array<Expense>;
   meta: PaginationMeta;
+  stats: ExpenseStats;
+};
+
+export type PaginatedIncomeResponse = {
+  __typename?: 'PaginatedIncomeResponse';
+  items: Array<Income>;
+  meta: PaginationMeta;
+  stats: IncomeStats;
 };
 
 export type PaginatedOrderResponse = {
@@ -835,6 +909,8 @@ export type Query = {
   findAllDishes: Array<Dish>;
   findAllExpenses: Array<Expense>;
   findAllExpensesPaginated: PaginatedExpenseResponse;
+  findAllIncomes: Array<Income>;
+  findAllIncomesPaginated: PaginatedIncomeResponse;
   findAllIngredients: Array<Ingredient>;
   findAllMenus: Array<Menu>;
   findAllOrderDishes: Array<OrderDish>;
@@ -852,6 +928,7 @@ export type Query = {
   findOneDish: Dish;
   findOneDishIngredient: DishIngredient;
   findOneExpense: Expense;
+  findOneIncome: Income;
   findOneIngredient: Ingredient;
   findOneMenu: Menu;
   findOneOrder: Order;
@@ -918,6 +995,17 @@ export type QueryFindAllExpensesPaginatedArgs = {
 };
 
 
+export type QueryFindAllIncomesArgs = {
+  filter?: InputMaybe<IncomeFilterInput>;
+};
+
+
+export type QueryFindAllIncomesPaginatedArgs = {
+  filter?: InputMaybe<IncomeFilterInput>;
+  pagination?: InputMaybe<PaginationInput>;
+};
+
+
 export type QueryFindAllOrdersPaginatedArgs = {
   filter?: InputMaybe<OrderFilterInput>;
   pagination?: InputMaybe<PaginationInput>;
@@ -956,6 +1044,11 @@ export type QueryFindOneDishIngredientArgs = {
 
 
 export type QueryFindOneExpenseArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryFindOneIncomeArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -1278,6 +1371,15 @@ export type UpdateExpenseInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   invoiceNumber?: InputMaybe<Scalars['String']['input']>;
   supplier?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateIncomeInput = {
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  category?: InputMaybe<IncomeCategory>;
+  date?: InputMaybe<Scalars['DateTime']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  referenceNumber?: InputMaybe<Scalars['String']['input']>;
+  source?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateIngredientInput = {

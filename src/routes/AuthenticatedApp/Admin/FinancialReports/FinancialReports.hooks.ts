@@ -6,16 +6,13 @@ import useGetProfitLossReport from '../../../../basics/graphql/queries/financial
 
 export const useFinancialReportsData = () => {
   const [periodStart, setPeriodStart] = useState<Date>(() => {
-    const date = new Date();
-    date.setDate(1);
-    date.setHours(0, 0, 0, 0);
-    return date;
+    const now = new Date();
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0));
   });
 
   const [periodEnd, setPeriodEnd] = useState<Date>(() => {
-    const date = new Date();
-    date.setHours(23, 59, 59, 999);
-    return date;
+    const now = new Date();
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59));
   });
 
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
@@ -74,7 +71,7 @@ export const useChartData = (
     return {
       labels: monthlyData.map((m) => m.monthName),
       revenue: monthlyData.map((m) => m.totalRevenue),
-      expenses: monthlyData.map((m) => m.totalExpenses + m.totalSalaries),
+      expenses: monthlyData.map((m) => m.totalExpenses),
       profit: monthlyData.map((m) => m.netProfit),
     };
   }, [monthlyData]);

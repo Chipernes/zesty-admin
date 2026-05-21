@@ -1,0 +1,141 @@
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useCreateIncomeMutation } from '../../../../basics/graphql/mutations/incomes/createIncome.ts';
+import { useRemoveIncomeMutation } from '../../../../basics/graphql/mutations/incomes/removeIncome.ts';
+import { useUpdateIncomeMutation } from '../../../../basics/graphql/mutations/incomes/updateIncome.ts';
+import useGetAllIncomesPaginated from '../../../../basics/graphql/queries/incomes/getAllIncomesPaginated.ts';
+import { Income, IncomeCategory, IncomeFilterInput, IncomeStats, PaginationMeta } from '../../../../generated/zesty.types.ts';
+
+const ITEMS_PER_PAGE = 15;
+
+export const useIncomesData = (categoryFilter: IncomeCategory | 'ALL') => {
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter]);
+
+  const filter: IncomeFilterInput | undefined = categoryFilter !== 'ALL'
+    ? { category: categoryFilter }
+    : undefined;
+
+  const { data, loading, error, refetch } = useGetAllIncomesPaginated(
+    filter,
+    { page, limit: ITEMS_PER_PAGE },
+  );
+
+  return {
+    incomes: data?.items || [],
+    meta: data?.meta || null,
+    stats: data?.stats || null,
+    loading,
+    error,
+    refetch,
+    page,
+    setPage,
+  };
+};
+
+export const useIncomesFilters = (
+  incomes: Income[],
+  searchTerm: string,
+  meta: PaginationMeta | null,
+  serverStats: IncomeStats | null,
+) => {
+  const filteredIncomes = useMemo(() => {
+    if (searchTerm === '') return incomes;
+
+    return incomes.filter((income) => {
+      return income.description?.toLowerCase().includes(searchTerm.toLowerCase())
+        || income.source?.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+  }, [incomes, searchTerm]);
+
+  const stats = useMemo(() => ({
+    thisMonthTotal: serverStats?.thisMonthTotal || 0,
+    incomesCount: meta?.total || 0,
+    topCategory: serverStats?.topCategory || '-',
+  }), [meta, serverStats]);
+
+  return { filteredIncomes, stats };
+};
+
+export const useIncomesHandlers = (onRefetch: () => void) => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedIncome, setSelectedIncome] = useState<Income | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const [createIncome, { loading: createLoading }] = useCreateIncomeMutation();
+  const [updateIncome, { loading: updateLoading }] = useUpdateIncomeMutation();
+  const [removeIncome, { loading: removeLoading }] = useRemoveIncomeMutation();
+
+  const handleOpenCreate = useCallback(() => {
+    setSelectedIncome(null);
+    setIsFormOpen(true);
+  }, []);
+
+  const handleOpenEdit = useCallback((income: Income) => {
+    setSelectedIncome(income);
+    setIsFormOpen(true);
+  }, []);
+
+  const handleOpenDelete = useCallback((income: Income) => {
+    setSelectedIncome(income);
+    setIsDeleteOpen(true);
+  }, []);
+
+  const handleCloseForm = useCallback(() => {
+    setIsFormOpen(false);
+    setSelectedIncome(null);
+  }, []);
+
+  const handleCloseDelete = useCallback(() => {
+    setIsDeleteOpen(false);
+    setSelectedIncome(null);
+  }, []);
+
+  const handleSubmit = useCallback(async (values: Record<string, unknown>) => {
+    const input = {
+      category: values.category as IncomeCategory,
+      amount: Number(values.amount),
+      description: values.description as string,
+      date: new Date(values.date as string).toISOString(),
+      source: values.source as string || undefined,
+      referenceNumber: values.referenceNumber as string || undefined,
+    };
+
+    if (selectedIncome) {
+      await updateIncome(selectedIncome._id, input);
+    } else {
+      await createIncome(input);
+    }
+
+    handleCloseForm();
+    onRefetch();
+  }, [selectedIncome, createIncome, updateIncome, handleCloseForm, onRefetch]);
+
+  const handleDelete = useCallback(async () => {
+    if (!selectedIncome) return;
+
+    await removeIncome(selectedIncome._id);
+    handleCloseDelete();
+    onRefetch();
+  }, [selectedIncome, removeIncome, handleCloseDelete, onRefetch]);
+
+  return {
+    isFormOpen,
+    isDeleteOpen,
+    selectedIncome,
+    searchTerm,
+    setSearchTerm,
+    handleOpenCreate,
+    handleOpenEdit,
+    handleOpenDelete,
+    handleCloseForm,
+    handleCloseDelete,
+    handleSubmit,
+    handleDelete,
+    isSubmitting: createLoading || updateLoading,
+    isDeleting: removeLoading,
+  };
+};

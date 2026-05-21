@@ -4,6 +4,7 @@ import { AIAnalytics } from './Admin/AIAnalytics/AIAnalytics.tsx';
 import DishManagement from './Admin/DishManagement/DishManagement.tsx';
 import Expenses from './Admin/Expenses/Expenses.tsx';
 import FinancialReports from './Admin/FinancialReports/FinancialReports.tsx';
+import Incomes from './Admin/Incomes/Incomes.tsx';
 import Ingredients from './Admin/Ingredients/Ingredients.tsx';
 import MenuManagement from './Admin/MenuManagement/MenuManagement.tsx';
 import Payroll from './Admin/Payroll/Payroll.tsx';
@@ -39,6 +40,7 @@ const AuthenticatedApp = () => {
           <Route path="ai-analytics" element={ <AIAnalytics /> } />
           <Route path="payroll" element={ <Payroll /> } />
           <Route path="expenses" element={ <Expenses /> } />
+          <Route path="incomes" element={ <Incomes /> } />
           <Route path="ingredients" element={ <Ingredients /> } />
           <Route path="semi-finished-products" element={ <SemiFinishedProducts /> } />
           <Route path="menus" element={ <MenuManagement /> } />
