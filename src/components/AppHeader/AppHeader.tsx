@@ -26,6 +26,7 @@ type PagesType = {
 
 const allPages: PagesType[] = [
   { label: 'Обслуговування', path: '/service', role: 'SERVICE' },
+  { label: 'Бар', path: '/bar', role: 'BAR' },
   { label: 'Кухня', path: '/kitchen', role: 'COOK' },
   { label: 'Адміністрування', path: '/administration', role: 'ADMINISTRATION' },
 ];

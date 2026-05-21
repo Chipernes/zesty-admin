@@ -10,6 +10,7 @@ import Payroll from './Admin/Payroll/Payroll.tsx';
 import SemiFinishedProducts from './Admin/SemiFinishedProducts/SemiFinishedProducts.tsx';
 import StaffManagement from './Admin/StaffManagement/StaffManagement.tsx';
 import TableManagement from './Admin/TableManagement/TableManagement.tsx';
+import Bar from './Bar/Bar.tsx';
 import Home from './Home/Home';
 import Kitchen from './Kitchen/Kitchen.tsx';
 import NotFound from './NotFound/NotFound';
@@ -18,6 +19,7 @@ import {
   homeRoute,
   service,
   kitchenRoute,
+  barRoute,
   adminRoute,
 } from 'basics/constants/routes.constants.ts';
 
@@ -29,6 +31,7 @@ const AuthenticatedApp = () => {
         <Route path={ homeRoute } element={ <Home /> } />
         <Route path={ service } element={ <OrderService /> } />
         <Route path={ kitchenRoute } element={ <Kitchen /> } />
+        <Route path={ barRoute } element={ <Bar /> } />
 
         <Route path={ adminRoute } element={ <AdminLayout /> }>
           <Route index element={ <FinancialReports /> } />

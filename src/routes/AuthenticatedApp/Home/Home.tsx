@@ -15,6 +15,7 @@ const Home = () => {
   const handleRightCardClick = () => {
     if (user?.role === UserRole.SERVICE) navigate('/service');
     else if (user?.role === UserRole.COOK) navigate('/kitchen');
+    else if (user?.role === UserRole.BAR) navigate('/bar');
     else navigate('/administration');
   };
 
