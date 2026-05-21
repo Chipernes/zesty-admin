@@ -5,8 +5,8 @@ import {
   Alert,
   Snackbar,
 } from '@mui/material';
-import BarKanbanColumn from '../../../components/Bar/BarKanbanColumn.tsx';
 import BarFilterBar from '../../../components/Bar/BarFilterBar.tsx';
+import BarKanbanColumn from '../../../components/Bar/BarKanbanColumn.tsx';
 import { useBarData, useBarColumns, useBarHandlers } from './Bar.hooks.ts';
 
 const Bar = () => {

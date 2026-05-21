@@ -14,17 +14,17 @@ type BarFilterBarProps = {
 const BarFilterBar = ({ onRefresh }: BarFilterBarProps) => (
   <Paper
     sx={
-        {
-          p: 2.5,
-          mb: 3,
-          borderRadius: 3,
-          border: '1px solid #e2e8f0',
-          boxShadow: 'none',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-        }
+      {
+        p: 2.5,
+        mb: 3,
+        borderRadius: 3,
+        border: '1px solid #e2e8f0',
+        boxShadow: 'none',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 2,
       }
+    }
   >
     <Typography variant="body2" sx={ { color: '#64748b' } }>
       Замовлення напоїв оновлюються автоматично
@@ -36,12 +36,12 @@ const BarFilterBar = ({ onRefresh }: BarFilterBarProps) => (
       <IconButton
         onClick={ onRefresh }
         sx={
-            {
-              color: '#8b5cf6',
-              backgroundColor: '#f5f3ff',
-              '&:hover': { backgroundColor: '#ede9fe' },
-            }
+          {
+            color: '#8b5cf6',
+            backgroundColor: '#f5f3ff',
+            '&:hover': { backgroundColor: '#ede9fe' },
           }
+        }
       >
         <RefreshIcon />
       </IconButton>
