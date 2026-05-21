@@ -8,6 +8,7 @@ import PsychologyIcon from '@mui/icons-material/Psychology';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import TableRestaurantIcon from '@mui/icons-material/TableRestaurant';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import List from '@mui/material/List';
@@ -25,6 +26,7 @@ import {
   adminFinancialReportsRoute,
   adminPayrollRoute,
   adminExpensesRoute,
+  adminIncomesRoute,
   adminIngredientsRoute,
   adminSemiFinishedProductsRoute,
   adminAIAnalyticsRoute,
@@ -37,6 +39,7 @@ const menuItems = [
   { label: 'AI Аналітика', path: adminAIAnalyticsRoute, icon: <PsychologyIcon /> },
   { label: 'Зарплати', path: adminPayrollRoute, icon: <PaymentsIcon /> },
   { label: 'Витрати', path: adminExpensesRoute, icon: <ReceiptLongIcon /> },
+  { label: 'Доходи', path: adminIncomesRoute, icon: <TrendingUpIcon /> },
   { label: 'Інгредієнти', path: adminIngredientsRoute, icon: <InventoryIcon /> },
   { label: 'Напівфабрикати', path: adminSemiFinishedProductsRoute, icon: <FactoryIcon /> },
   { label: 'Меню', path: adminMenusRoute, icon: <MenuBookIcon /> },
