@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CategoryIcon from '@mui/icons-material/Category';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
@@ -31,7 +32,7 @@ const categoryLabels: Record<IncomeCategory, string> = {
 
 const categoryColors: Record<IncomeCategory, 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'default'> = {
   [IncomeCategory.SALES]: 'success',
-  [IncomeCategory.CATERING]: 'primary',
+  [IncomeCategory.CATERING]: 'info',
   [IncomeCategory.EVENTS]: 'warning',
   [IncomeCategory.OTHER]: 'default',
 };
@@ -86,16 +87,16 @@ const categoryFilterOptions = [
 ];
 
 const Incomes = () => {
-  const { incomes, meta, loading, error, refetch, setPage } = useIncomesData();
+  const [categoryFilter, setCategoryFilter] = useState<IncomeCategory | 'ALL'>('ALL');
+
+  const { incomes, meta, loading, error, refetch, setPage } = useIncomesData(categoryFilter);
 
   const {
     isFormOpen,
     isDeleteOpen,
     selectedIncome,
     searchTerm,
-    categoryFilter,
     setSearchTerm,
-    setCategoryFilter,
     handleOpenCreate,
     handleOpenEdit,
     handleOpenDelete,
@@ -110,7 +111,6 @@ const Incomes = () => {
   const { filteredIncomes, stats } = useIncomesFilters(
     incomes,
     searchTerm,
-    categoryFilter,
     meta,
   );
 

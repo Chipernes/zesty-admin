@@ -1,17 +1,25 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useCreateIncomeMutation } from '../../../../basics/graphql/mutations/incomes/createIncome.ts';
 import { useRemoveIncomeMutation } from '../../../../basics/graphql/mutations/incomes/removeIncome.ts';
 import { useUpdateIncomeMutation } from '../../../../basics/graphql/mutations/incomes/updateIncome.ts';
 import useGetAllIncomesPaginated from '../../../../basics/graphql/queries/incomes/getAllIncomesPaginated.ts';
-import { Income, IncomeCategory, PaginationMeta } from '../../../../generated/zesty.types.ts';
+import { Income, IncomeCategory, IncomeFilterInput, PaginationMeta } from '../../../../generated/zesty.types.ts';
 
 const ITEMS_PER_PAGE = 15;
 
-export const useIncomesData = () => {
+export const useIncomesData = (categoryFilter: IncomeCategory | 'ALL') => {
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter]);
+
+  const filter: IncomeFilterInput | undefined = categoryFilter !== 'ALL'
+    ? { category: categoryFilter }
+    : undefined;
+
   const { data, loading, error, refetch } = useGetAllIncomesPaginated(
-    undefined,
+    filter,
     { page, limit: ITEMS_PER_PAGE },
   );
 
@@ -29,20 +37,16 @@ export const useIncomesData = () => {
 export const useIncomesFilters = (
   incomes: Income[],
   searchTerm: string,
-  categoryFilter: IncomeCategory | 'ALL',
   meta: PaginationMeta | null,
 ) => {
   const filteredIncomes = useMemo(() => {
+    if (searchTerm === '') return incomes;
+
     return incomes.filter((income) => {
-      const matchesSearch = searchTerm === ''
-        || income.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      return income.description?.toLowerCase().includes(searchTerm.toLowerCase())
         || income.source?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesCategory = categoryFilter === 'ALL' || income.category === categoryFilter;
-
-      return matchesSearch && matchesCategory;
     });
-  }, [incomes, searchTerm, categoryFilter]);
+  }, [incomes, searchTerm]);
 
   const stats = useMemo(() => {
     const totalAmount = incomes.reduce((sum, e) => sum + e.amount, 0);
@@ -76,7 +80,6 @@ export const useIncomesHandlers = (onRefetch: () => void) => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedIncome, setSelectedIncome] = useState<Income | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<IncomeCategory | 'ALL'>('ALL');
 
   const [createIncome, { loading: createLoading }] = useCreateIncomeMutation();
   const [updateIncome, { loading: updateLoading }] = useUpdateIncomeMutation();
@@ -140,9 +143,7 @@ export const useIncomesHandlers = (onRefetch: () => void) => {
     isDeleteOpen,
     selectedIncome,
     searchTerm,
-    categoryFilter,
     setSearchTerm,
-    setCategoryFilter,
     handleOpenCreate,
     handleOpenEdit,
     handleOpenDelete,
