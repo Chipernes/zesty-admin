@@ -103,6 +103,7 @@ export type CreateOrderDishInput = {
   paymentMethod?: OrderPaymentMethod;
   price?: InputMaybe<Scalars['Float']['input']>;
   quantity?: Scalars['Float']['input'];
+  source?: InputMaybe<OrderDishSource>;
   staff: Scalars['String']['input'];
   status?: OrderDishStatus;
 };
@@ -713,10 +714,16 @@ export type OrderDish = {
   prepared?: Maybe<Scalars['DateTime']['output']>;
   price: Scalars['Float']['output'];
   quantity: Scalars['Float']['output'];
+  source?: Maybe<OrderDishSource>;
   staff: Staff;
   status: OrderDishStatus;
   updated: Scalars['DateTime']['output'];
 };
+
+export enum OrderDishSource {
+  BAR = 'BAR',
+  WAITER = 'WAITER'
+}
 
 export enum OrderDishStatus {
   CANCELLED = 'CANCELLED',
@@ -820,6 +827,7 @@ export type ProfitabilityStats = {
 export type Query = {
   __typename?: 'Query';
   askAI: AiChatResponse;
+  barOrderDishes: Array<OrderDish>;
   checkDishAvailability: DishAvailability;
   checkMultipleDishesAvailability: Array<DishAvailability>;
   expiringSoonSemiFinishedProducts: Array<SemiFinishedProduct>;
@@ -875,6 +883,12 @@ export type Query = {
 
 export type QueryAskAiArgs = {
   question: Scalars['String']['input'];
+};
+
+
+export type QueryBarOrderDishesArgs = {
+  section?: InputMaybe<TableSection>;
+  statuses?: InputMaybe<Array<OrderDishStatus>>;
 };
 
 
@@ -1197,6 +1211,7 @@ export type Staff = {
 
 export enum StaffPosition {
   ADMIN = 'ADMIN',
+  BARTENDER = 'BARTENDER',
   COOK = 'COOK',
   WAITER = 'WAITER'
 }
@@ -1293,6 +1308,7 @@ export type UpdateOrderDishInput = {
   paymentMethod?: InputMaybe<OrderPaymentMethod>;
   price?: InputMaybe<Scalars['Float']['input']>;
   quantity?: InputMaybe<Scalars['Float']['input']>;
+  source?: InputMaybe<OrderDishSource>;
   staff?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<OrderDishStatus>;
 };
@@ -1386,6 +1402,7 @@ export type User = {
 export enum UserRole {
   ADMIN = 'ADMIN',
   ADMINISTRATION = 'ADMINISTRATION',
+  BAR = 'BAR',
   COOK = 'COOK',
   GUEST = 'GUEST',
   SERVICE = 'SERVICE'
