@@ -63,7 +63,10 @@ const useBarHandlers = (refetch: () => void) => {
 
     const result = await executeUpdateStatus(dishId, nextStatus);
     if (result) {
-      setSnackbarMessage('Напій готовий');
+      const message = nextStatus === OrderDishStatus.READY
+        ? 'Напій готовий'
+        : 'Напій подано';
+      setSnackbarMessage(message);
       setSnackbarOpen(true);
       await refetch();
     } else {

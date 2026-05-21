@@ -39,6 +39,7 @@ export const getTimeSinceOrdered = (createdDate: string): string => {
 export const getNextStatus = (current: OrderDishStatus): OrderDishStatus | null => {
   if (current === OrderDishStatus.PENDING) return OrderDishStatus.COOKING;
   if (current === OrderDishStatus.COOKING) return OrderDishStatus.READY;
+  if (current === OrderDishStatus.READY) return OrderDishStatus.SERVED;
   return null;
 };
 
@@ -51,6 +52,7 @@ export const getPreviousStatus = (current: OrderDishStatus): OrderDishStatus | n
 export const getActionLabel = (current: OrderDishStatus): string | null => {
   if (current === OrderDishStatus.PENDING) return 'Почати готувати';
   if (current === OrderDishStatus.COOKING) return 'Готово';
+  if (current === OrderDishStatus.READY) return 'Подано';
   return null;
 };
 

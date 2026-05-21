@@ -11,11 +11,14 @@ type BarDrinkCardProps = {
 };
 
 const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus, onOpenAssignBartender }: BarDrinkCardProps) => {
-  const actionLabel = getActionLabel(orderDish.status);
+  const isBarOrder = orderDish.source === OrderDishSource.BAR;
+  const isReady = orderDish.status === OrderDishStatus.READY;
+
+  const showActionButton = !(isReady && !isBarOrder);
+  const actionLabel = showActionButton ? getActionLabel(orderDish.status) : null;
   const revertLabel = getRevertLabel(orderDish.status);
   const timeSince = getTimeSinceOrdered(orderDish.created);
   const isUrgent = new Date().getTime() - new Date(orderDish.created).getTime() > 10 * 60000;
-  const isBarOrder = orderDish.source === OrderDishSource.BAR;
 
   const handleActionClick = () => {
     if (orderDish.status === OrderDishStatus.PENDING) {
@@ -168,19 +171,24 @@ const BarDrinkCard = ({ orderDish, onAdvanceStatus, onRevertStatus, onOpenAssign
                   py: 1,
                   borderRadius: 2,
                   boxShadow: 'none',
-                  ...(orderDish.status === OrderDishStatus.PENDING
-                    ? {
-                      background: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)',
-                      '&:hover': {
-                        background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
-                      },
-                    }
-                    : {
-                      background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
-                      '&:hover': {
-                        background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
-                      },
-                    }),
+                  ...(orderDish.status === OrderDishStatus.PENDING && {
+                    background: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
+                    },
+                  }),
+                  ...(orderDish.status === OrderDishStatus.COOKING && {
+                    background: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                    },
+                  }),
+                  ...(orderDish.status === OrderDishStatus.READY && {
+                    background: 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)',
+                    '&:hover': {
+                      background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
+                    },
+                  }),
                 }
               }
             >
