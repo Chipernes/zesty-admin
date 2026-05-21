@@ -1,17 +1,19 @@
-import { Refresh as RefreshIcon } from '@mui/icons-material';
+import { Refresh as RefreshIcon, Add as AddIcon } from '@mui/icons-material';
 import {
   Box,
   IconButton,
   Tooltip,
   Paper,
   Typography,
+  Button,
 } from '@mui/material';
 
 type BarFilterBarProps = {
   onRefresh: () => void;
+  onNewOrder: () => void;
 };
 
-const BarFilterBar = ({ onRefresh }: BarFilterBarProps) => (
+const BarFilterBar = ({ onRefresh, onNewOrder }: BarFilterBarProps) => (
   <Paper
     sx={
       {
@@ -26,6 +28,24 @@ const BarFilterBar = ({ onRefresh }: BarFilterBarProps) => (
       }
     }
   >
+    <Button
+      variant="contained"
+      startIcon={ <AddIcon /> }
+      onClick={ onNewOrder }
+      sx={
+        {
+          background: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)',
+          fontWeight: 600,
+          px: 3,
+          '&:hover': {
+            background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)',
+          },
+        }
+      }
+    >
+      Нове замовлення
+    </Button>
+
     <Typography variant="body2" sx={ { color: '#64748b' } }>
       Замовлення напоїв оновлюються автоматично
     </Typography>

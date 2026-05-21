@@ -5,11 +5,15 @@ import {
   Alert,
   Snackbar,
 } from '@mui/material';
+import { useState } from 'react';
 import BarFilterBar from '../../../components/Bar/BarFilterBar.tsx';
 import BarKanbanColumn from '../../../components/Bar/BarKanbanColumn.tsx';
+import QuickBarOrderModal from '../../../components/Bar/QuickBarOrderModal/QuickBarOrderModal.tsx';
 import { useBarData, useBarColumns, useBarHandlers } from './Bar.hooks.ts';
 
 const Bar = () => {
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+
   const {
     orderDishes,
     loading,
@@ -91,7 +95,7 @@ const Bar = () => {
         </Typography>
       </Box>
 
-      <BarFilterBar onRefresh={ refetch } />
+      <BarFilterBar onRefresh={ refetch } onNewOrder={ () => setOrderModalOpen(true) } />
 
       <Box
         sx={
@@ -128,6 +132,12 @@ const Bar = () => {
             },
           }
         }
+      />
+
+      <QuickBarOrderModal
+        open={ orderModalOpen }
+        onClose={ () => setOrderModalOpen(false) }
+        onSuccess={ refetch }
       />
     </Box>
   );

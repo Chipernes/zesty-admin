@@ -13,6 +13,7 @@ const GET_ALL_DISHES = gql`
       menu {
         _id
         title
+        type
       }
     }
   }
