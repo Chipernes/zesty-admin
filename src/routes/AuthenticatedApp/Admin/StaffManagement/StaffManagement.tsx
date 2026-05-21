@@ -21,6 +21,7 @@ const positionLabels: Record<StaffPosition, string> = {
   [StaffPosition.WAITER]: 'Офіціант',
   [StaffPosition.COOK]: 'Кухар',
   [StaffPosition.ADMIN]: 'Адміністратор',
+  [StaffPosition.BARTENDER]: 'Бармен',
 };
 
 const statusLabels: Record<StaffStatus, string> = {
