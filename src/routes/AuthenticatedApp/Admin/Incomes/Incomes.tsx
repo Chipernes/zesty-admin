@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CategoryIcon from '@mui/icons-material/Category';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
@@ -6,6 +5,7 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -89,7 +89,7 @@ const categoryFilterOptions = [
 const Incomes = () => {
   const [categoryFilter, setCategoryFilter] = useState<IncomeCategory | 'ALL'>('ALL');
 
-  const { incomes, meta, loading, error, refetch, setPage } = useIncomesData(categoryFilter);
+  const { incomes, meta, stats: serverStats, loading, error, refetch, setPage } = useIncomesData(categoryFilter);
 
   const {
     isFormOpen,
@@ -112,6 +112,7 @@ const Incomes = () => {
     incomes,
     searchTerm,
     meta,
+    serverStats,
   );
 
   const handlePageChange = (newPage: number) => {
@@ -165,7 +166,7 @@ const Incomes = () => {
         <Grid size={ { xs: 12, sm: 6, md: 4 } }>
           <AdminStatsCard
             title="Найбільша категорія"
-            value={ categoryLabels[stats.topCategory as IncomeCategory] || stats.topCategory }
+            value={ stats.topCategory }
             icon={ <CategoryIcon /> }
             color="primary"
           />

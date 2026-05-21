@@ -3,7 +3,7 @@ import { useCreateIncomeMutation } from '../../../../basics/graphql/mutations/in
 import { useRemoveIncomeMutation } from '../../../../basics/graphql/mutations/incomes/removeIncome.ts';
 import { useUpdateIncomeMutation } from '../../../../basics/graphql/mutations/incomes/updateIncome.ts';
 import useGetAllIncomesPaginated from '../../../../basics/graphql/queries/incomes/getAllIncomesPaginated.ts';
-import { Income, IncomeCategory, IncomeFilterInput, PaginationMeta } from '../../../../generated/zesty.types.ts';
+import { Income, IncomeCategory, IncomeFilterInput, IncomeStats, PaginationMeta } from '../../../../generated/zesty.types.ts';
 
 const ITEMS_PER_PAGE = 15;
 
@@ -26,6 +26,7 @@ export const useIncomesData = (categoryFilter: IncomeCategory | 'ALL') => {
   return {
     incomes: data?.items || [],
     meta: data?.meta || null,
+    stats: data?.stats || null,
     loading,
     error,
     refetch,
@@ -38,6 +39,7 @@ export const useIncomesFilters = (
   incomes: Income[],
   searchTerm: string,
   meta: PaginationMeta | null,
+  serverStats: IncomeStats | null,
 ) => {
   const filteredIncomes = useMemo(() => {
     if (searchTerm === '') return incomes;
@@ -48,29 +50,11 @@ export const useIncomesFilters = (
     });
   }, [incomes, searchTerm]);
 
-  const stats = useMemo(() => {
-    const totalAmount = incomes.reduce((sum, e) => sum + e.amount, 0);
-    const thisMonthIncomes = incomes.filter((e) => {
-      const incomeDate = new Date(e.date);
-      const now = new Date();
-      return incomeDate.getMonth() === now.getMonth() && incomeDate.getFullYear() === now.getFullYear();
-    });
-    const thisMonthTotal = thisMonthIncomes.reduce((sum, e) => sum + e.amount, 0);
-
-    const categoryTotals = incomes.reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
-
-    return {
-      totalAmount,
-      thisMonthTotal,
-      incomesCount: meta?.total || incomes.length,
-      topCategory: topCategory ? topCategory[0] : '-',
-    };
-  }, [incomes, meta]);
+  const stats = useMemo(() => ({
+    thisMonthTotal: serverStats?.thisMonthTotal || 0,
+    incomesCount: meta?.total || 0,
+    topCategory: serverStats?.topCategory || '-',
+  }), [meta, serverStats]);
 
   return { filteredIncomes, stats };
 };

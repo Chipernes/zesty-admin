@@ -27,6 +27,10 @@ const GET_ALL_INCOMES_PAGINATED = gql`
         hasNextPage
         hasPrevPage
       }
+      stats {
+        thisMonthTotal
+        topCategory
+      }
     }
   }
 `;

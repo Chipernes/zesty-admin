@@ -5,6 +5,7 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -92,16 +93,16 @@ const categoryFilterOptions = [
 ];
 
 const Expenses = () => {
-  const { expenses, meta, loading, error, refetch, setPage } = useExpensesData();
+  const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | 'ALL'>('ALL');
+
+  const { expenses, meta, stats: serverStats, loading, error, refetch, setPage } = useExpensesData(categoryFilter);
 
   const {
     isFormOpen,
     isDeleteOpen,
     selectedExpense,
     searchTerm,
-    categoryFilter,
     setSearchTerm,
-    setCategoryFilter,
     handleOpenCreate,
     handleOpenEdit,
     handleOpenDelete,
@@ -116,8 +117,8 @@ const Expenses = () => {
   const { filteredExpenses, stats } = useExpensesFilters(
     expenses,
     searchTerm,
-    categoryFilter,
     meta,
+    serverStats,
   );
 
   const handlePageChange = (newPage: number) => {
@@ -171,7 +172,7 @@ const Expenses = () => {
         <Grid size={ { xs: 12, sm: 6, md: 4 } }>
           <AdminStatsCard
             title="Найбільша категорія"
-            value={ categoryLabels[stats.topCategory as ExpenseCategory] || stats.topCategory }
+            value={ stats.topCategory }
             icon={ <CategoryIcon /> }
             color="warning"
           />

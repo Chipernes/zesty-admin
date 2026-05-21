@@ -303,6 +303,12 @@ export type ExpenseFilterInput = {
   dateTo?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
+export type ExpenseStats = {
+  __typename?: 'ExpenseStats';
+  thisMonthTotal: Scalars['Float']['output'];
+  topCategory: Scalars['String']['output'];
+};
+
 export type FinancialDashboard = {
   __typename?: 'FinancialDashboard';
   averageOrderValue: Scalars['Float']['output'];
@@ -344,6 +350,12 @@ export type IncomeFilterInput = {
   category?: InputMaybe<IncomeCategory>;
   dateFrom?: InputMaybe<Scalars['DateTime']['input']>;
   dateTo?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type IncomeStats = {
+  __typename?: 'IncomeStats';
+  thisMonthTotal: Scalars['Float']['output'];
+  topCategory: Scalars['String']['output'];
 };
 
 export type Ingredient = {
@@ -809,12 +821,14 @@ export type PaginatedExpenseResponse = {
   __typename?: 'PaginatedExpenseResponse';
   items: Array<Expense>;
   meta: PaginationMeta;
+  stats: ExpenseStats;
 };
 
 export type PaginatedIncomeResponse = {
   __typename?: 'PaginatedIncomeResponse';
   items: Array<Income>;
   meta: PaginationMeta;
+  stats: IncomeStats;
 };
 
 export type PaginatedOrderResponse = {

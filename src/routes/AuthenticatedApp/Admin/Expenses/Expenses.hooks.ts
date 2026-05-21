@@ -1,23 +1,32 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useCreateExpenseMutation } from '../../../../basics/graphql/mutations/expenses/createExpense.ts';
 import { useRemoveExpenseMutation } from '../../../../basics/graphql/mutations/expenses/removeExpense.ts';
 import { useUpdateExpenseMutation } from '../../../../basics/graphql/mutations/expenses/updateExpense.ts';
 import useGetAllExpensesPaginated from '../../../../basics/graphql/queries/expenses/getAllExpensesPaginated.ts';
-import { Expense, ExpenseCategory, PaginationMeta } from '../../../../generated/zesty.types.ts';
+import { Expense, ExpenseCategory, ExpenseFilterInput, ExpenseStats, PaginationMeta } from '../../../../generated/zesty.types.ts';
 
 const ITEMS_PER_PAGE = 15;
 
-export const useExpensesData = () => {
+export const useExpensesData = (categoryFilter: ExpenseCategory | 'ALL') => {
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter]);
+
+  const filter: ExpenseFilterInput | undefined = categoryFilter !== 'ALL'
+    ? { category: categoryFilter }
+    : undefined;
+
   const { data, loading, error, refetch } = useGetAllExpensesPaginated(
-    undefined,
+    filter,
     { page, limit: ITEMS_PER_PAGE },
   );
 
   return {
     expenses: data?.items || [],
     meta: data?.meta || null,
+    stats: data?.stats || null,
     loading,
     error,
     refetch,
@@ -29,44 +38,23 @@ export const useExpensesData = () => {
 export const useExpensesFilters = (
   expenses: Expense[],
   searchTerm: string,
-  categoryFilter: ExpenseCategory | 'ALL',
   meta: PaginationMeta | null,
+  serverStats: ExpenseStats | null,
 ) => {
   const filteredExpenses = useMemo(() => {
+    if (searchTerm === '') return expenses;
+
     return expenses.filter((expense) => {
-      const matchesSearch = searchTerm === ''
-        || expense.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      return expense.description?.toLowerCase().includes(searchTerm.toLowerCase())
         || expense.supplier?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesCategory = categoryFilter === 'ALL' || expense.category === categoryFilter;
-
-      return matchesSearch && matchesCategory;
     });
-  }, [expenses, searchTerm, categoryFilter]);
+  }, [expenses, searchTerm]);
 
-  const stats = useMemo(() => {
-    const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
-    const thisMonthExpenses = expenses.filter((e) => {
-      const expenseDate = new Date(e.date);
-      const now = new Date();
-      return expenseDate.getMonth() === now.getMonth() && expenseDate.getFullYear() === now.getFullYear();
-    });
-    const thisMonthTotal = thisMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-
-    const categoryTotals = expenses.reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const topCategory = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])[0];
-
-    return {
-      totalAmount,
-      thisMonthTotal,
-      expensesCount: meta?.total || expenses.length,
-      topCategory: topCategory ? topCategory[0] : '-',
-    };
-  }, [expenses, meta]);
+  const stats = useMemo(() => ({
+    thisMonthTotal: serverStats?.thisMonthTotal || 0,
+    expensesCount: meta?.total || 0,
+    topCategory: serverStats?.topCategory || '-',
+  }), [meta, serverStats]);
 
   return { filteredExpenses, stats };
 };
@@ -76,7 +64,6 @@ export const useExpensesHandlers = (onRefetch: () => void) => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | 'ALL'>('ALL');
 
   const [createExpense, { loading: createLoading }] = useCreateExpenseMutation();
   const [updateExpense, { loading: updateLoading }] = useUpdateExpenseMutation();
@@ -140,9 +127,7 @@ export const useExpensesHandlers = (onRefetch: () => void) => {
     isDeleteOpen,
     selectedExpense,
     searchTerm,
-    categoryFilter,
     setSearchTerm,
-    setCategoryFilter,
     handleOpenCreate,
     handleOpenEdit,
     handleOpenDelete,
