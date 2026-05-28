@@ -30,17 +30,13 @@ export const useProduceSemiFinishedProductMutation = (): UseProduceSemiFinishedP
 
   const executeProduceMutation = useCallback(
     async (input: ProduceSemiFinishedProductInput) => {
-      try {
-        const { data } = await produceMutation({
-          variables: { input },
-        });
-        if (!data?.produceSemiFinishedProduct) {
-          return null;
-        }
-        return data?.produceSemiFinishedProduct;
-      } catch (error: unknown) {
+      const { data } = await produceMutation({
+        variables: { input },
+      });
+      if (!data?.produceSemiFinishedProduct) {
         return null;
       }
+      return data?.produceSemiFinishedProduct;
     },
     [produceMutation],
   );

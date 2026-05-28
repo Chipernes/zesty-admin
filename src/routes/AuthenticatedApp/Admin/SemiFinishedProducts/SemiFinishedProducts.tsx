@@ -117,6 +117,7 @@ const SemiFinishedProducts = () => {
     isSubmitting,
     isDeleting,
     isProducing,
+    produceError,
   } = useSemiFinishedProductsHandlers(refetch);
 
   const { filteredProducts, stats } = useSemiFinishedProductsFilters(
@@ -500,6 +501,13 @@ const SemiFinishedProducts = () => {
         <DialogTitle>Виробити партію</DialogTitle>
         <DialogContent>
           <Box sx={ { pt: 1 } }>
+            {
+              produceError && (
+                <Alert severity="error" sx={ { mb: 2 } }>
+                  { produceError }
+                </Alert>
+              )
+            }
             <TextField
               fullWidth
               label="Кількість партій"

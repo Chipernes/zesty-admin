@@ -1,3 +1,4 @@
+import { ApolloError } from '@apollo/client';
 import { useState, useMemo, useCallback } from 'react';
 import { useCreateSemiFinishedProductMutation }
   from '../../../../basics/graphql/mutations/semiFinishedProducts/createSemiFinishedProduct.ts';
@@ -70,6 +71,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   const [selectedProduct, setSelectedProduct] = useState<SemiFinishedProduct | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [stockFilter, setStockFilter] = useState('ALL');
+  const [produceError, setProduceError] = useState<string | null>(null);
 
   const [createProduct, { loading: isCreating }] = useCreateSemiFinishedProductMutation();
   const [updateProduct, { loading: isUpdating }] = useUpdateSemiFinishedProductMutation();
@@ -93,6 +95,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
 
   const handleOpenProduce = useCallback((product: SemiFinishedProduct) => {
     setSelectedProduct(product);
+    setProduceError(null);
     setIsProduceOpen(true);
   }, []);
 
@@ -109,6 +112,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   const handleCloseProduce = useCallback(() => {
     setIsProduceOpen(false);
     setSelectedProduct(null);
+    setProduceError(null);
   }, []);
 
   const handleSubmit = useCallback(
@@ -150,12 +154,21 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   const handleProduce = useCallback(
     async (batches: number) => {
       if (selectedProduct) {
-        await produceProduct({
-          semiFinishedProductId: selectedProduct._id,
-          batches,
-        });
-        refetch();
-        handleCloseProduce();
+        try {
+          setProduceError(null);
+          await produceProduct({
+            semiFinishedProductId: selectedProduct._id,
+            batches,
+          });
+          refetch();
+          handleCloseProduce();
+        } catch (error) {
+          if (error instanceof ApolloError) {
+            setProduceError(error.message);
+          } else {
+            setProduceError('Помилка при виробництві напівфабрикату');
+          }
+        }
       }
     },
     [selectedProduct, produceProduct, refetch, handleCloseProduce],
@@ -168,6 +181,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
     selectedProduct,
     searchTerm,
     stockFilter,
+    produceError,
     setSearchTerm,
     setStockFilter,
     handleOpenCreate,
