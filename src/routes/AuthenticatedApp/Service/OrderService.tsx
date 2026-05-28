@@ -348,6 +348,7 @@ const OrderService = () => {
         dishes={ dishesData?.findAllDishes || [] }
         tables={ tablesData?.findAllTables || [] }
         staff={ staffData?.findAllStaff || [] }
+        orders={ ordersData?.findAllOrders || [] }
         onSuccess={ handleRefresh }
       />
 
