@@ -39,16 +39,20 @@ export const useIngredientsFilters = (
   }, [ingredients, searchTerm, stockFilter]);
 
   const stats = useMemo(() => {
+    const now = new Date();
     const totalCount = ingredients.length;
     const lowStockCount = ingredients.filter(
       (i) => i.stock <= i.minStockLevel,
+    ).length;
+    const expiredCount = ingredients.filter(
+      (i) => i.expiryDate && new Date(i.expiryDate) < now,
     ).length;
     const totalValue = ingredients.reduce(
       (sum, i) => sum + i.stock * i.costPerUnit,
       0,
     );
 
-    return { totalCount, lowStockCount, totalValue };
+    return { totalCount, lowStockCount, expiredCount, totalValue };
   }, [ingredients]);
 
   return { filteredIngredients, stats };

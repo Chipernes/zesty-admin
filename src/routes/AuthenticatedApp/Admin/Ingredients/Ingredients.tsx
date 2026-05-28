@@ -1,4 +1,5 @@
 import CloseIcon from '@mui/icons-material/Close';
+import EventBusyIcon from '@mui/icons-material/EventBusy';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
@@ -225,7 +226,7 @@ const Ingredients = () => {
       />
 
       <Grid container spacing={ 3 } sx={ { mb: 3 } }>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Всього інгредієнтів"
             value={ stats.totalCount }
@@ -233,7 +234,7 @@ const Ingredients = () => {
             color="primary"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Закінчуються"
             value={ stats.lowStockCount }
@@ -241,7 +242,15 @@ const Ingredients = () => {
             color="warning"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
+          <AdminStatsCard
+            title="Прострочено"
+            value={ stats.expiredCount }
+            icon={ <EventBusyIcon /> }
+            color="error"
+          />
+        </Grid>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Загальна вартість"
             value={ `${stats.totalValue.toFixed(2)} грн` }

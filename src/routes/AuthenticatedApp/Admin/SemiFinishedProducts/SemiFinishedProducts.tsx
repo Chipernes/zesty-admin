@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EventBusyIcon from '@mui/icons-material/EventBusy';
 import FactoryIcon from '@mui/icons-material/Factory';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -285,7 +286,7 @@ const SemiFinishedProducts = () => {
       />
 
       <Grid container spacing={ 3 } sx={ { mb: 3 } }>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Всього напівфабрикатів"
             value={ stats.totalCount }
@@ -293,7 +294,7 @@ const SemiFinishedProducts = () => {
             color="primary"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Закінчуються"
             value={ stats.lowStockCount }
@@ -301,11 +302,19 @@ const SemiFinishedProducts = () => {
             color="warning"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Немає в наявності"
             value={ stats.outOfStockCount }
             icon={ <InventoryIcon /> }
+            color="error"
+          />
+        </Grid>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
+          <AdminStatsCard
+            title="Прострочено"
+            value={ stats.expiredCount }
+            icon={ <EventBusyIcon /> }
             color="error"
           />
         </Grid>

@@ -54,11 +54,15 @@ export const useSemiFinishedProductsFilters = (
   }, [products, searchTerm, stockFilter]);
 
   const stats = useMemo(() => {
+    const now = new Date();
     const totalCount = products.length;
     const lowStockCount = products.filter((p) => p.stock <= 10).length;
     const outOfStockCount = products.filter((p) => p.stock <= 0).length;
+    const expiredCount = products.filter(
+      (p) => p.expiryDate && new Date(p.expiryDate) < now,
+    ).length;
 
-    return { totalCount, lowStockCount, outOfStockCount };
+    return { totalCount, lowStockCount, outOfStockCount, expiredCount };
   }, [products]);
 
   return { filteredProducts, stats };
