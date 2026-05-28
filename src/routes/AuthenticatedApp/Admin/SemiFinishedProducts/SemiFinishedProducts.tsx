@@ -134,6 +134,7 @@ const SemiFinishedProducts = () => {
     unit: IngredientUnit.KILOGRAM,
     stock: 0,
     outputQuantity: 1,
+    shelfLifeHours: 0,
     storageConditions: '',
     productionDate: '',
     expiryDate: '',
@@ -150,6 +151,7 @@ const SemiFinishedProducts = () => {
           unit: selectedProduct.unit,
           stock: selectedProduct.stock,
           outputQuantity: selectedProduct.outputQuantity || 1,
+          shelfLifeHours: selectedProduct.shelfLifeHours || 0,
           storageConditions: selectedProduct.storageConditions || '',
           productionDate: selectedProduct.productionDate ? selectedProduct.productionDate.split('T')[0] : '',
           expiryDate: selectedProduct.expiryDate ? selectedProduct.expiryDate.split('T')[0] : '',
@@ -166,6 +168,7 @@ const SemiFinishedProducts = () => {
           unit: IngredientUnit.KILOGRAM,
           stock: 0,
           outputQuantity: 1,
+          shelfLifeHours: 0,
           storageConditions: '',
           productionDate: '',
           expiryDate: '',
@@ -389,6 +392,16 @@ const SemiFinishedProducts = () => {
                 required
               />
             </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Термін придатності (годин)"
+                type="number"
+                value={ formData.shelfLifeHours || '' }
+                onChange={ (e) => setFormData({ ...formData, shelfLifeHours: Number(e.target.value) }) }
+                helperText="Для автоматичного розрахунку терміну при виробництві"
+              />
+            </Grid>
             <Grid size={ { xs: 12 } }>
               <TextField
                 fullWidth
@@ -607,9 +620,17 @@ const SemiFinishedProducts = () => {
                   </Box>
                 </Box>
 
-                <Box>
-                  <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
-                  <Typography fontWeight={ 500 }>{ viewProduct.storageConditions || '-' }</Typography>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
+                    <Typography fontWeight={ 500 }>{ viewProduct.storageConditions || '-' }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Термін придатності</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewProduct.shelfLifeHours ? `${viewProduct.shelfLifeHours} год` : '-' }
+                    </Typography>
+                  </Box>
                 </Box>
 
                 {

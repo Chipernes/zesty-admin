@@ -155,6 +155,7 @@ export type CreateSemiFinishedProductInput = {
   photo?: InputMaybe<Scalars['String']['input']>;
   productionDate?: InputMaybe<Scalars['DateTime']['input']>;
   recipe?: InputMaybe<Array<RecipeItemInput>>;
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
   stock: Scalars['Float']['input'];
   storageConditions?: InputMaybe<Scalars['String']['input']>;
   title: Scalars['String']['input'];
@@ -1263,6 +1264,7 @@ export type SemiFinishedProduct = {
   photo?: Maybe<Scalars['String']['output']>;
   productionDate?: Maybe<Scalars['DateTime']['output']>;
   recipe?: Maybe<Array<RecipeItem>>;
+  shelfLifeHours?: Maybe<Scalars['Float']['output']>;
   stock: Scalars['Float']['output'];
   storageConditions?: Maybe<Scalars['String']['output']>;
   title: Scalars['String']['output'];
@@ -1454,6 +1456,7 @@ export type UpdateSemiFinishedProductInput = {
   photo?: InputMaybe<Scalars['String']['input']>;
   productionDate?: InputMaybe<Scalars['DateTime']['input']>;
   recipe?: InputMaybe<Array<RecipeItemInput>>;
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
   stock?: InputMaybe<Scalars['Float']['input']>;
   storageConditions?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
