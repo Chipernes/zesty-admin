@@ -23,7 +23,7 @@ const columns: Column<Menu>[] = [
 
 const formFields: FormField[] = [
   { name: 'title', label: 'Назва меню', type: 'text', required: true },
-  { name: 'type', label: 'Тип меню', type: 'text', required: true, placeholder: 'Наприклад: Основне, Напої, Десерти...' },
+  { name: 'type', label: 'Тип меню (англійською)', type: 'text', required: true, placeholder: 'main, drinks, desserts, appetizers...' },
 ];
 
 const MenuManagement = () => {
