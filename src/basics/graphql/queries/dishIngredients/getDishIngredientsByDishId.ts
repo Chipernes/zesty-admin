@@ -1,4 +1,5 @@
 import { ApolloError, gql, useQuery, useLazyQuery } from '@apollo/client';
+import { useMemo } from 'react';
 import { DishIngredient } from '../../../../generated/zesty.types.ts';
 
 const GET_DISH_INGREDIENTS_BY_DISH_ID = gql`
@@ -40,8 +41,13 @@ export const useGetDishIngredientsByDishId: UseGetDishIngredientsByDishId = (dis
     fetchPolicy: 'cache-and-network',
   });
 
+  const memoizedData = useMemo(
+    () => data?.findDishIngredientsByDishId || [],
+    [data?.findDishIngredientsByDishId],
+  );
+
   return {
-    data: data?.findDishIngredientsByDishId || [],
+    data: memoizedData,
     loading,
     error,
     refetch,
@@ -55,9 +61,14 @@ export const useLazyGetDishIngredientsByDishId = () => {
 
   const fetch = (dishId: string) => execute({ variables: { dishId } });
 
+  const memoizedData = useMemo(
+    () => data?.findDishIngredientsByDishId || [],
+    [data?.findDishIngredientsByDishId],
+  );
+
   return {
     fetch,
-    data: data?.findDishIngredientsByDishId || [],
+    data: memoizedData,
     loading,
     error,
   };

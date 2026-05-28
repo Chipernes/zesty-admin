@@ -1,4 +1,5 @@
 import { ApolloError, gql, useQuery } from '@apollo/client';
+import { useMemo } from 'react';
 import { Ingredient } from '../../../../generated/zesty.types.ts';
 
 const GET_ALL_INGREDIENTS = gql`
@@ -39,8 +40,13 @@ const useGetAllIngredients: UseGetAllIngredients = () => {
     fetchPolicy: 'cache-and-network',
   });
 
+  const memoizedData = useMemo(
+    () => data?.findAllIngredients || [],
+    [data?.findAllIngredients],
+  );
+
   return {
-    data: data?.findAllIngredients || [],
+    data: memoizedData,
     loading,
     error,
     refetch,

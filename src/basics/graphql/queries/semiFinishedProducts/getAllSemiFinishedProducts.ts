@@ -1,4 +1,5 @@
 import { ApolloError, gql, useQuery } from '@apollo/client';
+import { useMemo } from 'react';
 import { SemiFinishedProduct } from '../../../../generated/zesty.types.ts';
 
 const GET_ALL_SEMI_FINISHED_PRODUCTS = gql`
@@ -40,8 +41,13 @@ const useGetAllSemiFinishedProducts: UseGetAllSemiFinishedProducts = () => {
     fetchPolicy: 'cache-and-network',
   });
 
+  const memoizedData = useMemo(
+    () => data?.semiFinishedProducts || [],
+    [data?.semiFinishedProducts],
+  );
+
   return {
-    data: data?.semiFinishedProducts || [],
+    data: memoizedData,
     loading,
     error,
     refetch,
