@@ -1,8 +1,8 @@
 import { FC, ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { homeRoute } from '../../basics/constants/routes.constants';
-import { UserRole } from '../../generated/zesty.types';
 import { useCurrentUserState } from '../../contexts/user';
+import { UserRole } from '../../generated/zesty.types';
 
 type ProtectedRouteProps = {
   children: ReactNode;
@@ -22,10 +22,10 @@ const ProtectedRoute: FC<ProtectedRouteProps> = ({
   }
 
   if (!user || !allowedRoles.includes(user.role)) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={ redirectTo } replace />;
   }
 
-  return <>{children}</>;
+  return <>{ children }</>;
 };
 
 export default ProtectedRoute;
