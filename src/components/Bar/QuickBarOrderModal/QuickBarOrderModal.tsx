@@ -52,7 +52,7 @@ const QuickBarOrderModal = ({ open, onClose, onSuccess }: QuickBarOrderModalProp
   const selectedDrinkObj = drinks.find((d) => d._id === currentDrink) || null;
 
   const getTableLabel = (table: Table) => table.name;
-  const getDrinkLabel = (dish: Dish) => `${dish.title} — ${dish.price.toFixed(0)} ₴`;
+  const getDrinkLabel = (dish: Dish) => `${dish.title} – ${dish.price.toFixed(0)} ₴`;
 
   if (loading) {
     return (

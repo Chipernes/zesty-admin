@@ -1,4 +1,4 @@
-import { Dish, Staff, Table } from '../../../generated/zesty.types.ts';
+import { Dish, Order, Staff, Table } from '../../../generated/zesty.types.ts';
 
 export type CreateOrderModalProps = {
   open: boolean;
@@ -6,6 +6,7 @@ export type CreateOrderModalProps = {
   dishes: Dish[];
   tables: Table[];
   staff: Staff[];
+  orders: Order[];
   onSuccess: () => void;
 };
 

@@ -1,10 +1,16 @@
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CategoryIcon from '@mui/icons-material/Category';
+import CloseIcon from '@mui/icons-material/Close';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
 import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import {
   AdminDataTable,
@@ -94,6 +100,7 @@ const categoryFilterOptions = [
 
 const Expenses = () => {
   const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | 'ALL'>('ALL');
+  const [viewExpense, setViewExpense] = useState<Expense | null>(null);
 
   const { expenses, meta, stats: serverStats, loading, error, refetch, setPage } = useExpensesData(categoryFilter);
 
@@ -208,6 +215,7 @@ const Expenses = () => {
         columns={ columns }
         data={ filteredExpenses }
         loading={ loading }
+        onView={ setViewExpense }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Витрат не знайдено"
@@ -238,6 +246,74 @@ const Expenses = () => {
         message={ `Ви впевнені, що хочете видалити витрату "${selectedExpense?.description}"?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewExpense }
+        onClose={ () => setViewExpense(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>Деталі витрати</Typography>
+          <IconButton onClick={ () => setViewExpense(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewExpense && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Категорія</Typography>
+                    <Box sx={ { mt: 0.5 } }>
+                      <Chip
+                        label={ categoryLabels[viewExpense.category] }
+                        color={ categoryColors[viewExpense.category] }
+                        size="small"
+                      />
+                    </Box>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Дата</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { new Date(viewExpense.date).toLocaleDateString('uk-UA') }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Опис</Typography>
+                  <Typography fontWeight={ 500 }>{ viewExpense.description }</Typography>
+                </Box>
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Сума</Typography>
+                    <Typography fontWeight={ 500 } color="error.main">
+                      { viewExpense.amount.toFixed(2) } грн
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Постачальник</Typography>
+                    <Typography fontWeight={ 500 }>{ viewExpense.supplier || '-' }</Typography>
+                  </Box>
+                </Box>
+
+                {
+                  viewExpense.invoiceNumber && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Номер накладної</Typography>
+                      <Typography fontWeight={ 500 }>{ viewExpense.invoiceNumber }</Typography>
+                    </Box>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

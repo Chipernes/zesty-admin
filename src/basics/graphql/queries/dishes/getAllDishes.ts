@@ -1,4 +1,5 @@
 import { ApolloError, gql, useQuery } from '@apollo/client';
+import { useMemo } from 'react';
 import { Dish } from '../../../../generated/zesty.types.ts';
 
 const GET_ALL_DISHES = gql`
@@ -10,6 +11,7 @@ const GET_ALL_DISHES = gql`
       price
       photo
       status
+      created
       menu {
         _id
         title
@@ -35,8 +37,13 @@ const useGetAllDishes: UseGetAllDishes = () => {
     fetchPolicy: 'cache-and-network',
   });
 
+  const memoizedData = useMemo(
+    () => data?.findAllDishes || [],
+    [data?.findAllDishes],
+  );
+
   return {
-    data: data?.findAllDishes || [],
+    data: memoizedData,
     loading,
     error,
     refetch,

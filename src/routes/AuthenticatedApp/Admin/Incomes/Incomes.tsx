@@ -1,10 +1,16 @@
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CategoryIcon from '@mui/icons-material/Category';
+import CloseIcon from '@mui/icons-material/Close';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
 import Grid from '@mui/material/Grid';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import {
   AdminDataTable,
@@ -88,6 +94,7 @@ const categoryFilterOptions = [
 
 const Incomes = () => {
   const [categoryFilter, setCategoryFilter] = useState<IncomeCategory | 'ALL'>('ALL');
+  const [viewIncome, setViewIncome] = useState<Income | null>(null);
 
   const { incomes, meta, stats: serverStats, loading, error, refetch, setPage } = useIncomesData(categoryFilter);
 
@@ -202,6 +209,7 @@ const Incomes = () => {
         columns={ columns }
         data={ filteredIncomes }
         loading={ loading }
+        onView={ setViewIncome }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Доходів не знайдено"
@@ -232,6 +240,74 @@ const Incomes = () => {
         message={ `Ви впевнені, що хочете видалити дохід "${selectedIncome?.description}"?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewIncome }
+        onClose={ () => setViewIncome(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>Деталі доходу</Typography>
+          <IconButton onClick={ () => setViewIncome(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewIncome && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Категорія</Typography>
+                    <Box sx={ { mt: 0.5 } }>
+                      <Chip
+                        label={ categoryLabels[viewIncome.category] }
+                        color={ categoryColors[viewIncome.category] }
+                        size="small"
+                      />
+                    </Box>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Дата</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { new Date(viewIncome.date).toLocaleDateString('uk-UA') }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Опис</Typography>
+                  <Typography fontWeight={ 500 }>{ viewIncome.description }</Typography>
+                </Box>
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Сума</Typography>
+                    <Typography fontWeight={ 500 } color="success.main">
+                      { viewIncome.amount.toFixed(2) } грн
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Джерело</Typography>
+                    <Typography fontWeight={ 500 }>{ viewIncome.source || '-' }</Typography>
+                  </Box>
+                </Box>
+
+                {
+                  viewIncome.referenceNumber && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Номер чеку</Typography>
+                      <Typography fontWeight={ 500 }>{ viewIncome.referenceNumber }</Typography>
+                    </Box>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

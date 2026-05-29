@@ -1,4 +1,5 @@
 import { ApolloError, gql, useQuery } from '@apollo/client';
+import { useMemo } from 'react';
 import { Menu } from '../../../generated/zesty.types.ts';
 
 const GET_ALL_MENUS = gql`
@@ -7,6 +8,8 @@ const GET_ALL_MENUS = gql`
       _id
       title
       type
+      created
+      updated
     }
   }
 `;
@@ -26,8 +29,13 @@ const useGetAllMenus: UseGetAllMenus = () => {
     fetchPolicy: 'cache-and-network',
   });
 
+  const memoizedData = useMemo(
+    () => data?.findAllMenus || [],
+    [data?.findAllMenus],
+  );
+
   return {
-    data: data?.findAllMenus || [],
+    data: memoizedData,
     loading,
     error,
   };

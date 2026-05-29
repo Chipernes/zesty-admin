@@ -68,7 +68,7 @@ const DeleteConfirmDialog = ({ open, onClose, order, onSuccess }: DeleteConfirmD
               Стіл
             </Typography>
             <Typography variant="body1" className="font-semibold mb-2">
-              { order.table.name } — { sectionLabel }
+              { order.table.name } – { sectionLabel }
             </Typography>
 
             <Typography variant="body2" color="text.secondary">

@@ -12,7 +12,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import useLazyGetUserById from '../basics/graphql/queries/getLazyUserById.ts';
 import { AuthUserStateType } from '../basics/types/auth.types.ts';
-import { logout } from '../hooks/useLogout.ts';
+import { logout, LOGOUT_EVENT } from '../hooks/useLogout.ts';
 
 type CurrentUserState = {
   currentUser?: AuthUserStateType | null;
@@ -99,8 +99,18 @@ export const CurrentUserProvider: FC<{ children: ReactNode }> = ({ children }) =
         setCurrentUserData({ currentUser: null, loading: false });
       }
     };
+
+    const handleLogoutEvent = () => {
+      setCurrentUserData({ currentUser: null, loading: false });
+    };
+
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener(LOGOUT_EVENT, handleLogoutEvent);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener(LOGOUT_EVENT, handleLogoutEvent);
+    };
   }, []);
 
   const contextValue: CurrentUserContext = {

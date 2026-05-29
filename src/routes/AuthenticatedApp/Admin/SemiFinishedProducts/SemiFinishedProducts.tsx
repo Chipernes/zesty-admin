@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EventBusyIcon from '@mui/icons-material/EventBusy';
 import FactoryIcon from '@mui/icons-material/Factory';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -117,6 +118,7 @@ const SemiFinishedProducts = () => {
     isSubmitting,
     isDeleting,
     isProducing,
+    produceError,
   } = useSemiFinishedProductsHandlers(refetch);
 
   const { filteredProducts, stats } = useSemiFinishedProductsFilters(
@@ -126,6 +128,14 @@ const SemiFinishedProducts = () => {
   );
 
   const [batchCount, setBatchCount] = useState(1);
+  const [produceShelfLifeHours, setProduceShelfLifeHours] = useState<number | ''>('');
+
+  useEffect(() => {
+    if (isProduceOpen) {
+      setBatchCount(1);
+      setProduceShelfLifeHours(selectedProduct?.shelfLifeHours || '');
+    }
+  }, [isProduceOpen, selectedProduct?.shelfLifeHours]);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -133,6 +143,7 @@ const SemiFinishedProducts = () => {
     unit: IngredientUnit.KILOGRAM,
     stock: 0,
     outputQuantity: 1,
+    shelfLifeHours: 0,
     storageConditions: '',
     productionDate: '',
     expiryDate: '',
@@ -149,6 +160,7 @@ const SemiFinishedProducts = () => {
           unit: selectedProduct.unit,
           stock: selectedProduct.stock,
           outputQuantity: selectedProduct.outputQuantity || 1,
+          shelfLifeHours: selectedProduct.shelfLifeHours || 0,
           storageConditions: selectedProduct.storageConditions || '',
           productionDate: selectedProduct.productionDate ? selectedProduct.productionDate.split('T')[0] : '',
           expiryDate: selectedProduct.expiryDate ? selectedProduct.expiryDate.split('T')[0] : '',
@@ -165,6 +177,7 @@ const SemiFinishedProducts = () => {
           unit: IngredientUnit.KILOGRAM,
           stock: 0,
           outputQuantity: 1,
+          shelfLifeHours: 0,
           storageConditions: '',
           productionDate: '',
           expiryDate: '',
@@ -281,7 +294,7 @@ const SemiFinishedProducts = () => {
       />
 
       <Grid container spacing={ 3 } sx={ { mb: 3 } }>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Всього напівфабрикатів"
             value={ stats.totalCount }
@@ -289,7 +302,7 @@ const SemiFinishedProducts = () => {
             color="primary"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Закінчуються"
             value={ stats.lowStockCount }
@@ -297,11 +310,19 @@ const SemiFinishedProducts = () => {
             color="warning"
           />
         </Grid>
-        <Grid size={ { xs: 12, sm: 6, md: 4 } }>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
           <AdminStatsCard
             title="Немає в наявності"
             value={ stats.outOfStockCount }
             icon={ <InventoryIcon /> }
+            color="error"
+          />
+        </Grid>
+        <Grid size={ { xs: 12, sm: 6, md: 3 } }>
+          <AdminStatsCard
+            title="Прострочено"
+            value={ stats.expiredCount }
+            icon={ <EventBusyIcon /> }
             color="error"
           />
         </Grid>
@@ -386,6 +407,16 @@ const SemiFinishedProducts = () => {
                 value={ formData.outputQuantity }
                 onChange={ (e) => setFormData({ ...formData, outputQuantity: Number(e.target.value) }) }
                 required
+              />
+            </Grid>
+            <Grid size={ { xs: 12, sm: 6 } }>
+              <TextField
+                fullWidth
+                label="Термін придатності (годин)"
+                type="number"
+                value={ formData.shelfLifeHours || '' }
+                onChange={ (e) => setFormData({ ...formData, shelfLifeHours: Number(e.target.value) }) }
+                helperText="Для автоматичного розрахунку терміну при виробництві"
               />
             </Grid>
             <Grid size={ { xs: 12 } }>
@@ -499,7 +530,14 @@ const SemiFinishedProducts = () => {
       <Dialog open={ isProduceOpen } onClose={ handleCloseProduce } maxWidth="xs" fullWidth>
         <DialogTitle>Виробити партію</DialogTitle>
         <DialogContent>
-          <Box sx={ { pt: 1 } }>
+          <Box sx={ { pt: 1, display: 'flex', flexDirection: 'column', gap: 2 } }>
+            {
+              produceError && (
+                <Alert severity="error">
+                  { produceError }
+                </Alert>
+              )
+            }
             <TextField
               fullWidth
               label="Кількість партій"
@@ -508,15 +546,26 @@ const SemiFinishedProducts = () => {
               onChange={ (e) => setBatchCount(Math.max(1, parseInt(e.target.value, 10) || 1)) }
               slotProps={ { htmlInput: { min: 1 } } }
             />
+            <TextField
+              fullWidth
+              label="Термін зберігання (годин)"
+              type="number"
+              value={ produceShelfLifeHours }
+              onChange={ (e) => setProduceShelfLifeHours(e.target.value === '' ? '' : Number(e.target.value)) }
+              helperText={
+                selectedProduct?.shelfLifeHours
+                  ? `За замовчуванням: ${selectedProduct.shelfLifeHours} год`
+                  : 'Не вказано в рецепті'
+              }
+              slotProps={ { htmlInput: { min: 1 } } }
+            />
             {
               selectedProduct && (
-                <Box sx={ { mt: 2 } }>
-                  <Alert severity="info">
-                    Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }
-                    { ' ' }
-                    { unitLabels[selectedProduct.unit] } напівфабрикату &quot;{ selectedProduct.title }&quot;
-                  </Alert>
-                </Box>
+                <Alert severity="info">
+                  Буде вироблено: { batchCount * (selectedProduct.outputQuantity || 1) }
+                  { ' ' }
+                  { unitLabels[selectedProduct.unit] } напівфабрикату &quot;{ selectedProduct.title }&quot;
+                </Alert>
               )
             }
           </Box>
@@ -525,7 +574,7 @@ const SemiFinishedProducts = () => {
           <Button onClick={ handleCloseProduce }>Скасувати</Button>
           <Button
             variant="contained"
-            onClick={ () => handleProduce(batchCount) }
+            onClick={ () => handleProduce(batchCount, produceShelfLifeHours || undefined) }
             disabled={ isProducing }
           >
             { isProducing ? 'Виробництво...' : 'Виробити' }
@@ -599,9 +648,17 @@ const SemiFinishedProducts = () => {
                   </Box>
                 </Box>
 
-                <Box>
-                  <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
-                  <Typography fontWeight={ 500 }>{ viewProduct.storageConditions || '-' }</Typography>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Умови зберігання</Typography>
+                    <Typography fontWeight={ 500 }>{ viewProduct.storageConditions || '-' }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Термін зберігання</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewProduct.shelfLifeHours ? `${viewProduct.shelfLifeHours} год` : '-' }
+                    </Typography>
+                  </Box>
                 </Box>
 
                 {

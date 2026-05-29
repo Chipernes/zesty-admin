@@ -1,5 +1,12 @@
+import CloseIcon from '@mui/icons-material/Close';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -23,11 +30,12 @@ const columns: Column<Menu>[] = [
 
 const formFields: FormField[] = [
   { name: 'title', label: 'Назва меню', type: 'text', required: true },
-  { name: 'type', label: 'Тип меню', type: 'text', required: true, placeholder: 'Наприклад: Основне, Напої, Десерти...' },
+  { name: 'type', label: 'Тип меню (англійською)', type: 'text', required: true, placeholder: 'main, drinks, desserts, appetizers...' },
 ];
 
 const MenuManagement = () => {
   const { menus, loading, error } = useMenuManagementData();
+  const [viewMenu, setViewMenu] = useState<Menu | null>(null);
 
   const {
     isFormOpen,
@@ -85,6 +93,7 @@ const MenuManagement = () => {
         columns={ columns }
         data={ filteredMenus }
         loading={ loading }
+        onView={ setViewMenu }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Меню не знайдено"
@@ -112,6 +121,45 @@ const MenuManagement = () => {
         }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewMenu }
+        onClose={ () => setViewMenu(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>{ viewMenu?.title }</Typography>
+          <IconButton onClick={ () => setViewMenu(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewMenu && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Тип меню</Typography>
+                  <Typography fontWeight={ 500 }>{ viewMenu.type }</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Створено</Typography>
+                  <Typography fontWeight={ 500 }>
+                    { new Date(viewMenu.created).toLocaleDateString('uk-UA') }
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Оновлено</Typography>
+                  <Typography fontWeight={ 500 }>
+                    { new Date(viewMenu.updated).toLocaleDateString('uk-UA') }
+                  </Typography>
+                </Box>
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

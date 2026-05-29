@@ -11,6 +11,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
@@ -56,6 +57,7 @@ const salaryTypeLabels: Record<SalaryType, string> = {
 
 const Payroll = () => {
   const { salaryPayments, meta, staff, loading, error, refetch, setPage } = usePayrollData();
+  const [viewPayment, setViewPayment] = useState<SalaryPayment | null>(null);
 
   const {
     isFormOpen,
@@ -333,6 +335,7 @@ const Payroll = () => {
         columns={ columns }
         data={ filteredPayments }
         loading={ loading }
+        onView={ setViewPayment }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Виплат не знайдено"
@@ -545,6 +548,126 @@ const Payroll = () => {
         message="Ви впевнені, що хочете видалити цю виплату?"
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewPayment }
+        onClose={ () => setViewPayment(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>Деталі виплати</Typography>
+          <IconButton onClick={ () => setViewPayment(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewPayment && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Співробітник</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { (viewPayment.staff as Staff)?.firstName } { (viewPayment.staff as Staff)?.lastName }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Статус</Typography>
+                    <Box sx={ { mt: 0.5 } }>
+                      <Chip
+                        label={ statusLabels[viewPayment.status] }
+                        color={ statusColors[viewPayment.status] }
+                        size="small"
+                      />
+                    </Box>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Період</Typography>
+                  <Typography fontWeight={ 500 }>
+                    { new Date(viewPayment.periodStart).toLocaleDateString('uk-UA') }
+                    { ' - ' }
+                    { new Date(viewPayment.periodEnd).toLocaleDateString('uk-UA') }
+                  </Typography>
+                </Box>
+
+                <Divider />
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Базова сума</Typography>
+                    <Typography fontWeight={ 500 }>{ viewPayment.baseAmount.toFixed(2) } грн</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Бонуси</Typography>
+                    <Typography fontWeight={ 500 } color="success.main">
+                      { viewPayment.bonuses ? `+${viewPayment.bonuses.toFixed(2)}` : '-' }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Утримання</Typography>
+                    <Typography fontWeight={ 500 } color="error.main">
+                      { viewPayment.deductions ? `-${viewPayment.deductions.toFixed(2)}` : '-' }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Box sx={ { p: 2, bgcolor: 'grey.100', borderRadius: 1 } }>
+                  <Typography variant="subtitle1" fontWeight={ 600 }>
+                    Всього: { viewPayment.totalAmount.toFixed(2) } грн
+                  </Typography>
+                </Box>
+
+                {
+                  (viewPayment.hoursWorked || viewPayment.shiftsWorked) && (
+                    <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                      {
+                        viewPayment.hoursWorked && (
+                          <Box>
+                            <Typography variant="caption" color="text.secondary">Відпрацьовано годин</Typography>
+                            <Typography fontWeight={ 500 }>{ viewPayment.hoursWorked }</Typography>
+                          </Box>
+                        )
+                      }
+                      {
+                        viewPayment.shiftsWorked && (
+                          <Box>
+                            <Typography variant="caption" color="text.secondary">Відпрацьовано змін</Typography>
+                            <Typography fontWeight={ 500 }>{ viewPayment.shiftsWorked }</Typography>
+                          </Box>
+                        )
+                      }
+                    </Box>
+                  )
+                }
+
+                {
+                  viewPayment.notes && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Примітки</Typography>
+                      <Typography>{ viewPayment.notes }</Typography>
+                    </Box>
+                  )
+                }
+
+                {
+                  viewPayment.paidAt && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Дата виплати</Typography>
+                      <Typography fontWeight={ 500 }>
+                        { new Date(viewPayment.paidAt).toLocaleDateString('uk-UA') }
+                      </Typography>
+                    </Box>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

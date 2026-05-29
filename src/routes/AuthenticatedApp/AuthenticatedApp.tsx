@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
+import ProtectedRoute from '../../components/ProtectedRoute/ProtectedRoute';
+import { UserRole } from '../../generated/zesty.types';
 import AdminLayout from './Admin/AdminLayout/AdminLayout.tsx';
 import { AIAnalytics } from './Admin/AIAnalytics/AIAnalytics.tsx';
 import DishManagement from './Admin/DishManagement/DishManagement.tsx';
@@ -30,11 +32,39 @@ const AuthenticatedApp = () => {
       <Routes>
         <Route path="*" element={ <NotFound /> } />
         <Route path={ homeRoute } element={ <Home /> } />
-        <Route path={ service } element={ <OrderService /> } />
-        <Route path={ kitchenRoute } element={ <Kitchen /> } />
-        <Route path={ barRoute } element={ <Bar /> } />
+        <Route
+          path={ service }
+          element={
+            <ProtectedRoute allowedRoles={ [UserRole.SERVICE, UserRole.ADMIN, UserRole.ADMINISTRATION] }>
+              <OrderService />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ kitchenRoute }
+          element={
+            <ProtectedRoute allowedRoles={ [UserRole.COOK, UserRole.ADMIN, UserRole.ADMINISTRATION] }>
+              <Kitchen />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ barRoute }
+          element={
+            <ProtectedRoute allowedRoles={ [UserRole.BAR, UserRole.ADMIN, UserRole.ADMINISTRATION] }>
+              <Bar />
+            </ProtectedRoute>
+          }
+        />
 
-        <Route path={ adminRoute } element={ <AdminLayout /> }>
+        <Route
+          path={ adminRoute }
+          element={
+            <ProtectedRoute allowedRoles={ [UserRole.ADMIN, UserRole.ADMINISTRATION] }>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={ <FinancialReports /> } />
           <Route path="financial-reports" element={ <FinancialReports /> } />
           <Route path="ai-analytics" element={ <AIAnalytics /> } />

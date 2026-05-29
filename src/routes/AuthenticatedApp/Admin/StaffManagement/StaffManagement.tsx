@@ -1,6 +1,14 @@
+import CloseIcon from '@mui/icons-material/Close';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -140,6 +148,7 @@ const statusFilterOptions = [
 
 const StaffManagement = () => {
   const { staff, meta, loading, error, refetch, setPage } = useStaffManagementData();
+  const [viewStaff, setViewStaff] = useState<Staff | null>(null);
 
   const {
     isFormOpen,
@@ -249,6 +258,7 @@ const StaffManagement = () => {
         columns={ columns }
         data={ filteredStaff }
         loading={ loading }
+        onView={ setViewStaff }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Співробітників не знайдено"
@@ -279,6 +289,118 @@ const StaffManagement = () => {
         message={ `Ви впевнені, що хочете видалити ${selectedStaff?.firstName} ${selectedStaff?.lastName}?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewStaff }
+        onClose={ () => setViewStaff(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>
+            { viewStaff?.firstName } { viewStaff?.lastName }
+          </Typography>
+          <IconButton onClick={ () => setViewStaff(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewStaff && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                {
+                  viewStaff.photo && (
+                    <Box sx={ { display: 'flex', justifyContent: 'center' } }>
+                      <Box
+                        component="img"
+                        src={ viewStaff.photo }
+                        alt={ `${viewStaff.firstName} ${viewStaff.lastName}` }
+                        sx={
+                          {
+                            width: 120,
+                            height: 120,
+                            objectFit: 'cover',
+                            borderRadius: '50%',
+                            border: '3px solid #e2e8f0',
+                          }
+                        }
+                      />
+                    </Box>
+                  )
+                }
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Посада</Typography>
+                    <Typography fontWeight={ 500 }>{ positionLabels[viewStaff.position] }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Статус</Typography>
+                    <Box sx={ { mt: 0.5 } }>
+                      <Chip
+                        label={ statusLabels[viewStaff.status] }
+                        color={ statusColors[viewStaff.status] }
+                        size="small"
+                      />
+                    </Box>
+                  </Box>
+                </Box>
+
+                <Divider />
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Телефон</Typography>
+                    <Typography fontWeight={ 500 }>{ viewStaff.phoneNumber }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Стать</Typography>
+                    <Typography fontWeight={ 500 }>{ genderLabels[viewStaff.gender] }</Typography>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Адреса</Typography>
+                  <Typography fontWeight={ 500 }>{ viewStaff.address }</Typography>
+                </Box>
+
+                <Divider />
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Зарплата</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewStaff.baseSalary ? `${viewStaff.baseSalary.toFixed(2)} грн` : '-' }
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Тип зарплати</Typography>
+                    <Typography fontWeight={ 500 }>
+                      { viewStaff.salaryType ? salaryTypeLabels[viewStaff.salaryType] : '-' }
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {
+                  (viewStaff.bankName || viewStaff.bankAccount) && (
+                    <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                      <Box>
+                        <Typography variant="caption" color="text.secondary">Банк</Typography>
+                        <Typography fontWeight={ 500 }>{ viewStaff.bankName || '-' }</Typography>
+                      </Box>
+                      <Box>
+                        <Typography variant="caption" color="text.secondary">Рахунок</Typography>
+                        <Typography fontWeight={ 500 }>{ viewStaff.bankAccount || '-' }</Typography>
+                      </Box>
+                    </Box>
+                  )
+                }
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

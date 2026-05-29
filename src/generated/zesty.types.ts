@@ -149,12 +149,14 @@ export type CreateSalaryPaymentInput = {
 };
 
 export type CreateSemiFinishedProductInput = {
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
   outputQuantity?: InputMaybe<Scalars['Float']['input']>;
   photo?: InputMaybe<Scalars['String']['input']>;
   productionDate?: InputMaybe<Scalars['DateTime']['input']>;
   recipe?: InputMaybe<Array<RecipeItemInput>>;
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
   stock: Scalars['Float']['input'];
   storageConditions?: InputMaybe<Scalars['String']['input']>;
   title: Scalars['String']['input'];
@@ -873,6 +875,7 @@ export enum PaymentStatus {
 export type ProduceSemiFinishedProductInput = {
   batches?: InputMaybe<Scalars['Int']['input']>;
   semiFinishedProductId: Scalars['String']['input'];
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type ProfitLossReport = {
@@ -1256,6 +1259,7 @@ export enum SalaryType {
 export type SemiFinishedProduct = {
   __typename?: 'SemiFinishedProduct';
   _id: Scalars['String']['output'];
+  costPerUnit: Scalars['Float']['output'];
   created: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   expiryDate?: Maybe<Scalars['DateTime']['output']>;
@@ -1263,6 +1267,7 @@ export type SemiFinishedProduct = {
   photo?: Maybe<Scalars['String']['output']>;
   productionDate?: Maybe<Scalars['DateTime']['output']>;
   recipe?: Maybe<Array<RecipeItem>>;
+  shelfLifeHours?: Maybe<Scalars['Float']['output']>;
   stock: Scalars['Float']['output'];
   storageConditions?: Maybe<Scalars['String']['output']>;
   title: Scalars['String']['output'];
@@ -1448,12 +1453,14 @@ export type UpdateSalaryPaymentInput = {
 };
 
 export type UpdateSemiFinishedProductInput = {
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
   outputQuantity?: InputMaybe<Scalars['Float']['input']>;
   photo?: InputMaybe<Scalars['String']['input']>;
   productionDate?: InputMaybe<Scalars['DateTime']['input']>;
   recipe?: InputMaybe<Array<RecipeItemInput>>;
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
   stock?: InputMaybe<Scalars['Float']['input']>;
   storageConditions?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;

@@ -18,7 +18,7 @@ import {
   Autocomplete,
   TextField,
 } from '@mui/material';
-import { Dish, Staff, Table } from '../../../generated/zesty.types.ts';
+import { Dish, OrderStatus, Staff, Table } from '../../../generated/zesty.types.ts';
 import useCreateOrderModal from './CreateOrderModal.hook.ts';
 import { CreateOrderModalProps } from './CreateOrderModal.types.ts';
 
@@ -31,7 +31,7 @@ const TABLE_SECTION_LABELS: Record<string, string> = {
 
 const TABLE_SECTION_ORDER = ['MAIN_HALL', 'VIP', 'TERRACE', 'BAR'];
 
-const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: CreateOrderModalProps) => {
+const CreateOrderModal = ({ open, onClose, dishes, tables, staff, orders, onSuccess }: CreateOrderModalProps) => {
   const {
     handleClose,
     error,
@@ -55,8 +55,14 @@ const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: C
     snackbarMessage,
   } = useCreateOrderModal(dishes, onSuccess, onClose);
 
+  const occupiedTableIds = new Set(
+    orders
+      .filter((order) => order.status === OrderStatus.OPEN || order.status === OrderStatus.IN_PROGRESS)
+      .map((order) => order.table._id),
+  );
+
   const availableTables = tables
-    .filter((table) => table.status !== 'OUT_OF_SERVICE')
+    .filter((table) => table.status !== 'OUT_OF_SERVICE' && !occupiedTableIds.has(table._id))
     .sort((a, b) => {
       const aIndex = TABLE_SECTION_ORDER.indexOf(a.section);
       const bIndex = TABLE_SECTION_ORDER.indexOf(b.section);
@@ -75,7 +81,7 @@ const CreateOrderModal = ({ open, onClose, dishes, tables, staff, onSuccess }: C
 
   const getTableLabel = (table: Table) => {
     const sectionLabel = TABLE_SECTION_LABELS[table.section] || table.section;
-    return `${table.name} — ${sectionLabel}`;
+    return `${table.name} – ${sectionLabel}`;
   };
 
   const getStaffLabel = (s: Staff) => `${s.firstName} ${s.lastName}`;

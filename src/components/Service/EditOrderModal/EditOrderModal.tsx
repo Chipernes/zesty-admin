@@ -55,7 +55,7 @@ const EditOrderModal = ({ open, onClose, order, tables, staff, onSuccess }: Edit
 
   const getTableLabel = (table: Table) => {
     const sectionLabel = TABLE_SECTION_LABELS[table.section] || table.section;
-    return `${table.name} — ${sectionLabel}`;
+    return `${table.name} – ${sectionLabel}`;
   };
 
   const getStaffLabel = (s: Staff) => `${s.firstName} ${s.lastName}`;

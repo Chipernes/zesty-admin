@@ -1,5 +1,6 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {
   Accordion,
   AccordionSummary,
@@ -10,6 +11,7 @@ import {
   TableBody,
   TableCell,
   TableRow,
+  Alert,
 } from '@mui/material';
 
 export const DataExplanation = () => {
@@ -31,8 +33,8 @@ export const DataExplanation = () => {
     },
     {
       term: 'Продажів',
-      formula: 'Кількість проданих порцій за останні 30 днів',
-      example: 'Сума quantity з OrderDish',
+      formula: 'Кількість поданих порцій за останні 30 днів',
+      example: 'Тільки страви зі статусом "Подано"',
     },
     {
       term: 'Загальний дохід',
@@ -57,6 +59,22 @@ export const DataExplanation = () => {
         </Box>
       </AccordionSummary>
       <AccordionDetails>
+        <Alert
+          severity="info"
+          icon={ <InfoOutlinedIcon /> }
+          sx={ { mb: 2 } }
+        >
+          <Typography variant="body2" fontWeight="medium" gutterBottom>
+            Чому AI аналітика відрізняється від фінансових звітів?
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            <strong>AI аналітика</strong> показує маржинальність страв на основі собівартості інгредієнтів
+            за останні 30 днів (тільки подані страви).
+            <br />
+            <strong>Фінансові звіти</strong> показують реальний грошовий потік: всі доходи
+            (включаючи кейтеринг, оренду залу тощо) та всі витрати (оренда, комунальні, зарплати тощо).
+          </Typography>
+        </Alert>
         <Table size="small">
           <TableBody>
             {

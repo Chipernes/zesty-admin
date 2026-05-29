@@ -12,6 +12,7 @@ export const updateSemiFinishedProductMutationCall = gql`
       stock
       productionDate
       expiryDate
+      shelfLifeHours
       storageConditions
       recipe {
         ingredient

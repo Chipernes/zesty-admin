@@ -1,6 +1,13 @@
+import CloseIcon from '@mui/icons-material/Close';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import {
   AdminDataTable,
   AdminDeleteDialog,
@@ -94,6 +101,7 @@ const statusFilterOptions = [
 
 const TableManagement = () => {
   const { tables, loading, error } = useTableManagementData();
+  const [viewTable, setViewTable] = useState<Table | null>(null);
 
   const {
     isFormOpen,
@@ -184,6 +192,7 @@ const TableManagement = () => {
         columns={ columns }
         data={ filteredTables }
         loading={ loading }
+        onView={ setViewTable }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Столів не знайдено"
@@ -208,6 +217,51 @@ const TableManagement = () => {
         message={ `Ви впевнені, що хочете видалити стіл №${selectedTable?.number}?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewTable }
+        onClose={ () => setViewTable(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>
+            Стіл №{ viewTable?.number } { viewTable?.name ? `(${viewTable.name})` : '' }
+          </Typography>
+          <IconButton onClick={ () => setViewTable(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewTable && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Секція</Typography>
+                    <Typography fontWeight={ 500 }>{ sectionLabels[viewTable.section] }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Місткість</Typography>
+                    <Typography fontWeight={ 500 }>{ viewTable.capacity } осіб</Typography>
+                  </Box>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Статус</Typography>
+                  <Box sx={ { mt: 0.5 } }>
+                    <Chip
+                      label={ statusLabels[viewTable.status] }
+                      color={ statusColors[viewTable.status] }
+                      size="small"
+                    />
+                  </Box>
+                </Box>
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

@@ -1,3 +1,4 @@
+import { ApolloError } from '@apollo/client';
 import { useState, useMemo, useCallback } from 'react';
 import { useCreateSemiFinishedProductMutation }
   from '../../../../basics/graphql/mutations/semiFinishedProducts/createSemiFinishedProduct.ts';
@@ -53,11 +54,15 @@ export const useSemiFinishedProductsFilters = (
   }, [products, searchTerm, stockFilter]);
 
   const stats = useMemo(() => {
+    const now = new Date();
     const totalCount = products.length;
     const lowStockCount = products.filter((p) => p.stock <= 10).length;
     const outOfStockCount = products.filter((p) => p.stock <= 0).length;
+    const expiredCount = products.filter(
+      (p) => p.expiryDate && new Date(p.expiryDate) < now,
+    ).length;
 
-    return { totalCount, lowStockCount, outOfStockCount };
+    return { totalCount, lowStockCount, outOfStockCount, expiredCount };
   }, [products]);
 
   return { filteredProducts, stats };
@@ -70,6 +75,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   const [selectedProduct, setSelectedProduct] = useState<SemiFinishedProduct | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [stockFilter, setStockFilter] = useState('ALL');
+  const [produceError, setProduceError] = useState<string | null>(null);
 
   const [createProduct, { loading: isCreating }] = useCreateSemiFinishedProductMutation();
   const [updateProduct, { loading: isUpdating }] = useUpdateSemiFinishedProductMutation();
@@ -93,6 +99,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
 
   const handleOpenProduce = useCallback((product: SemiFinishedProduct) => {
     setSelectedProduct(product);
+    setProduceError(null);
     setIsProduceOpen(true);
   }, []);
 
@@ -109,6 +116,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   const handleCloseProduce = useCallback(() => {
     setIsProduceOpen(false);
     setSelectedProduct(null);
+    setProduceError(null);
   }, []);
 
   const handleSubmit = useCallback(
@@ -123,6 +131,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
         outputQuantity: Number(values.outputQuantity) || 1,
         storageConditions: (values.storageConditions as string) || undefined,
         productionDate: (values.productionDate as string) || undefined,
+        expiryDate: (values.expiryDate as string) || undefined,
         shelfLifeHours: Number(values.shelfLifeHours) || undefined,
         recipe: recipeInput?.filter((r) => r.ingredient && r.quantity > 0) || [],
       };
@@ -148,14 +157,24 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   }, [selectedProduct, deleteProduct, refetch, handleCloseDelete]);
 
   const handleProduce = useCallback(
-    async (batches: number) => {
+    async (batches: number, shelfLifeHours?: number) => {
       if (selectedProduct) {
-        await produceProduct({
-          semiFinishedProductId: selectedProduct._id,
-          batches,
-        });
-        refetch();
-        handleCloseProduce();
+        try {
+          setProduceError(null);
+          await produceProduct({
+            semiFinishedProductId: selectedProduct._id,
+            batches,
+            shelfLifeHours: shelfLifeHours || undefined,
+          });
+          refetch();
+          handleCloseProduce();
+        } catch (error) {
+          if (error instanceof ApolloError) {
+            setProduceError(error.message);
+          } else {
+            setProduceError('Помилка при виробництві напівфабрикату');
+          }
+        }
       }
     },
     [selectedProduct, produceProduct, refetch, handleCloseProduce],
@@ -168,6 +187,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
     selectedProduct,
     searchTerm,
     stockFilter,
+    produceError,
     setSearchTerm,
     setStockFilter,
     handleOpenCreate,
