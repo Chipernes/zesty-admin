@@ -12,6 +12,7 @@ const GET_ALL_SEMI_FINISHED_PRODUCTS = gql`
       stock
       productionDate
       expiryDate
+      shelfLifeHours
       storageConditions
       recipe {
         ingredient

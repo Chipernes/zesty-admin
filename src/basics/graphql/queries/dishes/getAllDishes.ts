@@ -11,6 +11,7 @@ const GET_ALL_DISHES = gql`
       price
       photo
       status
+      created
       menu {
         _id
         title

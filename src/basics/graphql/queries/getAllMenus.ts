@@ -8,6 +8,8 @@ const GET_ALL_MENUS = gql`
       _id
       title
       type
+      created
+      updated
     }
   }
 `;

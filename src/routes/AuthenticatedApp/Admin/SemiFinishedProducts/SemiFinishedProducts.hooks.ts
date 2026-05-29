@@ -131,6 +131,7 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
         outputQuantity: Number(values.outputQuantity) || 1,
         storageConditions: (values.storageConditions as string) || undefined,
         productionDate: (values.productionDate as string) || undefined,
+        expiryDate: (values.expiryDate as string) || undefined,
         shelfLifeHours: Number(values.shelfLifeHours) || undefined,
         recipe: recipeInput?.filter((r) => r.ingredient && r.quantity > 0) || [],
       };
@@ -156,13 +157,14 @@ export const useSemiFinishedProductsHandlers = (refetch: () => void) => {
   }, [selectedProduct, deleteProduct, refetch, handleCloseDelete]);
 
   const handleProduce = useCallback(
-    async (batches: number) => {
+    async (batches: number, shelfLifeHours?: number) => {
       if (selectedProduct) {
         try {
           setProduceError(null);
           await produceProduct({
             semiFinishedProductId: selectedProduct._id,
             batches,
+            shelfLifeHours: shelfLifeHours || undefined,
           });
           refetch();
           handleCloseProduce();

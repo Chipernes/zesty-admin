@@ -10,6 +10,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
@@ -107,6 +108,7 @@ type RecipeRow = {
 
 const DishManagement = () => {
   const { dishes, menus, ingredients, semiFinishedProducts, loading, error, refetch } = useDishManagementData();
+  const [viewDish, setViewDish] = useState<Dish | null>(null);
 
   const {
     isFormOpen,
@@ -276,6 +278,7 @@ const DishManagement = () => {
         columns={ columns }
         data={ filteredDishes }
         loading={ loading }
+        onView={ setViewDish }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Страв не знайдено"
@@ -484,6 +487,90 @@ const DishManagement = () => {
         message={ `Ви впевнені, що хочете видалити страву "${selectedDish?.title}"?` }
         loading={ isDeleting }
       />
+
+      <Dialog
+        open={ !!viewDish }
+        onClose={ () => setViewDish(null) }
+        maxWidth="sm"
+        fullWidth
+        PaperProps={ { sx: { borderRadius: 3 } } }
+      >
+        <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
+          <Typography variant="h6" fontWeight={ 600 }>{ viewDish?.title }</Typography>
+          <IconButton onClick={ () => setViewDish(null) } size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {
+            viewDish && (
+              <Box sx={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+                {
+                  viewDish.photo && (
+                    <Box sx={ { display: 'flex', justifyContent: 'center' } }>
+                      <Box
+                        component="img"
+                        src={ viewDish.photo }
+                        alt={ viewDish.title }
+                        sx={
+                          {
+                            maxWidth: '100%',
+                            maxHeight: 200,
+                            objectFit: 'cover',
+                            borderRadius: 2,
+                          }
+                        }
+                      />
+                    </Box>
+                  )
+                }
+
+                <Box sx={ { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 } }>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Меню</Typography>
+                    <Typography fontWeight={ 500 }>{ viewDish.menu?.title || '-' }</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Статус</Typography>
+                    <Box sx={ { mt: 0.5 } }>
+                      <Chip
+                        label={ statusLabels[viewDish.status] }
+                        color={ statusColors[viewDish.status] }
+                        size="small"
+                      />
+                    </Box>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Ціна</Typography>
+                  <Typography fontWeight={ 500 } color="success.main">
+                    { viewDish.price.toFixed(2) } грн
+                  </Typography>
+                </Box>
+
+                {
+                  viewDish.description && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Опис</Typography>
+                      <Typography>{ viewDish.description }</Typography>
+                    </Box>
+                  )
+                }
+
+                <Divider />
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Створено</Typography>
+                  <Typography fontWeight={ 500 }>
+                    { new Date(viewDish.created).toLocaleDateString('uk-UA') }
+                  </Typography>
+                </Box>
+              </Box>
+            )
+          }
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

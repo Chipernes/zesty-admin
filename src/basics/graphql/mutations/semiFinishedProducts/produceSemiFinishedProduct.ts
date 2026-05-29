@@ -9,6 +9,8 @@ export const produceSemiFinishedProductMutationCall = gql`
       title
       stock
       productionDate
+      expiryDate
+      shelfLifeHours
       updated
     }
   }

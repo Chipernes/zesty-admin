@@ -874,6 +874,7 @@ export enum PaymentStatus {
 export type ProduceSemiFinishedProductInput = {
   batches?: InputMaybe<Scalars['Int']['input']>;
   semiFinishedProductId: Scalars['String']['input'];
+  shelfLifeHours?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type ProfitLossReport = {
