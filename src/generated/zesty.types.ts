@@ -149,6 +149,7 @@ export type CreateSalaryPaymentInput = {
 };
 
 export type CreateSemiFinishedProductInput = {
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
   outputQuantity?: InputMaybe<Scalars['Float']['input']>;
@@ -1258,6 +1259,7 @@ export enum SalaryType {
 export type SemiFinishedProduct = {
   __typename?: 'SemiFinishedProduct';
   _id: Scalars['String']['output'];
+  costPerUnit: Scalars['Float']['output'];
   created: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   expiryDate?: Maybe<Scalars['DateTime']['output']>;
@@ -1451,6 +1453,7 @@ export type UpdateSalaryPaymentInput = {
 };
 
 export type UpdateSemiFinishedProductInput = {
+  costPerUnit?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   expiryDate?: InputMaybe<Scalars['DateTime']['input']>;
   outputQuantity?: InputMaybe<Scalars['Float']['input']>;

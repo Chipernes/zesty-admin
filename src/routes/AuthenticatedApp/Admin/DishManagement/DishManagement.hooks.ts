@@ -155,6 +155,7 @@ export const useDishManagementHandlers = (menus: Menu[], onRefetch: () => void) 
     handleCloseDelete,
     handleSubmit,
     handleDelete,
+    fetchDishIngredients,
     isSubmitting: createLoading || updateLoading || settingIngredients,
     isDeleting: removeLoading,
   };

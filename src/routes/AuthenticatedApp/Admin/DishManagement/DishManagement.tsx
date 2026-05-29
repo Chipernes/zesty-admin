@@ -31,6 +31,7 @@ import {
 } from '../../../../components/Admin/common';
 import {
   Dish,
+  DishIngredient,
   DishStatus,
   Ingredient,
   SemiFinishedProduct,
@@ -129,9 +130,12 @@ const DishManagement = () => {
     handleCloseDelete,
     handleSubmit,
     handleDelete,
+    fetchDishIngredients,
     isSubmitting,
     isDeleting,
   } = useDishManagementHandlers(menus, refetch);
+
+  const [viewIngredients, setViewIngredients] = useState<DishIngredient[]>([]);
 
   const { filteredDishes } = useDishManagementFilters(
     dishes,
@@ -278,7 +282,13 @@ const DishManagement = () => {
         columns={ columns }
         data={ filteredDishes }
         loading={ loading }
-        onView={ setViewDish }
+        onView={
+          async (dish) => {
+            setViewDish(dish);
+            const fetchedIngredients = await fetchDishIngredients(dish._id);
+            setViewIngredients(fetchedIngredients || []);
+          }
+        }
         onEdit={ handleOpenEdit }
         onDelete={ handleOpenDelete }
         emptyMessage="Страв не знайдено"
@@ -490,14 +500,14 @@ const DishManagement = () => {
 
       <Dialog
         open={ !!viewDish }
-        onClose={ () => setViewDish(null) }
+        onClose={ () => { setViewDish(null); setViewIngredients([]); } }
         maxWidth="sm"
         fullWidth
         PaperProps={ { sx: { borderRadius: 3 } } }
       >
         <DialogTitle sx={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }>
           <Typography variant="h6" fontWeight={ 600 }>{ viewDish?.title }</Typography>
-          <IconButton onClick={ () => setViewDish(null) } size="small">
+          <IconButton onClick={ () => { setViewDish(null); setViewIngredients([]); } } size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -554,6 +564,86 @@ const DishManagement = () => {
                     <Box>
                       <Typography variant="caption" color="text.secondary">Опис</Typography>
                       <Typography>{ viewDish.description }</Typography>
+                    </Box>
+                  )
+                }
+
+                <Divider />
+
+                {
+                  viewIngredients.length > 0 && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Склад страви</Typography>
+                      <Box sx={ { mt: 1 } }>
+                        {
+                          viewIngredients.map((di, index) => {
+                            const item = di.ingredient || di.semiFinishedProduct;
+                            const itemTitle = item?.title || 'Невідомо';
+                            const itemUnit = item?.unit ? unitLabels[item.unit as IngredientUnit] : '';
+                            const costPerUnit = di.ingredient?.costPerUnit || di.semiFinishedProduct?.costPerUnit || 0;
+                            const lineCost = di.quantity * costPerUnit;
+
+                            return (
+                              <Box
+                                key={ index }
+                                sx={
+                                  {
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    py: 0.5,
+                                    borderBottom: '1px solid #f0f0f0',
+                                  }
+                                }
+                              >
+                                <Box>
+                                  <Typography variant="body2">
+                                    { itemTitle }
+                                    {
+                                      di.semiFinishedProduct && (
+                                        <Chip label="напівфабрикат" size="small" sx={ { ml: 1, height: 18, fontSize: 10 } } />
+                                      )
+                                    }
+                                  </Typography>
+                                  <Typography variant="caption" color="text.secondary">
+                                    { di.quantity } { itemUnit }
+                                    { costPerUnit > 0 && ` × ${costPerUnit.toFixed(2)} грн` }
+                                  </Typography>
+                                </Box>
+                                {
+                                  costPerUnit > 0 && (
+                                    <Typography variant="body2" fontWeight={ 500 }>
+                                      { lineCost.toFixed(2) } грн
+                                    </Typography>
+                                  )
+                                }
+                              </Box>
+                            );
+                          })
+                        }
+                        <Box sx={ { display: 'flex', justifyContent: 'space-between', mt: 1, pt: 1, borderTop: '2px solid #e0e0e0' } }>
+                          <Typography variant="body2" fontWeight={ 600 }>Собівартість:</Typography>
+                          <Typography variant="body2" fontWeight={ 600 } color="error.main">
+                            {
+                              viewIngredients.reduce((sum, di) => {
+                                const costPerUnit = di.ingredient?.costPerUnit || di.semiFinishedProduct?.costPerUnit || 0;
+                                return sum + (di.quantity * costPerUnit);
+                              }, 0).toFixed(2)
+                            } грн
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+                  )
+                }
+
+                {
+                  viewIngredients.length === 0 && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">Склад страви</Typography>
+                      <Typography variant="body2" color="warning.main">
+                        Інгредієнти не вказані
+                      </Typography>
                     </Box>
                   )
                 }

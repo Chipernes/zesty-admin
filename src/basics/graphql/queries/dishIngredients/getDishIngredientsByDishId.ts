@@ -12,12 +12,14 @@ const GET_DISH_INGREDIENTS_BY_DISH_ID = gql`
         title
         unit
         stock
+        costPerUnit
       }
       semiFinishedProduct {
         _id
         title
         unit
         stock
+        costPerUnit
       }
     }
   }
@@ -59,7 +61,10 @@ export const useLazyGetDishIngredientsByDishId = () => {
     fetchPolicy: 'network-only',
   });
 
-  const fetch = (dishId: string) => execute({ variables: { dishId } });
+  const fetch = async (dishId: string): Promise<DishIngredient[]> => {
+    const result = await execute({ variables: { dishId } });
+    return result.data?.findDishIngredientsByDishId || [];
+  };
 
   const memoizedData = useMemo(
     () => data?.findDishIngredientsByDishId || [],
