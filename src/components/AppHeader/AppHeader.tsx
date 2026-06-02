@@ -44,7 +44,12 @@ const AppHeader = () => {
   const handleCloseNavMenu = () => setAnchorElNav(null);
   const handleCloseUserMenu = () => setAnchorElUser(null);
 
+  useEffect(() => {
+    setAnchorElUser(null);
+  }, [user]);
+
   const handleLogout = () => {
+    handleCloseUserMenu();
     clearUser();
     logout();
   };
