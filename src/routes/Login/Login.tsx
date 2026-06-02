@@ -11,6 +11,21 @@ import {
 } from '@mui/material';
 import useLogin from './Login.hook.ts';
 
+const getErrorMessage = (error: Error | null): string => {
+  if (!error) return '';
+  const msg = error.message?.toLowerCase() || '';
+  if (msg.includes('unable to find') || msg.includes('not found')) {
+    return 'Користувача з таким логіном не знайдено';
+  }
+  if (msg.includes('invalid credentials') || msg.includes('password')) {
+    return 'Невірний пароль';
+  }
+  if (msg.includes('network') || msg.includes('fetch')) {
+    return 'Помилка з\'єднання з сервером';
+  }
+  return 'Невірний логін або пароль';
+};
+
 const Login = () => {
   const {
     setLogin,
@@ -107,7 +122,7 @@ const Login = () => {
               {
                 signInError && (
                   <Alert severity="error" sx={ { borderRadius: 2 } }>
-                    { signInError.message || 'Невірний логін або пароль' }
+                    { getErrorMessage(signInError) }
                   </Alert>
                 )
               }
